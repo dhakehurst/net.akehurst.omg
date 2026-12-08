@@ -28,13 +28,17 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 
-/** Writes the example General View as a PNG to `<java.io.tmpdir>/sysml-demo-diagrams`. */
+/** Writes each example view as a PNG to `<java.io.tmpdir>/sysml-demo-diagrams`. */
 class render_SysmlDemoDiagrams {
 
     @Test
-    fun render_general_view() {
+    fun render_general_view() = render(SysmlDemoView.generalView(SysmlExamples.vehicles()))
+
+    @Test
+    fun render_interconnection_view() = render(SysmlDemoView.interconnectionView(SysmlExamples.interconnection()))
+
+    private fun render(view: SysmlDemoView) {
         val out = File(System.getProperty("java.io.tmpdir"), "sysml-demo-diagrams").also { it.mkdirs() }
-        val view = SysmlDemoView.generalView(SysmlExamples.vehicles())
         val graph = assertNotNull(view.graph, view.problems.joinToString())
         ImageComposeScene(3200, 1400, Density(1f)) {
             MaterialTheme { CompoundGraphLayoutView(state = graph, viewState = GraphLayoutViewState(), updateView = { _, _ -> }) }

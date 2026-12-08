@@ -16,8 +16,8 @@ All modules have the group `net.akehurst.omg`. The Kotlin package is `net.akehur
 | `sysml-2_0-api` | Generated: one interface per metaclass, in `api.KerML.<Package>` and `api.SysML.<Package>` (e.g. `api.SysML.Systems.Parts.PartDefinition`), `SysML_ModelFactory`, `SysML_ModelBuilder`, `SysML_ModelResolver`, `SysML_ModelAsString`, `SysML_ModelReflective` (by-name API, see the [UML README](../../uml/v2_5_1/README.md#building-a-model-by-name)), and the derivations of derived properties |
 | `sysml-2_0-ram` | Generated: in-memory classes that implement the api, created by `SysML_ModelFactoryRam` |
 | `sysml-2_0-agl-types` | Generated: `SysMLTypesDomain`, the AGL types of SysML (KerML included), bound to the ram classes, so that AGL expressions and agl-m2m transforms can read, create and set SysML objects. Package `agl.types` |
-| `sysml-2_0-diagrams` | SysML v2 diagrams: the agl-m2m transform from SysML to the generic [diagram model](../../diagram/diagram-model/README.md) (`SysmlToDiagram`, `SysmlGeneralViewRules`; package `net.akehurst.omg.sysml.v2_0.diagrams`) and the Compose shapes that draw them (`SysmlShapeRegistry`; package `...diagrams.compose`). So far the General View (gv) only |
-| `sysml-2_0-demo-diagrams` | Demo (not published): a vehicles example built in code (`SysmlExamples`) shown as a General View (`SysmlDemoApp`, JVM `main`) |
+| `sysml-2_0-diagrams` | SysML v2 diagrams: the agl-m2m transform from SysML to the generic [diagram model](../../diagram/diagram-model/README.md) (`SysmlToDiagram`, `SysmlGeneralViewRules`, `SysmlInterconnectionViewRules`; package `net.akehurst.omg.sysml.v2_0.diagrams`) and the Compose shapes that draw them (`SysmlShapeRegistry`; package `...diagrams.compose`). So far the General View (gv) and the Interconnection View (iv) |
+| `sysml-2_0-demo-diagrams` | Demo (not published): examples built in code (`SysmlExamples`): vehicles shown as a General View, and a vehicle's parts, ports and connectors shown as an Interconnection View (`SysmlDemoApp`, JVM `main`) |
 
 The builder and `asString` have root functions for `Package` and `LibraryPackage`.
 
@@ -74,6 +74,12 @@ Each element's keyword comes from its metaclass (`part def`, `part`, `attribute 
 its types (`engine : Engine`). The diagram ids come from `idOf` when given (e.g. an element id), else they are
 generated. The subsetting and redefinition edges are drawn as an open arrow with the text `subsets` or `redefines`,
 an approximation of the standard notation.
+
+The Interconnection View (`SysmlInterconnectionViewRules`, given a definition or usage) draws the subject as a
+container holding the parts and items it owns, at any depth, with their ports on their borders. Connections,
+interfaces, bindings (`=`) and flows (filled arrow) owned inside it are edges between the connected features; an end
+given by a feature chain such as `tank.fuelOut` is drawn at the chain's last feature. Only owned features are shown,
+not those inherited from definitions.
 
 ## Tests
 

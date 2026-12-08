@@ -37,26 +37,28 @@ import net.akehurst.omg.diagram.ShapeRegistry
 import net.akehurst.omg.diagram.compose.*
 
 /**
- * Shapes for SysML v2 General Views (SysML 2.0, 8.2.3).
+ * Shapes for SysML v2 General and Interconnection Views (SysML 2.0, 8.2.3).
  *
  * Node shapes: 'Definition' (a rectangle), 'Usage' (a rectangle with rounded corners), 'Port' (a small square on
- * the border of its owner), 'Package' (a tabbed folder, holding its members when it has any).
+ * the border of its owner), 'Package' (a tabbed folder, holding its members when it has any). A definition or usage
+ * with child nodes draws them inside, below its name.
  * Edge shapes: 'Subclassification' (hollow triangle), 'Subsetting' and 'Redefinition' (open arrow, with the
  * text 'subsets' or 'redefines'), 'Composition' (filled diamond at the owner), 'Reference' (open arrow at the
- * referenced feature), 'Dependency' (dashed, open arrow).
+ * referenced feature), 'Dependency' (dashed, open arrow), 'Connection', 'Interface' and 'Connector' (a plain line
+ * with the connector's name), 'Binding' (a plain line with '='), 'Flow' (a filled arrow at the target, with the name).
  */
 object SysmlShapeRegistry : ShapeRegistry {
 
     val nodeShapes = setOf("Definition", "Usage", "Port", "Package")
-    val edgeShapes = setOf("Subclassification", "Subsetting", "Redefinition", "Composition", "Reference", "Dependency")
+    val edgeShapes = setOf("Subclassification", "Subsetting", "Redefinition", "Composition", "Reference", "Dependency", "Connection", "Interface", "Connector", "Binding", "Flow")
 
     override fun nodeContent(node: Node): @Composable (children: @Composable () -> Unit) -> Unit {
         val comps = node.compartment.filter { it.item.isNotEmpty() }.map { it.item }
         val isAbstract = "abstract" in node.option
         val hasChildren = node.child.isNotEmpty()
         return when (node.shape) {
-            "Definition" -> { _ -> DefinitionView(node.label, node.keyword, comps, isAbstract) }
-            "Usage" -> { _ -> UsageView(node.label, node.keyword, comps, isAbstract) }
+            "Definition" -> { children -> DefinitionView(node.label, node.keyword, comps, isAbstract, if (hasChildren) children else null) }
+            "Usage" -> { children -> UsageView(node.label, node.keyword, comps, isAbstract, if (hasChildren) children else null) }
             "Port" -> { _ -> PortView(node.label) }
             "Package" -> { children -> PackageView(node.label, if (hasChildren) children else null) }
             else -> { _ -> DefinitionView(node.label, listOf("unknown shape '${node.shape}'") + node.keyword, comps, false) }
@@ -70,23 +72,28 @@ object SysmlShapeRegistry : ShapeRegistry {
         "Composition" -> diagramEdge(start = DiagramEdgeSymbols.filledDiamond())
         "Reference" -> diagramEdge(end = DiagramEdgeSymbols.openArrow())
         "Dependency" -> diagramEdge(end = DiagramEdgeSymbols.openArrow(), dashed = true, middleText = listOf(edge.label).filter { it.isNotEmpty() })
+        "Connection", "Interface", "Connector" -> diagramEdge(middleText = listOf(edge.label).filter { it.isNotEmpty() })
+        "Binding" -> diagramEdge(middleText = listOf("="))
+        "Flow" -> diagramEdge(end = DiagramEdgeSymbols.filledArrow(), middleText = listOf(edge.label).filter { it.isNotEmpty() })
         else -> diagramEdge(middleText = listOf("unknown shape '${edge.shape}'"))
     }
 
-    /** A definition: a rectangle with «keyword», the name, and compartments. Abstract names are in italics. */
+    /** A definition: a rectangle with «keyword», the name, compartments and any child nodes. Abstract names are in italics. */
     @Composable
-    fun DefinitionView(name: String, keywords: List<String>, compartments: List<List<String>>, isAbstract: Boolean, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
+    fun DefinitionView(name: String, keywords: List<String>, compartments: List<List<String>>, isAbstract: Boolean, children: (@Composable () -> Unit)? = null, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
         Column(modifier = Modifier.diagramNode().diagramOutline(RectangleShape, stroke, fill)) {
             NameCompartment(name, keywords, stroke, italic = isAbstract)
             compartments.forEach { ListCompartment(it, stroke) }
+            if (children != null) ChildrenCompartment(children)
         }
 
     /** A usage: as a definition, but with rounded corners. */
     @Composable
-    fun UsageView(name: String, keywords: List<String>, compartments: List<List<String>>, isAbstract: Boolean, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
+    fun UsageView(name: String, keywords: List<String>, compartments: List<List<String>>, isAbstract: Boolean, children: (@Composable () -> Unit)? = null, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
         Column(modifier = Modifier.diagramNode().diagramOutline(RoundedCornerShape(8.dp), stroke, fill).padding(horizontal = 2.dp)) {
             NameCompartment(name, keywords, stroke, italic = isAbstract)
             compartments.forEach { ListCompartment(it, stroke) }
+            if (children != null) ChildrenCompartment(children)
         }
 
     /** A port: a small square with the port's name and type. */

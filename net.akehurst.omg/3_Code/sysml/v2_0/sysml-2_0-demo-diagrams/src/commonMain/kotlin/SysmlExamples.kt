@@ -19,12 +19,16 @@ package net.akehurst.omg.sysml.v2_0.demo
 
 import net.akehurst.kotlinx.utils.ReferenceExt.mutable
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Classifiers.Subclassification
+import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Feature
+import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureChaining
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureTyping
+import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.ReferenceSubsetting
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Redefinition
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Subsetting
 import net.akehurst.omg.sysml.v2_0.api.KerML.Kernel.Packages.Package
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Relationship
+import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Relationship_ContentBuilder
 import net.akehurst.omg.sysml.v2_0.api.SysML_ModelBuilder
 import net.akehurst.omg.sysml.v2_0.api.SysML_ModelFactory
 import net.akehurst.omg.sysml.v2_0.ram.SysML_ModelFactoryRam
@@ -54,12 +58,14 @@ import net.akehurst.omg.sysml.v2_0.ram.SysML_ModelFactoryRam
  * }
  * ```
  * The builder does not set references, so each specialization's id says what it refers to
- * ('Sub:>Super' for a subclassification, 'feature:Type' for a typing, 'feature:>subsetted', 'feature:>>redefined'),
+ * ('Sub:>Super' for a subclassification, 'feature:Type' for a typing, 'feature:>subsetted', 'feature:>>redefined',
+ * 'end::=referenced' for a reference subsetting, 'chain#n=feature' for a feature chaining),
  * and [resolveReferences] sets them from the ids. Each element's id is its qualified name.
  */
 object SysmlExamples {
 
-    class Example(val title: String, val factory: SysML_ModelFactory, val root: Package)
+    /** an example model: [root] is its top package, [subject] the element its view shows */
+    class Example(val title: String, val factory: SysML_ModelFactory, val root: Package, val subject: Element = root)
 
     fun vehicles(): Example {
         val factory = SysML_ModelFactoryRam("vehicles")
@@ -180,7 +186,161 @@ object SysmlExamples {
         return Example("General View", factory, p)
     }
 
-    val examples: List<() -> Example> = listOf(::vehicles)
+    /**
+     * An example for the Interconnection View. As in the textual notation:
+     * ```
+     * package Interconnection {
+     *     port def FuelPort;
+     *     port def ControlPort;
+     *     part def Vehicle {
+     *         port fuelInlet : FuelPort;
+     *         part tank { port fuelIn : FuelPort; port fuelOut : FuelPort; }
+     *         part engine { port fuelIn : FuelPort; port ctrl : ControlPort; }
+     *         part ecu { port ctrlOut : ControlPort; }
+     *         bind fuelInlet = tank.fuelIn;
+     *         connection fuelLine connect tank.fuelOut to engine.fuelIn;
+     *         interface ctrlBus connect ecu.ctrlOut to engine.ctrl;
+     *         flow fuelFlow from tank.fuelOut to engine.fuelIn;
+     *     }
+     * }
+     * ```
+     */
+    fun interconnection(): Example {
+        val factory = SysML_ModelFactoryRam("interconnection")
+        val v = "Vehicle"
+        val p = SysML_ModelBuilder.Package(factory, "Interconnection") {
+            declaredName("Interconnection")
+            ownedRelationshipOrderedSet {
+                OwningMembership("m.FuelPort") { ownedRelatedElementOrderedSet { PortDefinition("FuelPort") { declaredName("FuelPort") } } }
+                OwningMembership("m.ControlPort") { ownedRelatedElementOrderedSet { PortDefinition("ControlPort") { declaredName("ControlPort") } } }
+                OwningMembership("m.Vehicle") {
+                    ownedRelatedElementOrderedSet {
+                        PartDefinition(v) {
+                            declaredName(v)
+                            ownedRelationshipOrderedSet {
+                                port(v, "fuelInlet", "FuelPort")
+                                part(v, "tank") {
+                                    port("$v::tank", "fuelIn", "FuelPort")
+                                    port("$v::tank", "fuelOut", "FuelPort")
+                                }
+                                part(v, "engine") {
+                                    port("$v::engine", "fuelIn", "FuelPort")
+                                    port("$v::engine", "ctrl", "ControlPort")
+                                }
+                                part(v, "ecu") {
+                                    port("$v::ecu", "ctrlOut", "ControlPort")
+                                }
+                                FeatureMembership("fm.$v.bind1") {
+                                    ownedRelatedElementOrderedSet {
+                                        BindingConnectorAsUsage("$v::bind1") {
+                                            ownedRelationshipOrderedSet {
+                                                end("$v::bind1", 1, listOf("$v::fuelInlet"))
+                                                end("$v::bind1", 2, listOf("$v::tank", "$v::tank::fuelIn"))
+                                            }
+                                        }
+                                    }
+                                }
+                                FeatureMembership("fm.$v.fuelLine") {
+                                    ownedRelatedElementOrderedSet {
+                                        ConnectionUsage("$v::fuelLine") {
+                                            declaredName("fuelLine")
+                                            ownedRelationshipOrderedSet {
+                                                end("$v::fuelLine", 1, listOf("$v::tank", "$v::tank::fuelOut"))
+                                                end("$v::fuelLine", 2, listOf("$v::engine", "$v::engine::fuelIn"))
+                                            }
+                                        }
+                                    }
+                                }
+                                FeatureMembership("fm.$v.ctrlBus") {
+                                    ownedRelatedElementOrderedSet {
+                                        InterfaceUsage("$v::ctrlBus") {
+                                            declaredName("ctrlBus")
+                                            ownedRelationshipOrderedSet {
+                                                end("$v::ctrlBus", 1, listOf("$v::ecu", "$v::ecu::ctrlOut"))
+                                                end("$v::ctrlBus", 2, listOf("$v::engine", "$v::engine::ctrl"))
+                                            }
+                                        }
+                                    }
+                                }
+                                FeatureMembership("fm.$v.fuelFlow") {
+                                    ownedRelatedElementOrderedSet {
+                                        FlowUsage("$v::fuelFlow") {
+                                            declaredName("fuelFlow")
+                                            ownedRelationshipOrderedSet {
+                                                end("$v::fuelFlow", 1, listOf("$v::tank", "$v::tank::fuelOut"))
+                                                end("$v::fuelFlow", 2, listOf("$v::engine", "$v::engine::fuelIn"))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        resolveReferences(p)
+        val vehicle = allElements(p).first { it._identity.toString() == v }
+        return Example("Interconnection View", factory, p, vehicle)
+    }
+
+    /** a composite part usage '[owner]::[name]', its typing and its owned relationships */
+    private fun Relationship_ContentBuilder.part(owner: String, name: String, type: String? = null, owned: Relationship_ContentBuilder.() -> Unit = {}) {
+        FeatureMembership("fm.$owner.$name") {
+            ownedRelatedElementOrderedSet {
+                PartUsage("$owner::$name") {
+                    declaredName(name)
+                    isComposite(true)
+                    ownedRelationshipOrderedSet {
+                        if (null != type) FeatureTyping("$owner::$name:$type") { }
+                        owned()
+                    }
+                }
+            }
+        }
+    }
+
+    /** a port usage '[owner]::[name]' typed by [type] */
+    private fun Relationship_ContentBuilder.port(owner: String, name: String, type: String) {
+        FeatureMembership("fm.$owner.$name") {
+            ownedRelatedElementOrderedSet {
+                PortUsage("$owner::$name") {
+                    declaredName(name)
+                    ownedRelationshipOrderedSet { FeatureTyping("$owner::$name:$type") { } }
+                }
+            }
+        }
+    }
+
+    /**
+     * end [n] of connector [connector], referencing the feature [chain] (one element id) or the feature chain
+     * through the [chain] element ids (as `a.b` in the textual notation)
+     */
+    private fun Relationship_ContentBuilder.end(connector: String, n: Int, chain: List<String>) {
+        val end = "$connector::end$n"
+        val chainId = "$end::chain"
+        EndFeatureMembership("efm.$end") {
+            ownedRelatedElementOrderedSet {
+                ReferenceUsage(end) {
+                    isEnd(true)
+                    ownedRelationshipOrderedSet {
+                        when (chain.size) {
+                            1 -> ReferenceSubsetting("$end::=${chain[0]}") { }
+                            else -> ReferenceSubsetting("$end::=$chainId") {
+                                ownedRelatedElementOrderedSet {
+                                    Feature(chainId) {
+                                        ownedRelationshipOrderedSet { chain.forEachIndexed { i, f -> FeatureChaining("$chainId#$i=$f") { } } }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    val examples: List<() -> Example> = listOf(::vehicles, ::interconnection)
 
     /** all elements owned (through relationships) by [root], and [root] */
     fun allElements(root: Element): List<Element> {
@@ -206,6 +366,16 @@ object SysmlExamples {
                     val (sub, sup) = id.split(":>")
                     r.subclassifierReference.mutable.set(sub, el(sub) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Classifiers.Classifier)
                     r.superclassifierReference.mutable.set(sup, el(sup) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Classifiers.Classifier)
+                }
+
+                is ReferenceSubsetting -> {
+                    val (_, g) = id.split("::=")
+                    r.referencedFeatureReference.mutable.set(g, el(g) as Feature)
+                }
+
+                is FeatureChaining -> {
+                    val f = id.substringAfter('=')
+                    r.chainingFeatureReference.mutable.set(f, el(f) as Feature)
                 }
 
                 is Redefinition -> {

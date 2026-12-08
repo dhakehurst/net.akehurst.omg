@@ -18,10 +18,12 @@
 package net.akehurst.omg.sysml.v2_0.demo
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,26 +38,47 @@ import net.akehurst.kotlin.compose.layout.graph.GraphLayoutViewState
 import net.akehurst.omg.diagram.toCompoundGraphState
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlGeneralViewRules
+import net.akehurst.omg.sysml.v2_0.diagrams.SysmlInterconnectionViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlToDiagram
 import net.akehurst.omg.sysml.v2_0.diagrams.compose.SysmlShapeRegistry
 
-/** The General View of an example, for layout-graph's CompoundGraphLayoutView, or the problems that stopped it being made. */
+/** A view of an example, for layout-graph's CompoundGraphLayoutView, or the problems that stopped it being made. */
 class SysmlDemoView(val title: String, val graph: GraphLayoutCompoundGraphState?, val problems: List<String>) {
     companion object {
-        fun generalView(example: SysmlExamples.Example): SysmlDemoView {
-            val res = SysmlToDiagram(example.factory).transform(SysmlGeneralViewRules.transform, listOf(example.root), { (it as Element)._identity.toString() })
+        /** the General View of the example's root package */
+        fun generalView(example: SysmlExamples.Example) = view(example.title, example, SysmlGeneralViewRules.transform, example.root)
+
+        /** the Interconnection View of the example's subject */
+        fun interconnectionView(example: SysmlExamples.Example) = view(example.title, example, SysmlInterconnectionViewRules.transform, example.subject)
+
+        private fun view(title: String, example: SysmlExamples.Example, transform: String, source: Element): SysmlDemoView {
+            val res = SysmlToDiagram(example.factory).transform(transform, listOf(source), { (it as Element)._identity.toString() })
             val d = res.diagrams.firstOrNull()
-            return SysmlDemoView(example.title, d?.toCompoundGraphState(SysmlShapeRegistry), res.issues.errors.map { it.toString() })
+            return SysmlDemoView(title, d?.toCompoundGraphState(SysmlShapeRegistry), res.issues.errors.map { it.toString() })
         }
+
+        /** a view of each example */
+        fun all(): List<SysmlDemoView> = listOf(
+            generalView(SysmlExamples.vehicles()),
+            interconnectionView(SysmlExamples.interconnection()),
+        )
     }
 }
 
 @Composable
 fun SysmlDemoApp() {
-    val view = remember { SysmlDemoView.generalView(SysmlExamples.vehicles()) }
+    val views = remember { SysmlDemoView.all() }
+    var selected by remember { mutableStateOf(0) }
+    val view = views[selected]
     var viewState by remember { mutableStateOf(GraphLayoutViewState()) }
     Column(Modifier.fillMaxSize().padding(8.dp)) {
-        Text(view.title, style = MaterialTheme.typography.titleMedium)
+        Row {
+            views.forEachIndexed { i, v ->
+                TextButton(onClick = { selected = i; viewState = GraphLayoutViewState() }) {
+                    Text(v.title, style = if (i == selected) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
         when (val g = view.graph) {
             null -> view.problems.forEach { Text(it) }
             else -> CompoundGraphLayoutView(
