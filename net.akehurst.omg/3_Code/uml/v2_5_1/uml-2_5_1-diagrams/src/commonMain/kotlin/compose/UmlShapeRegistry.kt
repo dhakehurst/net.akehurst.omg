@@ -15,7 +15,7 @@
  */
 
 
-package net.akehurst.omg.uml.gui.compose
+package net.akehurst.omg.uml.v2_5_1.diagrams.compose
 
 import androidx.compose.runtime.Composable
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeContent

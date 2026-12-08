@@ -1,5 +1,9 @@
 package net.akehurst.omg.uml.v2_5_1.demo
 
+
+import net.akehurst.omg.uml.v2_5_1.diagrams.UmlToDiagram
+import net.akehurst.omg.uml.v2_5_1.diagrams.UmlSequenceRules
+
 import net.akehurst.omg.diagram.Ladder
 import net.akehurst.omg.diagram.Step
 import kotlin.test.Test

@@ -15,7 +15,7 @@
  */
 
 
-package net.akehurst.omg.uml.v2_5_1.demo
+package net.akehurst.omg.uml.v2_5_1.diagrams
 
 import net.akehurst.language.agl.Agl
 import net.akehurst.language.agl.syntaxAnalyser.LocationMapDefault
@@ -88,15 +88,14 @@ class UmlToDiagram(factory: UML_ModelFactory) {
     }
 
     /**
-     * agl's reflection object graph can not yet create 'OrderedSet' or 'Collection' values (used by the UML types);
-     * until it can, treat an OrderedSet as a List and a Collection as a Set.
+     * agl's reflection object graph can not create a 'Collection' value (the abstract collection type, which the
+     * UML types use for non-unique, unordered properties, i.e. an OCL Bag); until it can, make a List, which keeps duplicates as a Bag must.
      */
     private class UmlObjectGraph(typesDomain: TypesDomain, issues: IssueHolder) :
         ObjectGraphAccessorMutatorByReflection(typesDomain, issues, LocationMapDefault()) {
         override fun createCollection(collectionType: TypeInstance, collection: Iterable<TypedObject>): TypedObject =
             when (collectionType.qualifiedTypeName) {
-                StdLibDefault.OrderedSet.qualifiedName -> super.createCollection(StdLibDefault.List.type(collectionType.typeArguments), collection)
-                StdLibDefault.Collection.qualifiedName -> super.createCollection(StdLibDefault.Set.type(collectionType.typeArguments), collection)
+                StdLibDefault.Collection.qualifiedName -> super.createCollection(StdLibDefault.List.type(collectionType.typeArguments), collection)
                 else -> super.createCollection(collectionType, collection)
             }
     }

@@ -15,7 +15,7 @@ model.packagedElementSet.filterIsInstance<Class>().map { it.name }
 All modules have the group `net.akehurst.omg`. The Kotlin package is `net.akehurst.omg.uml.v2_5_1`.
 
 `uml-2_5_1-api`, `uml-2_5_1-ram`, `uml-2_5_1-xmi` and `uml-2_5_1-agl-types` version 2.4.0 are on Maven Central for the
-JVM. Their JS and Wasm (JS) variants, and `uml-2_5_1-gui-compose`, are not published yet; build them to your local
+JVM. Their JS and Wasm (JS) variants, and `uml-2_5_1-diagrams`, are not published yet; build them to your local
 Maven repository (see the [root README](../../../../README.md#using)).
 
 | Module | Contents |
@@ -24,7 +24,7 @@ Maven repository (see the [root README](../../../../README.md#using)).
 | `uml-2_5_1-ram` | Generated: in-memory classes that implement the api, created by `UML_ModelFactoryRam` |
 | `uml-2_5_1-agl-types` | Generated: `UMLTypesDomain`, the AGL types of UML, bound to the ram classes, so that AGL expressions and agl-m2m transforms can read, create and set UML objects |
 | `uml-2_5_1-xmi` | Reads UML 2.5.1 models (not metamodels) from XMI into the ram classes (through `UML_ModelReflective`), with stereotype applications |
-| `uml-2_5_1-gui-compose` | Compose shapes for UML diagrams (`UmlShapeRegistry`), drawn from the generic [diagram model](../../diagram/diagram-model/README.md) |
+| `uml-2_5_1-diagrams` | UML diagrams: the agl-m2m transforms from UML to the generic [diagram model](../../diagram/diagram-model/README.md) (`UmlToDiagram`, `UmlDiagramRules`, `UmlSequenceRules`, `UmlTreeTableRules`; package `net.akehurst.omg.uml.v2_5_1.diagrams`) and the Compose shapes that draw them (`UmlShapeRegistry`, `UmlLadderShapeRegistry`; package `...diagrams.compose`) |
 | `uml-2_5_1-demo-diagrams` | Demo: one diagram per UML diagram type, made from example XMI by an agl-m2m transform. Not published |
 
 The generated code is not checked in; see [the templates](../../_templates/README.md) for what is generated.
@@ -165,7 +165,7 @@ activity and sequence diagram, plus a containment tree and an attribute table. E
 model in XMI (`DemoDiagrams`):
 
 1. the XMI is read with `UmlXmiReader`;
-2. an agl-m2m transform maps the UML element to a generic model (`UmlToDiagram`):
+2. an agl-m2m transform from `uml-2_5_1-diagrams` maps the UML element to a generic model (`UmlToDiagram`):
    - `UmlDiagramRules`: a package to a `Diagram`;
    - `UmlSequenceRules`: an interaction to a `Ladder`;
    - `UmlTreeTableRules.containmentTree`: a package to a `Tree` of everything it owns;

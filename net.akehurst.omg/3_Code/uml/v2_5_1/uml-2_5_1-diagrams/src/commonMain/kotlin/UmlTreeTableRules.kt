@@ -15,7 +15,7 @@
  */
 
 
-package net.akehurst.omg.uml.v2_5_1.demo
+package net.akehurst.omg.uml.v2_5_1.diagrams
 
 /**
  * Example agl-m2m transforms from UML to the generic tree and table models.

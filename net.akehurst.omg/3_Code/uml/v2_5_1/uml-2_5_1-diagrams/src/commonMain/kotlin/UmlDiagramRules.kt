@@ -15,14 +15,14 @@
  */
 
 
-package net.akehurst.omg.uml.v2_5_1.demo
+package net.akehurst.omg.uml.v2_5_1.diagrams
 
 /**
  * The agl-m2m transform from UML model elements to the generic diagram model.
  *
  * A diagram is made from a Package: its packaged elements become nodes, and the relationships found anywhere
  * below it become edges. The shape of each node and edge is chosen from the type of the UML element;
- * the shape names are those known by [net.akehurst.omg.uml.gui.compose.UmlShapeRegistry].
+ * the shape names are those known by [net.akehurst.omg.uml.v2_5_1.diagrams.compose.UmlShapeRegistry].
  *
  * Notes on the agl-m2m expression language as it is now:
  * - a lambda always binds its argument to `it`, whatever name it declares, so all lambdas here use `it`;

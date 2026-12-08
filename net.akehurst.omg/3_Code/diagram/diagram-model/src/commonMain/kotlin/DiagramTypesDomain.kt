@@ -43,7 +43,6 @@ object DiagramTypesDomain {
                 propertyOfWithBinding<DiagramElement, Any?>(setOf(CMP, VAR, STR), "label", "String", accessor = { s: DiagramElement -> s.label }, mutator = { s: DiagramElement, v: Any? -> s.label = (v as? String) ?: "" })
                 propertyOfWithBinding<DiagramElement, Any?>(setOf(CMP, VAR, STR), "keyword", "List", accessor = { s: DiagramElement -> s.keyword }, mutator = { s: DiagramElement, v: Any? -> s.keyword = (v as? Collection<*>)?.filterIsInstance<String>() ?: emptyList() }) { typeArgument("String") }
                 propertyOfWithBinding<DiagramElement, Any?>(setOf(CMP, VAR, STR), "option", "List", accessor = { s: DiagramElement -> s.option }, mutator = { s: DiagramElement, v: Any? -> s.option = (v as? Collection<*>)?.filterIsInstance<String>() ?: emptyList() }) { typeArgument("String") }
-                propertyOfWithBinding<DiagramElement, Any?>(setOf(REF, VAR, STR), "modelElement", "Any", true, accessor = { s: DiagramElement -> s.modelElement }, mutator = { s: DiagramElement, v: Any? -> s.modelElement = v.takeIf { it != Unit } })
             }
             data("Node", implementation = Node::class) {
                 supertypes("DiagramElement")

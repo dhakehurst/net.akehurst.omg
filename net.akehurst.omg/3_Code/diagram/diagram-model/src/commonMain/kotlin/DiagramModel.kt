@@ -60,9 +60,6 @@ abstract class DiagramElement {
 
     /** Shape specific on/off options, e.g. 'abstract', 'dashed'. */
     var option: List<String> = emptyList()
-
-    /** The model element that is shown, if any. */
-    var modelElement: Any? = null
 }
 
 /**

@@ -15,7 +15,7 @@
  */
 
 
-package net.akehurst.omg.uml.v2_5_1.demo
+package net.akehurst.omg.uml.v2_5_1.diagrams
 
 /**
  * The agl-m2m transform from a UML Interaction to a generic [net.akehurst.omg.diagram.Ladder] (a sequence diagram).

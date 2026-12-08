@@ -1,5 +1,9 @@
 package net.akehurst.omg.uml.v2_5_1.demo
 
+
+import net.akehurst.omg.uml.v2_5_1.diagrams.UmlToDiagram
+import net.akehurst.omg.uml.v2_5_1.diagrams.UmlDiagramRules
+
 import net.akehurst.omg.diagram.Diagram
 import kotlin.test.Test
 import kotlin.test.assertEquals

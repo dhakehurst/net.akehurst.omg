@@ -17,6 +17,12 @@
 
 package net.akehurst.omg.uml.v2_5_1.demo
 
+
+import net.akehurst.omg.uml.v2_5_1.diagrams.UmlToDiagram
+import net.akehurst.omg.uml.v2_5_1.diagrams.UmlDiagramRules
+import net.akehurst.omg.uml.v2_5_1.diagrams.UmlSequenceRules
+import net.akehurst.omg.uml.v2_5_1.diagrams.UmlTreeTableRules
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -57,8 +63,8 @@ import net.akehurst.omg.diagram.TableModelView
 import net.akehurst.omg.diagram.toCompoundGraphState
 import net.akehurst.omg.diagram.toTreeViewNodes
 import net.akehurst.omg.diagram.toLadderLayoutState
-import net.akehurst.omg.uml.gui.compose.UmlLadderShapeRegistry
-import net.akehurst.omg.uml.gui.compose.UmlShapeRegistry
+import net.akehurst.omg.uml.v2_5_1.diagrams.compose.UmlLadderShapeRegistry
+import net.akehurst.omg.uml.v2_5_1.diagrams.compose.UmlShapeRegistry
 
 /**
  * Shows one diagram per UML diagram type, plus a tree and a table. Each is made from an example UML model (XMI)

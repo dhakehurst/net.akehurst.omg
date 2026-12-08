@@ -19,7 +19,7 @@ The templates produce:
 
 | Metamodel | Folder | Modules | Source XMI |
 |---|---|---|---|
-| UML 2.5.1 | [`uml/v2_5_1`](net.akehurst.omg/3_Code/uml/v2_5_1/README.md) | api, ram, agl-types, xmi (model reader), gui-compose, demo-diagrams | ptc-18-01-01 |
+| UML 2.5.1 | [`uml/v2_5_1`](net.akehurst.omg/3_Code/uml/v2_5_1/README.md) | api, ram, agl-types, xmi (model reader), diagrams, demo-diagrams | ptc-18-01-01 |
 | KerML 1.0 | [`kerml/v1_0`](net.akehurst.omg/3_Code/kerml/v1_0/README.md) | api, ram, agl-types | ptc-25-04-04, patched |
 | SysML 2.0 | [`sysml/v2_0`](net.akehurst.omg/3_Code/sysml/v2_0/README.md) | api, ram (includes KerML), agl-types | ptc-25-02-15, patched |
 | Systems Modeling API 1.0 | [`sysmod-api/v1_0`](net.akehurst.omg/3_Code/sysmod-api/v1_0/README.md) | api | ptc-25-02-29 |
@@ -79,7 +79,7 @@ kotlin {
 ```
 
 The JS and Wasm (JS) variants of these modules, and all other modules (KerML, SysML, Systems Modeling API, DD, MOF,
-diagram, and `uml-2_5_1-gui-compose`), are not on Maven Central yet. To use them, build them to your local Maven
+diagram, and `uml-2_5_1-diagrams`), are not on Maven Central yet. To use them, build them to your local Maven
 repository (see below), add `mavenLocal()` to `repositories`, and use the module name as the artifact and the version
 in `gradle/libs.versions.toml` (`project`). The `mof` modules have version `2.5.1`.
 

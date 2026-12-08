@@ -17,6 +17,9 @@
 
 package net.akehurst.omg.uml.v2_5_1.demo
 
+
+import net.akehurst.omg.uml.v2_5_1.diagrams.UmlTreeTableRules
+
 import net.akehurst.omg.uml.v2_5_1.xmi.UmlXmiReader
 
 /**

@@ -27,7 +27,7 @@ val state = diagram.toCompoundGraphState(UmlShapeRegistry)   // for layout-graph
 | `Diagram` | `name`, `kind`, the top-level `node`s and all `edge`s |
 | `Node` | A box-like shape. `child` nodes make it a container; `port` nodes sit on its border; `compartment`s are named lists of texts |
 | `Edge` | A line from `sourceId` to `targetId` (node or port ids), with an `EdgeEnd` (`decoration`, `label`) at each end |
-| `DiagramElement` | What nodes and edges share: `id`, `shape`, `label`, `keyword` (e.g. stereotypes), `option` (e.g. `abstract`), `modelElement` |
+| `DiagramElement` | What nodes and edges share: `id`, `shape`, `label`, `keyword` (e.g. stereotypes), `option` (e.g. `abstract`). The `id` is the only link to what is shown: the code that made the diagram maps it back |
 | `ShapeRegistry` | Turns a node's `shape` name into Compose content, and an edge's into a line style |
 | `Diagram.toCompoundGraphState` | Converts a diagram for the `layout-graph` view: containers become nested graphs, ports become border nodes |
 | `Ladder` | A ladder diagram, e.g. a sequence diagram: `rail`s side by side (e.g. lifelines), `step`s from top to bottom, and `bar`s on rails (e.g. execution specifications) |
@@ -42,7 +42,7 @@ val state = diagram.toCompoundGraphState(UmlShapeRegistry)   // for layout-graph
 | `DiagramTypesDomain` | The AGL types of these classes, so that an agl-m2m transform can create and fill a diagram |
 
 The classes are simple and mutable so that an agl-m2m transform can build them. The UML shapes are in
-[uml-2_5_1-gui-compose](../../uml/v2_5_1/README.md), and the UML diagram demo shows a complete transform from a UML
+[uml-2_5_1-diagrams](../../uml/v2_5_1/README.md), and the UML diagram demo shows a complete transform from a UML
 model to a diagram. What a tree or a table shows is decided entirely by the transform that makes it, e.g. a
 containment tree or a table of attributes.
 

@@ -1,4 +1,4 @@
-package net.akehurst.omg.uml.gui.compose
+package net.akehurst.omg.uml.v2_5_1.diagrams.compose
 
 interface UmlDiagram
 

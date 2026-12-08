@@ -14,10 +14,8 @@ kotlin {
                 implementation(libs.material.icons.core)
 
                 implementation(libs.nak.compose.layout.graph)
-                implementation(project(":uml-2_5_1-agl-types"))
                 implementation(project(":uml-2_5_1-xmi"))
-                implementation(project(":diagram-model"))
-                implementation(project(":uml-2_5_1-gui-compose"))
+                implementation(project(":uml-2_5_1-diagrams"))
             }
         }
         jvmMain {

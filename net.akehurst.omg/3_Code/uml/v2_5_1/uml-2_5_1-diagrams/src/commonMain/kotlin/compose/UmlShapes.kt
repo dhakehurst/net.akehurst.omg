@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package net.akehurst.omg.uml.gui.compose
+package net.akehurst.omg.uml.v2_5_1.diagrams.compose
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
