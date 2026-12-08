@@ -24,8 +24,8 @@ import net.akehurst.omg.uml.v2_5_1.xmi.UmlXmiReader
 
 /**
  * Example UML models, one per diagram type, written as UML 2.5.1 XMI and read with the XMI reader.
- * Each example names the element (package or interaction) that the diagram shows. Element names are unique within a diagram,
- * because the mapping uses them as node ids.
+ * Each example names the element (package or interaction) that the diagram shows. The diagram ids are the xmi:ids
+ * (passed to the transform as `idOf`).
  */
 object DemoDiagrams {
 
@@ -35,9 +35,9 @@ object DemoDiagrams {
     /** how an example is shown: as a node/edge graph, a ladder (sequence diagram), a tree or a table */
     enum class View { GRAPH, LADDER, TREE, TABLE }
 
-    private const val HEAD = """<?xml version="1.0" encoding="UTF-8"?>
+    internal const val HEAD = """<?xml version="1.0" encoding="UTF-8"?>
 <xmi:XMI xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.omg.org/spec/UML/20161101">"""
-    private const val TAIL = "</xmi:XMI>"
+    internal const val TAIL = "</xmi:XMI>"
 
     /** primitive types used by the examples, so that they don't need the OMG PrimitiveTypes library */
     private const val TYPES = """

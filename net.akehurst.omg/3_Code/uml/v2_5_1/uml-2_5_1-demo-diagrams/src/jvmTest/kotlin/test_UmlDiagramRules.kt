@@ -20,7 +20,7 @@ class test_UmlDiagramRules {
     private fun run(example: DemoDiagrams.Example): Diagram {
         val read = DemoDiagrams.read(example)
         println("--- ${example.title}: XMI issues ${read.issues}")
-        val res = UmlToDiagram(read.reader.factory).transform(UmlDiagramRules.transform, listOf(read.element))
+        val res = UmlToDiagram(read.reader.factory).transform(UmlDiagramRules.transform, listOf(read.element), read.reader::idOf)
         println("m2m issues: ${res.issues}")
         res.diagrams.forEach { println(it.dump()) }
         assertEquals(1, res.diagrams.size)
@@ -87,5 +87,35 @@ class test_UmlDiagramRules {
         assertEquals(listOf("ProcessOrder"), d.node.map { it.id })
         assertEquals(2, d.node[0].child.size)
         assertEquals(11, d.edge.size)
+    }
+
+    @Test
+    fun same_names_are_different_nodes() {
+        // two classes named 'Item' in different packages, and a class 'Order' related to only one of them
+        val example = DemoDiagrams.Example(
+            "Same names", "shop", """${DemoDiagrams.HEAD}
+  <uml:Model xmi:id="m" name="Demo">
+    <packagedElement xmi:type="uml:Package" xmi:id="shop" name="Shop">
+      <packagedElement xmi:type="uml:Package" xmi:id="catalog" name="Catalog">
+        <packagedElement xmi:type="uml:Class" xmi:id="catalog.Item" name="Item"/>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Package" xmi:id="orders" name="Orders">
+        <packagedElement xmi:type="uml:Class" xmi:id="orders.Item" name="Item">
+          <generalization xmi:type="uml:Generalization" xmi:id="orders.Item.g" general="catalog.Item"/>
+        </packagedElement>
+        <packagedElement xmi:type="uml:Class" xmi:id="orders.Order" name="Order">
+          <generalization xmi:type="uml:Generalization" xmi:id="orders.Order.g" general="orders.Item"/>
+        </packagedElement>
+      </packagedElement>
+    </packagedElement>
+  </uml:Model>
+${DemoDiagrams.TAIL}"""
+        )
+        val d = run(example)
+        val items = d.allNode.filter { it.label == "Item" }
+        assertEquals(setOf("catalog.Item", "orders.Item"), items.map { it.id }.toSet())
+        val edges = d.edge.associate { it.id to (it.sourceId to it.targetId) }
+        assertEquals("orders.Item" to "catalog.Item", edges["orders.Item.g"])
+        assertEquals("orders.Order" to "orders.Item", edges["orders.Order.g"])
     }
 }

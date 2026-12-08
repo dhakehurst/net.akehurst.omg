@@ -58,12 +58,12 @@ object UmlSequenceRules {
             }
 
             relation LifelineToRail {
-                pivot ln: String
-                domain uml ll: Lifeline { name == ln }
+                pivot lid: String
+                domain uml ll: Lifeline { diagramId == lid }
                 domain dgm r: Rail {
-                    id == ln
+                    id == lid
                     shape == 'Lifeline'
-                    label == ln + (when { ll.represents.type is Type -> ' : ' + ll.represents.type.name  else -> '' })
+                    label == ll.name + (when { ll.represents.type is Type -> ' : ' + ll.represents.type.name  else -> '' })
                 }
             }
 
@@ -71,8 +71,8 @@ object UmlSequenceRules {
                 domain uml f: InteractionFragment { }
                 domain dgm s: Step {
                     id == (when {
-                        f is MessageOccurrenceSpecification -> f.message.name
-                        else -> f.name
+                        f is MessageOccurrenceSpecification -> f.message.diagramId
+                        else -> f.diagramId
                     })
                     label == (when {
                         f is MessageOccurrenceSpecification -> f.message.name
@@ -93,15 +93,15 @@ object UmlSequenceRules {
                         else -> ''
                     })
                     sourceId == (when {
-                        f is MessageOccurrenceSpecification -> f.message.sendEvent.covered.name
+                        f is MessageOccurrenceSpecification -> f.message.sendEvent.covered.diagramId
                         else -> ''
                     })
                     targetId == (when {
-                        f is MessageOccurrenceSpecification -> f.message.receiveEvent.covered.name
+                        f is MessageOccurrenceSpecification -> f.message.receiveEvent.covered.diagramId
                         else -> ''
                     })
                     covered == (when {
-                        f is CombinedFragment -> f.covered.map({it -> it.name})
+                        f is CombinedFragment -> f.covered.map({it -> it.diagramId})
                         else -> List()
                     })
                     operand == s_ops
@@ -134,13 +134,13 @@ object UmlSequenceRules {
 
             relation ExecutionToBar {
                 pivot en: String
-                domain uml e: ExecutionSpecification { name == en }
+                domain uml e: ExecutionSpecification { diagramId == en }
                 domain dgm b: LadderBar {
                     id == en
                     shape == 'ExecutionSpecification'
-                    railId == e.covered.map({it -> it.name}).first
-                    startId == (when { e.start is MessageOccurrenceSpecification -> e.start.message.name  else -> '' })
-                    finishId == (when { e.finish is MessageOccurrenceSpecification -> e.finish.message.name  else -> '' })
+                    railId == e.covered.map({it -> it.diagramId}).first
+                    startId == (when { e.start is MessageOccurrenceSpecification -> e.start.message.diagramId  else -> '' })
+                    finishId == (when { e.finish is MessageOccurrenceSpecification -> e.finish.message.diagramId  else -> '' })
                 }
             }
         }

@@ -27,6 +27,10 @@ import net.akehurst.language.m2mTransform.api.DomainReference
 import net.akehurst.language.types.api.TypeInstance
 import net.akehurst.language.types.api.TypesDomain
 import net.akehurst.language.objectgraph.api.TypedObject
+import net.akehurst.language.types.api.PropertyName
+import net.akehurst.language.base.api.SimpleName
+import net.akehurst.language.types.api.StructuredType
+import net.akehurst.language.types.asm.PropertyDeclarationPrimitive
 import net.akehurst.language.types.asm.StdLibDefault
 import net.akehurst.language.types.builder.typesDomain
 import net.akehurst.omg.diagram.Diagram
@@ -39,12 +43,19 @@ import net.akehurst.omg.uml.v2_5_1.api.UML_ModelFactory
 
 /**
  * Runs an agl-m2m transform from UML model elements (domain 'uml') to the generic diagram models, Diagram, Ladder, Tree or Table (domain 'dgm').
+ *
+ * The diagram models know nothing of UML: the id of a diagram element is the only link back to the model element it
+ * shows. The transforms get that id from `diagramId`, a property this class adds to every UML Element: the id given by
+ * the `idOf` function passed to [transform] (e.g. the XMI id), or else a generated id that is unique within the run.
  */
 class UmlToDiagram(factory: UML_ModelFactory) {
 
     class Result(val diagrams: List<Diagram>, val ladders: List<Ladder>, val trees: List<Tree>, val tables: List<Table>, val issues: IssueHolder)
 
-    val umlTypes: TypesDomain = UMLTypesDomain(factory).types
+    val umlTypes: TypesDomain = UMLTypesDomain(factory).types.also { addDiagramId(it) }
+
+    /** the ids of the current [transform] */
+    private var ids: DiagramIds = DiagramIds { null }
 
     /**
      * The 'dgm' side also needs the UML types, because the target templates contain type tests of UML elements
@@ -57,7 +68,12 @@ class UmlToDiagram(factory: UML_ModelFactory) {
         td.resolveImports()
     }
 
-    fun transform(transform: String, source: List<Any>): Result {
+    /**
+     * Runs [transform] on the [source] elements.
+     * [idOf] gives the id of a model element (e.g. its XMI id), or null to have one generated.
+     */
+    fun transform(transform: String, source: List<Any>, idOf: (Any) -> String? = { null }): Result {
+        ids = DiagramIds(idOf)
         val issues = IssueHolder(LanguageProcessorPhase.INTERPRET)
         val umlOg = UmlObjectGraph(umlTypes, issues)
         val dgmOg = UmlObjectGraph(diagramTypes, issues)
@@ -73,10 +89,13 @@ class UmlToDiagram(factory: UML_ModelFactory) {
         val diagrams = res.targets.mapNotNull { it.self as? Diagram }
         diagrams.forEach { d ->
             // a diagram shows only the edges between its own nodes (e.g. not a profile's metaclass references from the profile itself)
-            val ids = d.allNode.map { it.id }.toSet()
-            d.edge = d.edge.filter { it.sourceId in ids && it.targetId in ids }
-            // relationships often have no name, so give each edge an id from its ends
-            d.edge.forEachIndexed { i, e -> if (e.id.isBlank()) e.id = "${e.shape}[$i]:${e.sourceId}->${e.targetId}" }
+            val nodeIds = d.allNode.map { it.id }.toSet()
+            val (shown, notShown) = d.edge.partition { it.sourceId in nodeIds && it.targetId in nodeIds }
+            notShown.forEach { e ->
+                val missing = listOf(e.sourceId, e.targetId).filter { it !in nodeIds }.joinToString { "'$it'" }
+                issues.info(null, "Diagram '${d.name}': edge '${e.id}' (${e.shape}) is not shown, its end $missing is not on the diagram")
+            }
+            d.edge = shown
         }
         return Result(
             diagrams,
@@ -100,7 +119,29 @@ class UmlToDiagram(factory: UML_ModelFactory) {
             }
     }
 
+    /** model element -> id; an element without an id from idOf gets a generated one, the same each time it is asked */
+    private class DiagramIds(val idOf: (Any) -> String?) {
+        private class Key(val obj: Any) {
+            override fun equals(other: Any?) = other is Key && other.obj === obj
+            override fun hashCode() = obj.hashCode()
+        }
+
+        private val ids = mutableMapOf<Key, String>()
+        operator fun get(element: Any): String = ids.getOrPut(Key(element)) { idOf(element) ?: "_${ids.size + 1}" }
+    }
+
+    /** adds the property 'diagramId' to UML::CommonStructure::Element */
+    private fun addDiagramId(types: TypesDomain) {
+        val ns = types.namespace.first { it.qualifiedName.value == "UML.CommonStructure" }
+        val element = ns.findOwnedTypeNamed(SimpleName("Element")) as StructuredType
+        val prop = element.appendPropertyPrimitive(PropertyName(DIAGRAM_ID), StdLibDefault.String, "the id of the element in a diagram")
+        (prop as PropertyDeclarationPrimitive).accessor = { e -> ids[e] }
+    }
+
     companion object {
+        /** the property of UML elements that gives their id in a diagram */
+        const val DIAGRAM_ID = "diagramId"
+
         val UML = DomainReference("uml")
         val DGM = DomainReference("dgm")
     }

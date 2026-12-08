@@ -50,7 +50,10 @@ fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name):
     val graphOfNode = mutableMapOf<String, String>() // node (or port) id -> id of the graph that owns it
     val parentOfGraph = mutableMapOf<String, String?>(root.id to null)
 
+    fun checkUnique(id: String) = check(id !in graphOfNode) { "Diagram '$name': more than one node or port with id '$id'" }
     fun addNode(owner: GraphLayoutCompoundGraph, node: Node) {
+        checkUnique(node.id)
+        node.port.flatMap { it.allNode }.forEach { checkUnique(it.id) }
         owner.nodes[node.id] = GraphLayoutCompoundNode(id = node.id, ports = node.port.map { it.toPort() })
         graphOfNode[node.id] = owner.id
         node.port.flatMap { it.allNode }.forEach { graphOfNode[it.id] = owner.id }
@@ -69,6 +72,7 @@ fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name):
     }
     index(root)
 
+    edge.groupBy { it.id }.filter { it.value.size > 1 }.keys.firstOrNull()?.let { error("Diagram '$name': more than one edge with id '$it'") }
     edge.forEach { e ->
         val s = graphOfNode[e.sourceId] ?: error("Edge '${e.id}': no node with id '${e.sourceId}'")
         val t = graphOfNode[e.targetId] ?: error("Edge '${e.id}': no node with id '${e.targetId}'")

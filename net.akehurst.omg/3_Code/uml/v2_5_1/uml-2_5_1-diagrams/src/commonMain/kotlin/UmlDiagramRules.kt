@@ -71,7 +71,7 @@ object UmlDiagramRules {
 
             relation ElementToNode {
                 pivot en: String
-                domain uml e: NamedElement { name == en }
+                domain uml e: NamedElement { diagramId == en }
                 domain dgm n: Node {
                     id == en
                     label == (when {
@@ -201,6 +201,7 @@ object UmlDiagramRules {
             relation RelationshipToEdge {
                 domain uml r: Element { }
                 domain dgm e: Edge {
+                    id == r.diagramId
                     label == (when {
                         r is NamedElement -> r.name
                         else -> ''
@@ -229,33 +230,33 @@ object UmlDiagramRules {
                         else -> 'Dependency'
                     })
                     sourceId == (when {
-                        r is Generalization -> r.specific.name
-                        r is Extension -> r.ownedEnd.type.name
-                        r is Association -> r.memberEnd.map({it -> it.type.name}).first
-                        r is Deployment -> r.supplier.map({it -> it.name}).first
-                        r is Dependency -> r.client.map({it -> it.name}).first
-                        r is PackageImport -> r.importingNamespace.name
-                        r is ElementImport -> r.importingNamespace.name
-                        r is PackageMerge -> r.receivingPackage.name
-                        r is ProfileApplication -> r.applyingPackage.name
-                        r is ActivityEdge -> r.source.name
-                        r is Connector -> r.end.map({it -> it.role.name}).first
-                        r is InstanceSpecification -> r.slot.map({it -> it.value.map({it -> it.instance.name}).first}).first
+                        r is Generalization -> r.specific.diagramId
+                        r is Extension -> r.ownedEnd.type.diagramId
+                        r is Association -> r.memberEnd.map({it -> it.type.diagramId}).first
+                        r is Deployment -> r.supplier.map({it -> it.diagramId}).first
+                        r is Dependency -> r.client.map({it -> it.diagramId}).first
+                        r is PackageImport -> r.importingNamespace.diagramId
+                        r is ElementImport -> r.importingNamespace.diagramId
+                        r is PackageMerge -> r.receivingPackage.diagramId
+                        r is ProfileApplication -> r.applyingPackage.diagramId
+                        r is ActivityEdge -> r.source.diagramId
+                        r is Connector -> r.end.map({it -> it.role.diagramId}).first
+                        r is InstanceSpecification -> r.slot.map({it -> it.value.map({it -> it.instance.diagramId}).first}).first
                         else -> ''
                     })
                     targetId == (when {
-                        r is Generalization -> r.general.name
-                        r is Extension -> r.memberEnd.filter({it -> (it is ExtensionEnd) == false}).map({it -> it.type.name}).first
-                        r is Association -> r.memberEnd.map({it -> it.type.name}).last
-                        r is Deployment -> r.client.map({it -> it.name}).first
-                        r is Dependency -> r.supplier.map({it -> it.name}).first
-                        r is PackageImport -> r.importedPackage.name
-                        r is ElementImport -> r.importedElement.name
-                        r is PackageMerge -> r.mergedPackage.name
-                        r is ProfileApplication -> r.appliedProfile.name
-                        r is ActivityEdge -> r.target.name
-                        r is Connector -> r.end.map({it -> it.role.name}).last
-                        r is InstanceSpecification -> r.slot.map({it -> it.value.map({it -> it.instance.name}).first}).last
+                        r is Generalization -> r.general.diagramId
+                        r is Extension -> r.memberEnd.filter({it -> (it is ExtensionEnd) == false}).map({it -> it.type.diagramId}).first
+                        r is Association -> r.memberEnd.map({it -> it.type.diagramId}).last
+                        r is Deployment -> r.client.map({it -> it.diagramId}).first
+                        r is Dependency -> r.supplier.map({it -> it.diagramId}).first
+                        r is PackageImport -> r.importedPackage.diagramId
+                        r is ElementImport -> r.importedElement.diagramId
+                        r is PackageMerge -> r.mergedPackage.diagramId
+                        r is ProfileApplication -> r.appliedProfile.diagramId
+                        r is ActivityEdge -> r.target.diagramId
+                        r is Connector -> r.end.map({it -> it.role.diagramId}).last
+                        r is InstanceSpecification -> r.slot.map({it -> it.value.map({it -> it.instance.diagramId}).first}).last
                         else -> ''
                     })
                     keyword == (when {

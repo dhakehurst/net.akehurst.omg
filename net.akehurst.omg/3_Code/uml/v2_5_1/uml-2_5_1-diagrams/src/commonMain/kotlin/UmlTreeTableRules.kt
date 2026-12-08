@@ -71,11 +71,7 @@ object UmlTreeTableRules {
             relation ElementToItem {
                 domain uml e: Element { }
                 domain dgm i: TreeItem {
-                    id == (when {
-                        e is Generalization -> 'general ' + e.general.name
-                        e is NamedElement -> (when { e.name is String -> e.name  else -> '' })
-                        else -> ''
-                    })
+                    id == e.diagramId
                     label == (when {
                         e is Generalization -> e.general.name
                         e is Dependency -> e.client.map({it -> it.name}).first + ' -> ' + e.supplier.map({it -> it.name}).first
@@ -132,7 +128,7 @@ object UmlTreeTableRules {
             relation PropertyToRow {
                 domain uml a: Property { }
                 domain dgm r: TableRow {
-                    id == a.owner.name + '::' + a.name
+                    id == a.diagramId
                     cell == List(
                         a.owner.name,
                         a.name,

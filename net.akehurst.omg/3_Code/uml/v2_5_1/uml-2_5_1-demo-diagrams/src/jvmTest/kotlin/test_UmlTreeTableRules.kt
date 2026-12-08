@@ -19,7 +19,7 @@ class test_UmlTreeTableRules {
     @Test
     fun containment_tree() {
         val read = DemoDiagrams.read(DemoDiagrams.classDiagram)
-        val res = UmlToDiagram(read.reader.factory).transform(UmlTreeTableRules.containmentTree, listOf(read.element))
+        val res = UmlToDiagram(read.reader.factory).transform(UmlTreeTableRules.containmentTree, listOf(read.element), read.reader::idOf)
         println("m2m issues: ${res.issues}")
         res.trees.forEach { t -> println("${t.name} (${t.kind})"); t.item.forEach { print(it.dump("  ")) } }
         assertEquals(1, res.trees.size)
@@ -32,7 +32,7 @@ class test_UmlTreeTableRules {
     @Test
     fun attribute_table() {
         val read = DemoDiagrams.read(DemoDiagrams.classDiagram)
-        val res = UmlToDiagram(read.reader.factory).transform(UmlTreeTableRules.attributeTable, listOf(read.element))
+        val res = UmlToDiagram(read.reader.factory).transform(UmlTreeTableRules.attributeTable, listOf(read.element), read.reader::idOf)
         println("m2m issues: ${res.issues}")
         res.tables.forEach { t -> println("${t.name} (${t.kind}) ${t.column}"); t.row.forEach { println("  ${it.id}: ${it.cell}") } }
         assertEquals(1, res.tables.size)
@@ -40,7 +40,7 @@ class test_UmlTreeTableRules {
         assertEquals(listOf("Classifier", "Attribute", "Type", "Multiplicity", "Aggregation"), t.column)
         assertTrue(t.row.isNotEmpty())
         t.row.forEach { assertEquals(5, it.cell.size, "row ${it.id}") }
-        assertEquals(listOf("Vehicle", "wheels", "Integer", "1..1", ""), t.row.first { it.id == "Vehicle::wheels" }.cell)
-        assertEquals(listOf("Car", "engine", "Engine", "1..1", "composite"), t.row.first { it.id == "Car::engine" }.cell)
+        assertEquals(listOf("Vehicle", "wheels", "Integer", "1..1", ""), t.row.first { it.id == "Vehicle.wheels" }.cell)
+        assertEquals(listOf("Car", "engine", "Engine", "1..1", "composite"), t.row.first { it.id == "Car.engine" }.cell)
     }
 }
