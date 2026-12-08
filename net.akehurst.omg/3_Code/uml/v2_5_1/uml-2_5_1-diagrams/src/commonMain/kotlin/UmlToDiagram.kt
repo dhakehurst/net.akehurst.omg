@@ -41,6 +41,8 @@ import net.akehurst.omg.diagram.Tree
 import net.akehurst.omg.uml.v2_5_1.agl.types.UMLTypesDomain
 import net.akehurst.omg.uml.v2_5_1.api.UML_ModelFactory
 import net.akehurst.omg.uml.v2_5_1.api.UML.Classification.Operation
+import net.akehurst.omg.uml.v2_5_1.api.UML.Classification.ParameterDirectionKind
+import net.akehurst.omg.uml.v2_5_1.api.UML.CommonStructure.VisibilityKind
 import net.akehurst.omg.uml.v2_5_1.api.UML.CommonStructure.MultiplicityElement
 import net.akehurst.omg.uml.v2_5_1.api.UML.CommonStructure.NamedElement
 
@@ -155,12 +157,12 @@ class UmlToDiagram(factory: UML_ModelFactory) {
         add("UML.Classification", "Operation", "signatureText", "the parameters and return type as text") { e -> signatureText(e as Operation) }
     }
 
-    private fun visibilitySymbol(e: NamedElement): String = when (e.visibility?.name) {
-        "public" -> "+"
-        "private" -> "-"
-        "protected" -> "#"
-        "package" -> "~"
-        else -> ""
+    private fun visibilitySymbol(e: NamedElement): String = when (e.visibility) {
+        VisibilityKind.public -> "+"
+        VisibilityKind.private -> "-"
+        VisibilityKind.protected -> "#"
+        VisibilityKind.package_ -> "~"
+        null -> ""
     }
 
     private fun multiplicityText(e: MultiplicityElement): String {
@@ -176,9 +178,9 @@ class UmlToDiagram(factory: UML_ModelFactory) {
     }
 
     private fun signatureText(op: Operation): String {
-        val params = op.ownedParameter.filter { it.direction?.name != "return" }
+        val params = op.ownedParameterOrderedSet.filter { it.direction != ParameterDirectionKind.return_ }
             .joinToString(", ") { p -> p.name.orEmpty() + (p.type?.let { " : ${it.name.orEmpty()}" } ?: "") + multiplicityText(p) }
-        val ret = op.ownedParameter.firstOrNull { it.direction?.name == "return" }?.type?.name
+        val ret = op.ownedParameterOrderedSet.firstOrNull { it.direction == ParameterDirectionKind.return_ }?.type?.name
         return "($params)" + (ret?.let { " : $it" } ?: "")
     }
 

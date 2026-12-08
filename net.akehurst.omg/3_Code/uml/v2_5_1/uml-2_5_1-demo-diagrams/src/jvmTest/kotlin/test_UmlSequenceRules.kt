@@ -30,7 +30,7 @@ class test_UmlSequenceRules {
     fun sequence_diagram() {
         val read = DemoDiagrams.read(DemoDiagrams.sequenceDiagram)
         println("XMI issues ${read.issues}")
-        val res = UmlToDiagram(read.reader.factory).transform(UmlSequenceRules.transform, listOf(read.element), read.reader::idOf)
+        val res = UmlToDiagram(read.reader.factory).transform(UmlSequenceRules.transform, listOf(read.element), read.idOf)
         println("m2m issues: ${res.issues}")
         res.ladders.forEach { println(it.dump()) }
         assertEquals(1, res.ladders.size)

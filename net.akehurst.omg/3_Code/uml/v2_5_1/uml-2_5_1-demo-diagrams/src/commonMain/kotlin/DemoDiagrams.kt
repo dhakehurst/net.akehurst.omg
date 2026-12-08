@@ -370,8 +370,9 @@ $TAIL""")
         val reader = reader()
         val res = reader.read("${example.elementId}.xmi", example.xmi)
         val element = res.elementById(example.elementId) ?: error("No element '${example.elementId}' in example '${example.title}'")
-        return Read(element, reader, res.issues.map { it.toString() })
+        return Read(element, reader, res.issues.map { it.toString() }, res::idOf)
     }
 
-    class Read(val element: Any, val reader: UmlXmiReader, val issues: List<String>)
+    /** [idOf] gives the xmi:id of an element that was read */
+    class Read(val element: Any, val reader: UmlXmiReader, val issues: List<String>, val idOf: (Any) -> String?)
 }

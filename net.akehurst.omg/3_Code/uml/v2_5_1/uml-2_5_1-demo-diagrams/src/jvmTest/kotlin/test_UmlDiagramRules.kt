@@ -20,7 +20,7 @@ class test_UmlDiagramRules {
     private fun run(example: DemoDiagrams.Example): Diagram {
         val read = DemoDiagrams.read(example)
         println("--- ${example.title}: XMI issues ${read.issues}")
-        val res = UmlToDiagram(read.reader.factory).transform(UmlDiagramRules.transform, listOf(read.element), read.reader::idOf)
+        val res = UmlToDiagram(read.reader.factory).transform(UmlDiagramRules.transform, listOf(read.element), read.idOf)
         println("m2m issues: ${res.issues}")
         res.diagrams.forEach { println(it.dump()) }
         assertEquals(1, res.diagrams.size)
@@ -40,7 +40,7 @@ class test_UmlDiagramRules {
     @Test
     fun package_diagram() {
         val d = run(DemoDiagrams.packageDiagram)
-        assertEquals(setOf("Catalog", "Orders", "Payments", "Offers"), d.node.map { it.id }.toSet())
+        assertEquals(setOf("Catalog", "Orders", "Payments", "Offers"), d.node.map { it.label }.toSet())
         assertEquals(listOf("Dependency", "PackageImport", "PackageImport", "PackageMerge"), d.edge.map { it.shape }.sorted())
     }
 
@@ -77,7 +77,7 @@ class test_UmlDiagramRules {
     @Test
     fun profile_diagram() {
         val d = run(DemoDiagrams.profileDiagram)
-        assertEquals(setOf("Entity", "Service", "Class", "Component"), d.node.map { it.id }.toSet())
+        assertEquals(setOf("Entity", "Service", "Class", "Component"), d.node.map { it.label }.toSet())
         assertEquals(listOf("Extension", "Extension"), d.edge.map { it.shape })
     }
 
@@ -122,7 +122,7 @@ ${DemoDiagrams.TAIL}"""
     @Test
     fun class_diagram_showing_only_some_elements() {
         val read = DemoDiagrams.read(DemoDiagrams.classDiagram)
-        val res = UmlToDiagram(read.reader.factory).transform(UmlDiagramRules.transform, listOf(read.element), read.reader::idOf, showOnly = setOf("Car", "Engine", "Vehicle"))
+        val res = UmlToDiagram(read.reader.factory).transform(UmlDiagramRules.transform, listOf(read.element), read.idOf, showOnly = setOf("Car", "Engine", "Vehicle"))
         val d = res.diagrams.single()
         assertEquals(setOf("Car", "Engine", "Vehicle"), d.node.map { it.id }.toSet())
         assertEquals(listOf("Association", "Generalization"), d.edge.map { it.shape }.sorted())

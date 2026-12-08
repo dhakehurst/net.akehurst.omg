@@ -19,7 +19,7 @@ class test_UmlTreeTableRules {
     @Test
     fun containment_tree() {
         val read = DemoDiagrams.read(DemoDiagrams.classDiagram)
-        val res = UmlToDiagram(read.reader.factory).transform(UmlTreeTableRules.containmentTree, listOf(read.element), read.reader::idOf)
+        val res = UmlToDiagram(read.reader.factory).transform(UmlTreeTableRules.containmentTree, listOf(read.element), read.idOf)
         println("m2m issues: ${res.issues}")
         res.trees.forEach { t -> println("${t.name} (${t.kind})"); t.item.forEach { print(it.dump("  ")) } }
         assertEquals(1, res.trees.size)
@@ -32,7 +32,7 @@ class test_UmlTreeTableRules {
     @Test
     fun attribute_table() {
         val read = DemoDiagrams.read(DemoDiagrams.classDiagram)
-        val res = UmlToDiagram(read.reader.factory).transform(UmlTreeTableRules.attributeTable, listOf(read.element), read.reader::idOf)
+        val res = UmlToDiagram(read.reader.factory).transform(UmlTreeTableRules.attributeTable, listOf(read.element), read.idOf)
         println("m2m issues: ${res.issues}")
         res.tables.forEach { t -> println("${t.name} (${t.kind}) ${t.column}"); t.row.forEach { println("  ${it.id}: ${it.cell}") } }
         assertEquals(1, res.tables.size)

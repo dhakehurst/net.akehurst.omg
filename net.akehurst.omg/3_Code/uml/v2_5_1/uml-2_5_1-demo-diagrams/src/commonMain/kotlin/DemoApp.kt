@@ -136,7 +136,6 @@ private fun DiagramCanvas(title: String, shown: DemoDiagramView, collapseVersion
         when {
             null != graph -> CompoundGraphLayoutView(
                 state = graph,
-                layoutKey = collapseVersion,
                 viewState = viewState,
                 updateView = { offset: Offset, zoom: Float -> viewState = GraphLayoutViewState(zoom = zoom, offset = offset) },
                 modifier = Modifier.weight(1f).fillMaxSize()
@@ -178,7 +177,7 @@ class DemoDiagramView(
             val read = DemoDiagrams.read(example)
             when (example.view) {
                 DemoDiagrams.View.LADDER -> {
-                    val res = umlToDiagram.transform(UmlSequenceRules.transform, listOf(read.element), read.reader::idOf)
+                    val res = umlToDiagram.transform(UmlSequenceRules.transform, listOf(read.element), read.idOf)
                     when (val l = res.ladders.firstOrNull()) {
                         null -> DemoDiagramView(problems = read.issues + res.issues.errors.map { it.toString() })
                         else -> DemoDiagramView(ladder = l.toLadderLayoutState(UmlLadderShapeRegistry))
@@ -186,7 +185,7 @@ class DemoDiagramView(
                 }
 
                 DemoDiagrams.View.TREE -> {
-                    val res = umlToDiagram.transform(UmlTreeTableRules.containmentTree, listOf(read.element), read.reader::idOf)
+                    val res = umlToDiagram.transform(UmlTreeTableRules.containmentTree, listOf(read.element), read.idOf)
                     when (val t = res.trees.firstOrNull()) {
                         null -> DemoDiagramView(problems = read.issues + res.issues.errors.map { it.toString() })
                         else -> DemoDiagramView(tree = TreeViewStateHolder().also { h ->
@@ -198,7 +197,7 @@ class DemoDiagramView(
                 }
 
                 DemoDiagrams.View.TABLE -> {
-                    val res = umlToDiagram.transform(UmlTreeTableRules.attributeTable, listOf(read.element), read.reader::idOf)
+                    val res = umlToDiagram.transform(UmlTreeTableRules.attributeTable, listOf(read.element), read.idOf)
                     when (val t = res.tables.firstOrNull()) {
                         null -> DemoDiagramView(problems = read.issues + res.issues.errors.map { it.toString() })
                         else -> DemoDiagramView(table = t)
@@ -206,7 +205,7 @@ class DemoDiagramView(
                 }
 
                 else -> {
-                    val res = umlToDiagram.transform(UmlDiagramRules.transform, listOf(read.element), read.reader::idOf)
+                    val res = umlToDiagram.transform(UmlDiagramRules.transform, listOf(read.element), read.idOf)
                     when (val d = res.diagrams.firstOrNull()) {
                         null -> DemoDiagramView(problems = read.issues + res.issues.errors.map { it.toString() })
                         else -> DemoDiagramView(graph = d.toCompoundGraphState(UmlShapeRegistry))
