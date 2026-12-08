@@ -21,7 +21,7 @@ The templates produce:
 |---|---|---|---|
 | UML 2.5.1 | [`uml/v2_5_1`](net.akehurst.omg/3_Code/uml/v2_5_1/README.md) | api, ram, agl-types, xmi (model reader), diagrams, demo-diagrams | ptc-18-01-01 |
 | KerML 1.0 | [`kerml/v1_0`](net.akehurst.omg/3_Code/kerml/v1_0/README.md) | api, ram, agl-types | ptc-25-04-04, patched |
-| SysML 2.0 | [`sysml/v2_0`](net.akehurst.omg/3_Code/sysml/v2_0/README.md) | api, ram (includes KerML), agl-types | ptc-25-02-15, patched |
+| SysML 2.0 | [`sysml/v2_0`](net.akehurst.omg/3_Code/sysml/v2_0/README.md) | api, ram (includes KerML), agl-types, diagrams (General View), demo-diagrams | ptc-25-02-15, patched |
 | Systems Modeling API 1.0 | [`sysmod-api/v1_0`](net.akehurst.omg/3_Code/sysmod-api/v1_0/README.md) | api | ptc-25-02-29 |
 | Diagram Definition 1.1 | [`dd/v1_1`](net.akehurst.omg/3_Code/dd/v1_1/README.md) | api, ram, agl-types | DD 2013-10-01 |
 | MOF 2.5.1 | [`mof`](net.akehurst.omg/3_Code/mof/README.md) | api, ram (hand written, not generated) | ptc-14-08-10 |
@@ -48,13 +48,13 @@ reader; there is no generated SysML 1.7 code.
 
 | Module | Contents |
 |---|---|
-| [`diagram/diagram-model`](net.akehurst.omg/3_Code/diagram/diagram-model/README.md) | A generic diagram model (nodes, compartments, ports, edges) that knows nothing about the modelling language, with its AGL types and a conversion to the `layout-graph` Compose view |
+| [`diagram/diagram-model`](net.akehurst.omg/3_Code/diagram/diagram-model/README.md) | A generic diagram model (nodes, compartments, ports, edges) that knows nothing about the modelling language, with its AGL types, `ModelToDiagram` (runs an agl-m2m transform from any generated metamodel to diagrams), shared Compose shapes and a conversion to the `layout-graph` Compose view |
 | [`_simple-mof-for-xmi`](net.akehurst.omg/3_Code/_simple-mof-for-xmi/README.md) | The generator: reads MOF XMI into a simple MOF model, translates OCL to Kotlin, runs the templates |
 | [`_templates`](net.akehurst.omg/3_Code/_templates/README.md) | The AGL format templates for api, ram and agl-types |
 | [`_testmodel`](net.akehurst.omg/3_Code/_testmodel/README.md) | A small test metamodel (`specs/testmodel.xmi`) generated with the real templates, with tests of the generated code |
 
 These modules are not published: `_simple-mof-for-xmi`, `_templates`, `_testmodel` (`testmodel-api`, `testmodel-ram`).
-`uml-2_5_1-demo-diagrams` is a demo. `mof/mof-gen` is not part of the build (its build file is named
+`uml-2_5_1-demo-diagrams` and `sysml-2_0-demo-diagrams` are demos. `mof/mof-gen` is not part of the build (its build file is named
 `build.gradle.kts_`).
 
 ## Using

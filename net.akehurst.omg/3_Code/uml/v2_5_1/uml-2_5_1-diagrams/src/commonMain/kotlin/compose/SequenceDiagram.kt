@@ -17,6 +17,8 @@
 
 package net.akehurst.omg.uml.v2_5_1.diagrams.compose
 
+import net.akehurst.omg.diagram.compose.*
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -36,39 +38,39 @@ object SequenceDiagram : BehaviorDiagram {
     @Composable
     fun LifelineHeaderView(
         label: String,
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
-    ) = Box(modifier = Modifier.umlOutline(RectangleShape, stroke, fill).padding(horizontal = 8.dp, vertical = 4.dp)) {
-        UmlText(label, stroke = stroke)
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
+    ) = Box(modifier = Modifier.diagramOutline(RectangleShape, stroke, fill).padding(horizontal = 8.dp, vertical = 4.dp)) {
+        DiagramText(label, stroke = stroke)
     }
 
     /** A synchronous call: solid line, filled arrow head. */
-    fun SynchCallMessage(name: String, stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent =
-        umlEdge(end = UmlEdgeSymbols.filledArrow(stroke), middleText = listOf(name), stroke = stroke)
+    fun SynchCallMessage(name: String, stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent =
+        diagramEdge(end = DiagramEdgeSymbols.filledArrow(stroke), middleText = listOf(name), stroke = stroke)
 
     /** An asynchronous call or signal: solid line, open arrow head. */
-    fun AsynchMessage(name: String, stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent =
-        umlEdge(end = UmlEdgeSymbols.openArrow(stroke), middleText = listOf(name), stroke = stroke)
+    fun AsynchMessage(name: String, stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent =
+        diagramEdge(end = DiagramEdgeSymbols.openArrow(stroke), middleText = listOf(name), stroke = stroke)
 
     /** A reply: dashed line, open arrow head. */
-    fun ReplyMessage(name: String, stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent =
-        umlEdge(end = UmlEdgeSymbols.openArrow(stroke), dashed = true, middleText = listOf(name), stroke = stroke)
+    fun ReplyMessage(name: String, stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent =
+        diagramEdge(end = DiagramEdgeSymbols.openArrow(stroke), dashed = true, middleText = listOf(name), stroke = stroke)
 
     /** A create message: dashed line, open arrow head. */
-    fun CreateMessage(name: String, stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent =
-        umlEdge(end = UmlEdgeSymbols.openArrow(stroke), dashed = true, middleText = listOf(guillemets("create"), name), stroke = stroke)
+    fun CreateMessage(name: String, stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent =
+        diagramEdge(end = DiagramEdgeSymbols.openArrow(stroke), dashed = true, middleText = listOf(guillemets("create"), name), stroke = stroke)
 
     /** A delete message: solid line, filled arrow head. (The X at the end of the lifeline is not drawn yet.) */
-    fun DeleteMessage(name: String, stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent =
-        umlEdge(end = UmlEdgeSymbols.filledArrow(stroke), middleText = listOf(guillemets("destroy"), name), stroke = stroke)
+    fun DeleteMessage(name: String, stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent =
+        diagramEdge(end = DiagramEdgeSymbols.filledArrow(stroke), middleText = listOf(guillemets("destroy"), name), stroke = stroke)
 
     /** The interaction operator in the tab of a combined fragment, e.g. “alt” or “loop”. */
     @Composable
-    fun CombinedFragmentLabel(operator: String, stroke: Color = UmlStyle.stroke) =
-        UmlText(operator, stroke = stroke, bold = true)
+    fun CombinedFragmentLabel(operator: String, stroke: Color = DiagramStyle.stroke) =
+        DiagramText(operator, stroke = stroke, bold = true)
 
     /** The guard of an interaction operand, “[condition]”. */
     @Composable
-    fun OperandGuard(guard: String, stroke: Color = UmlStyle.stroke) =
-        UmlText("[$guard]", stroke = stroke)
+    fun OperandGuard(guard: String, stroke: Color = DiagramStyle.stroke) =
+        DiagramText("[$guard]", stroke = stroke)
 }

@@ -16,6 +16,8 @@ All modules have the group `net.akehurst.omg`. The Kotlin package is `net.akehur
 | `sysml-2_0-api` | Generated: one interface per metaclass, in `api.KerML.<Package>` and `api.SysML.<Package>` (e.g. `api.SysML.Systems.Parts.PartDefinition`), `SysML_ModelFactory`, `SysML_ModelBuilder`, `SysML_ModelResolver`, `SysML_ModelAsString`, `SysML_ModelReflective` (by-name API, see the [UML README](../../uml/v2_5_1/README.md#building-a-model-by-name)), and the derivations of derived properties |
 | `sysml-2_0-ram` | Generated: in-memory classes that implement the api, created by `SysML_ModelFactoryRam` |
 | `sysml-2_0-agl-types` | Generated: `SysMLTypesDomain`, the AGL types of SysML (KerML included), bound to the ram classes, so that AGL expressions and agl-m2m transforms can read, create and set SysML objects. Package `agl.types` |
+| `sysml-2_0-diagrams` | SysML v2 diagrams: the agl-m2m transform from SysML to the generic [diagram model](../../diagram/diagram-model/README.md) (`SysmlToDiagram`, `SysmlGeneralViewRules`; package `net.akehurst.omg.sysml.v2_0.diagrams`) and the Compose shapes that draw them (`SysmlShapeRegistry`; package `...diagrams.compose`). So far the General View (gv) only |
+| `sysml-2_0-demo-diagrams` | Demo (not published): a vehicles example built in code (`SysmlExamples`) shown as a General View (`SysmlDemoApp`, JVM `main`) |
 
 The builder and `asString` have root functions for `Package` and `LibraryPackage`.
 
@@ -59,10 +61,25 @@ The OMG XMI does not set the aggregation of composite properties, and some of it
 change made in `sysml_patched.xmi` is listed in [specs/ocl-fixes.md](specs/ocl-fixes.md).
 [spec-problems.md](../../spec-problems.md) summarises the problems.
 
+## Diagrams
+
+```kotlin
+val result = SysmlToDiagram(factory).transform(SysmlGeneralViewRules.transform, listOf(rootPackage))
+val state = result.diagrams.first().toCompoundGraphState(SysmlShapeRegistry)   // for CompoundGraphLayoutView
+```
+
+The General View shows the definitions, usages and packages owned by the given packages (ports are shown on their
+owner), with specialization, subsetting, redefinition, composite and reference features, and dependencies as edges.
+Each element's keyword comes from its metaclass (`part def`, `part`, `attribute def`, ...) and a feature's label adds
+its types (`engine : Engine`). The diagram ids come from `idOf` when given (e.g. an element id), else they are
+generated. The subsetting and redefinition edges are drawn as an open arrow with the text `subsets` or `redefines`,
+an approximation of the standard notation.
+
 ## Tests
 
 ```sh
 ./gradlew --max-workers=1 :sysml-2_0-ram:jvmTest :sysml-2_0-agl-types:jvmTest
+./gradlew :sysml-2_0-demo-diagrams:jvmTest
 ```
 
 The SysML modules are the largest; `--max-workers=1` keeps the Kotlin daemon from running out of memory.

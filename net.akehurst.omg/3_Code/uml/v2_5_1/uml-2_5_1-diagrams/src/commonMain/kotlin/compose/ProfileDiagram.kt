@@ -17,6 +17,8 @@
 
 package net.akehurst.omg.uml.v2_5_1.diagrams.compose
 
+import net.akehurst.omg.diagram.compose.*
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeContent
@@ -30,8 +32,8 @@ object ProfileDiagram : StructureDiagram {
     @Composable
     fun ProfileView(
         name: String,
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
         children: (@Composable () -> Unit)? = null,
     ) = PackageDiagram.PackageView(name, listOf("profile"), stroke, fill, children)
 
@@ -40,34 +42,34 @@ object ProfileDiagram : StructureDiagram {
     fun StereotypeView(
         name: String,
         attributes: List<String> = emptyList(),
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
     ) = ClassDiagram.ClassifierView(name, listOf(attributes), stroke, fill, listOf("stereotype"))
 
     /** A referenced metaclass is shown as a Class with the keyword «metaclass». */
     @Composable
-    fun MetaclassView(name: String, stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) =
+    fun MetaclassView(name: String, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
         ClassDiagram.ClassifierView(name, emptyList(), stroke, fill, listOf("metaclass"))
 
     /**
      * An Extension is a solid line with a filled triangle at the extended metaclass (the target),
      * with {required} when the extension is required.
      */
-    fun ExtensionEdge(isRequired: Boolean = false, stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent = umlEdge(
-        end = UmlEdgeSymbols.filledTriangle(stroke),
+    fun ExtensionEdge(isRequired: Boolean = false, stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent = diagramEdge(
+        end = DiagramEdgeSymbols.filledTriangle(stroke),
         middleText = if (isRequired) listOf("{required}") else emptyList(),
         stroke = stroke,
     )
 
     /** A ProfileApplication is a dashed arrow from the applying package to the profile, «apply». */
-    fun ProfileApplicationEdge(isStrict: Boolean = false, stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent = umlEdge(
-        end = UmlEdgeSymbols.openArrow(stroke),
+    fun ProfileApplicationEdge(isStrict: Boolean = false, stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent = diagramEdge(
+        end = DiagramEdgeSymbols.openArrow(stroke),
         dashed = true,
         middleText = listOf(guillemets("apply")) + if (isStrict) listOf("{strict}") else emptyList(),
         stroke = stroke,
     )
 
     /** A metaclass reference (ElementImport of a metaclass) is a dashed arrow with «reference». */
-    fun MetaclassReferenceEdge(stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent =
+    fun MetaclassReferenceEdge(stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent =
         AnyDiagram.DependencyEdge("reference", stroke = stroke)
 }

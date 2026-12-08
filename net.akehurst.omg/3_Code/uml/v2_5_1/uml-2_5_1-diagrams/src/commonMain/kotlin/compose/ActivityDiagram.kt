@@ -17,6 +17,8 @@
 
 package net.akehurst.omg.uml.v2_5_1.diagrams.compose
 
+import net.akehurst.omg.diagram.compose.*
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,20 +54,20 @@ object ActivityDiagram : BehaviorDiagram {
     fun ActivityView(
         name: String,
         parameters: List<String> = emptyList(),
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
         children: @Composable () -> Unit,
-    ) = Column(modifier = Modifier.umlNode().umlOutline(activityCorner, stroke, fill).padding(6.dp)) {
-        UmlText(name, Modifier.align(Alignment.Start), stroke, bold = true)
-        parameters.forEach { UmlText(it, Modifier.align(Alignment.Start), stroke) }
+    ) = Column(modifier = Modifier.diagramNode().diagramOutline(activityCorner, stroke, fill).padding(6.dp)) {
+        DiagramText(name, Modifier.align(Alignment.Start), stroke, bold = true)
+        parameters.forEach { DiagramText(it, Modifier.align(Alignment.Start), stroke) }
         ChildrenCompartment(children)
     }
 
     /** An Action is shown as a round-cornered rectangle containing its name or body. */
     @Composable
-    fun ActionView(name: String, keywords: List<String> = emptyList(), stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) =
+    fun ActionView(name: String, keywords: List<String> = emptyList(), stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
         Column(
-            modifier = Modifier.umlNode().umlOutline(actionCorner, stroke, fill).padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.diagramNode().diagramOutline(actionCorner, stroke, fill).padding(horizontal = 8.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             NameCompartment(name, keywords, stroke, bold = false)
@@ -73,9 +75,9 @@ object ActivityDiagram : BehaviorDiagram {
 
     /** A CallBehaviorAction is an Action with a rake symbol in the lower right corner. */
     @Composable
-    fun CallBehaviorActionView(name: String, stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) =
-        Box(modifier = Modifier.umlNode().umlOutline(actionCorner, stroke, fill)) {
-            UmlText(name, Modifier.align(Alignment.Center).padding(start = 8.dp, end = 20.dp, top = 4.dp, bottom = 4.dp), stroke)
+    fun CallBehaviorActionView(name: String, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
+        Box(modifier = Modifier.diagramNode().diagramOutline(actionCorner, stroke, fill)) {
+            DiagramText(name, Modifier.align(Alignment.Center).padding(start = 8.dp, end = 20.dp, top = 4.dp, bottom = 4.dp), stroke)
             Canvas(Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 4.dp).size(10.dp)) {
                 val sw = 1.dp.toPx()
                 val w = size.width
@@ -89,28 +91,28 @@ object ActivityDiagram : BehaviorDiagram {
 
     /** A SendSignalAction is shown as a convex pentagon (an arrow pointing right) containing the signal name. */
     @Composable
-    fun SendSignalActionView(signal: String, stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) = Box(
-        modifier = Modifier.umlNode().umlOutline(sendShape, stroke, fill).padding(start = 8.dp, end = 18.dp, top = 6.dp, bottom = 6.dp),
+    fun SendSignalActionView(signal: String, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = Box(
+        modifier = Modifier.diagramNode().diagramOutline(sendShape, stroke, fill).padding(start = 8.dp, end = 18.dp, top = 6.dp, bottom = 6.dp),
         contentAlignment = Alignment.Center
-    ) { UmlText(signal, stroke = stroke) }
+    ) { DiagramText(signal, stroke = stroke) }
 
     /** An AcceptEventAction is shown as a concave pentagon (a notch on the left) containing the event name. */
     @Composable
-    fun AcceptEventActionView(event: String, stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) = Box(
-        modifier = Modifier.umlNode().umlOutline(acceptShape, stroke, fill).padding(start = 18.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+    fun AcceptEventActionView(event: String, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = Box(
+        modifier = Modifier.diagramNode().diagramOutline(acceptShape, stroke, fill).padding(start = 18.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
         contentAlignment = Alignment.Center
-    ) { UmlText(event, stroke = stroke) }
+    ) { DiagramText(event, stroke = stroke) }
 
     /** An InitialNode is shown as a filled circle. */
     @Composable
-    fun InitialNodeView(stroke: Color = UmlStyle.stroke) = Canvas(Modifier.size(16.dp)) {
+    fun InitialNodeView(stroke: Color = DiagramStyle.stroke) = Canvas(Modifier.size(16.dp)) {
         drawCircle(stroke, radius = size.minDimension / 2f)
     }
 
     /** An ActivityFinalNode is shown as a circle with a filled circle inside it (a bull's eye). */
     @Composable
-    fun ActivityFinalNodeView(stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) = Canvas(Modifier.size(18.dp)) {
-        val sw = UmlStyle.strokeWidth.toPx()
+    fun ActivityFinalNodeView(stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = Canvas(Modifier.size(18.dp)) {
+        val sw = DiagramStyle.strokeWidth.toPx()
         val r = size.minDimension / 2f - sw / 2f
         drawCircle(fill, radius = r)
         drawCircle(stroke, radius = r, style = Stroke(sw))
@@ -119,8 +121,8 @@ object ActivityDiagram : BehaviorDiagram {
 
     /** A FlowFinalNode is shown as a circle with a cross inside it. */
     @Composable
-    fun FlowFinalNodeView(stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) = Canvas(Modifier.size(18.dp)) {
-        val sw = UmlStyle.strokeWidth.toPx()
+    fun FlowFinalNodeView(stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = Canvas(Modifier.size(18.dp)) {
+        val sw = DiagramStyle.strokeWidth.toPx()
         val r = size.minDimension / 2f - sw / 2f
         val c = center
         val d = r * 0.7071f
@@ -132,19 +134,19 @@ object ActivityDiagram : BehaviorDiagram {
 
     /** A DecisionNode or MergeNode is shown as a diamond, with an optional «decisionInput» note text. */
     @Composable
-    fun DecisionNodeView(decisionInput: String = "", stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) =
+    fun DecisionNodeView(decisionInput: String = "", stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(width = 26.dp, height = 20.dp).umlOutline(diamondShape, stroke, fill))
-            if (decisionInput.isNotEmpty()) UmlText("${guillemets("decisionInput")} $decisionInput", stroke = stroke)
+            Box(Modifier.size(width = 26.dp, height = 20.dp).diagramOutline(diamondShape, stroke, fill))
+            if (decisionInput.isNotEmpty()) DiagramText("${guillemets("decisionInput")} $decisionInput", stroke = stroke)
         }
 
     /** A MergeNode is shown as a diamond. */
     @Composable
-    fun MergeNodeView(stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) = DecisionNodeView("", stroke, fill)
+    fun MergeNodeView(stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = DecisionNodeView("", stroke, fill)
 
     /** A ForkNode or JoinNode is shown as a thick bar; [horizontal] chooses its orientation. */
     @Composable
-    fun ForkNodeView(horizontal: Boolean = true, stroke: Color = UmlStyle.stroke) = Canvas(
+    fun ForkNodeView(horizontal: Boolean = true, stroke: Color = DiagramStyle.stroke) = Canvas(
         if (horizontal) Modifier.size(width = 60.dp, height = 5.dp) else Modifier.size(width = 5.dp, height = 60.dp)
     ) {
         drawRect(stroke)
@@ -152,10 +154,10 @@ object ActivityDiagram : BehaviorDiagram {
 
     /** A JoinNode is shown as a thick bar, with an optional {joinSpec = ...}. */
     @Composable
-    fun JoinNodeView(horizontal: Boolean = true, joinSpec: String = "", stroke: Color = UmlStyle.stroke) =
+    fun JoinNodeView(horizontal: Boolean = true, joinSpec: String = "", stroke: Color = DiagramStyle.stroke) =
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             ForkNodeView(horizontal, stroke)
-            if (joinSpec.isNotEmpty()) UmlText("{joinSpec = $joinSpec}", stroke = stroke)
+            if (joinSpec.isNotEmpty()) DiagramText("{joinSpec = $joinSpec}", stroke = stroke)
         }
 
     /** An ObjectNode is shown as a rectangle with “name : Type” and an optional [state] in brackets. */
@@ -165,25 +167,25 @@ object ActivityDiagram : BehaviorDiagram {
         type: String = "",
         state: String = "",
         keywords: List<String> = emptyList(),
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
     ) = Column(
-        modifier = Modifier.umlNode().umlOutline(RectangleShape, stroke, fill).padding(horizontal = 6.dp, vertical = 3.dp),
+        modifier = Modifier.diagramNode().diagramOutline(RectangleShape, stroke, fill).padding(horizontal = 6.dp, vertical = 3.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         val label = if (type.isEmpty()) name else "$name : $type"
         NameCompartment(label, keywords, stroke, bold = false)
-        if (state.isNotEmpty()) UmlText("[$state]", stroke = stroke)
+        if (state.isNotEmpty()) DiagramText("[$state]", stroke = stroke)
     }
 
     /** A CentralBufferNode is an ObjectNode with the keyword «centralBuffer». */
     @Composable
-    fun CentralBufferNodeView(name: String, type: String = "", stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) =
+    fun CentralBufferNodeView(name: String, type: String = "", stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
         ObjectNodeView(name, type, keywords = listOf("centralBuffer"), stroke = stroke, fill = fill)
 
     /** A DataStoreNode is an ObjectNode with the keyword «datastore». */
     @Composable
-    fun DataStoreNodeView(name: String, type: String = "", stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) =
+    fun DataStoreNodeView(name: String, type: String = "", stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
         ObjectNodeView(name, type, keywords = listOf("datastore"), stroke = stroke, fill = fill)
 
     /**
@@ -191,15 +193,15 @@ object ActivityDiagram : BehaviorDiagram {
      * (place it as a port of the activity node).
      */
     @Composable
-    fun ActivityParameterNode(name: String, type: String = "", stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) =
+    fun ActivityParameterNode(name: String, type: String = "", stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
         ObjectNodeView(name, type, stroke = stroke, fill = fill)
 
     /** A Pin is a small rectangle on the border of its Action, with its name next to it. */
     @Composable
-    fun PinView(name: String = "", stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) =
+    fun PinView(name: String = "", stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(10.dp).umlOutline(RectangleShape, stroke, fill))
-            if (name.isNotEmpty()) UmlText(name, stroke = stroke)
+            Box(Modifier.size(10.dp).diagramOutline(RectangleShape, stroke, fill))
+            if (name.isNotEmpty()) DiagramText(name, stroke = stroke)
         }
 
     /**
@@ -209,33 +211,33 @@ object ActivityDiagram : BehaviorDiagram {
     @Composable
     fun ActivityPartitionView(
         name: String,
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
         children: @Composable () -> Unit,
-    ) = Column(modifier = Modifier.umlNode().umlOutline(RectangleShape, stroke, fill)) {
-        UmlText(name, Modifier.fillMaxWidth().padding(vertical = 2.dp), stroke, bold = true)
-        HorizontalDivider(thickness = UmlStyle.strokeWidth, color = stroke)
+    ) = Column(modifier = Modifier.diagramNode().diagramOutline(RectangleShape, stroke, fill)) {
+        DiagramText(name, Modifier.fillMaxWidth().padding(vertical = 2.dp), stroke, bold = true)
+        HorizontalDivider(thickness = DiagramStyle.strokeWidth, color = stroke)
         ChildrenCompartment(children)
     }
 
     /** A ControlFlow is a solid line with an open arrow at the target, with an optional [guard] and [weight]. */
-    fun ControlFlowEdge(guard: String = "", weight: String = "", name: String = "", stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent =
+    fun ControlFlowEdge(guard: String = "", weight: String = "", name: String = "", stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent =
         flowEdge(guard, weight, name, stroke)
 
     /** An ObjectFlow is drawn like a ControlFlow; it connects object nodes or pins. */
-    fun ObjectFlowEdge(guard: String = "", weight: String = "", name: String = "", stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent =
+    fun ObjectFlowEdge(guard: String = "", weight: String = "", name: String = "", stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent =
         flowEdge(guard, weight, name, stroke)
 
     /** An ExceptionHandler is shown as a lightning-bolt line; here a solid line with an arrow and the exception type. */
-    fun ExceptionHandlerEdge(exceptionType: String, stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent =
-        umlEdge(end = UmlEdgeSymbols.openArrow(stroke), middleText = listOf("↯ $exceptionType"), stroke = stroke)
+    fun ExceptionHandlerEdge(exceptionType: String, stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent =
+        diagramEdge(end = DiagramEdgeSymbols.openArrow(stroke), middleText = listOf("↯ $exceptionType"), stroke = stroke)
 
     @Composable
     fun CompositionView() {
     }
 
-    private fun flowEdge(guard: String, weight: String, name: String, stroke: Color) = umlEdge(
-        end = UmlEdgeSymbols.openArrow(stroke),
+    private fun flowEdge(guard: String, weight: String, name: String, stroke: Color) = diagramEdge(
+        end = DiagramEdgeSymbols.openArrow(stroke),
         middleText = listOf(name, if (guard.isEmpty()) "" else "[$guard]", if (weight.isEmpty()) "" else "{weight = $weight}"),
         stroke = stroke,
     )

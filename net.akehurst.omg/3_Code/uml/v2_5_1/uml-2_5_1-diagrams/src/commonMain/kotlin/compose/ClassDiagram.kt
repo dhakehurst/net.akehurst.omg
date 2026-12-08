@@ -17,6 +17,8 @@
 
 package net.akehurst.omg.uml.v2_5_1.diagrams.compose
 
+import net.akehurst.omg.diagram.compose.*
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -55,12 +57,12 @@ object ClassDiagram : StructureDiagram {
     fun ClassifierView(
         titleBoxText: String,
         compartments: List<List<String>>,
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
         keywords: List<String> = emptyList(),
         isAbstract: Boolean = false,
     ) = Column(
-        modifier = Modifier.umlNode().umlOutline(RectangleShape, stroke, fill)
+        modifier = Modifier.diagramNode().diagramOutline(RectangleShape, stroke, fill)
     ) {
         NameCompartment(titleBoxText, keywords, stroke, italic = isAbstract)
         compartments.forEach { ListCompartment(it, stroke) }
@@ -74,8 +76,8 @@ object ClassDiagram : StructureDiagram {
         operations: List<String> = emptyList(),
         isAbstract: Boolean = false,
         stereotypes: List<String> = emptyList(),
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
     ) = ClassifierView(name, listOf(attributes, operations), stroke, fill, stereotypes, isAbstract)
 
     /** An Interface: a classifier rectangle with the keyword «interface». */
@@ -84,8 +86,8 @@ object ClassDiagram : StructureDiagram {
         name: String,
         attributes: List<String> = emptyList(),
         operations: List<String> = emptyList(),
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
     ) = ClassifierView(name, listOf(attributes, operations), stroke, fill, listOf("interface"))
 
     /** A DataType: a classifier rectangle with the keyword «dataType». */
@@ -94,13 +96,13 @@ object ClassDiagram : StructureDiagram {
         name: String,
         attributes: List<String> = emptyList(),
         operations: List<String> = emptyList(),
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
     ) = ClassifierView(name, listOf(attributes, operations), stroke, fill, listOf("dataType"))
 
     /** A PrimitiveType: a classifier rectangle with the keyword «primitive». */
     @Composable
-    fun PrimitiveTypeView(name: String, stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) =
+    fun PrimitiveTypeView(name: String, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
         ClassifierView(name, emptyList(), stroke, fill, listOf("primitive"))
 
     /** An Enumeration: keyword «enumeration» and a compartment listing its literals. */
@@ -108,8 +110,8 @@ object ClassDiagram : StructureDiagram {
     fun EnumerationView(
         name: String,
         literals: List<String>,
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
     ) = ClassifierView(name, listOf(literals), stroke, fill, listOf("enumeration"))
 
     /**
@@ -121,8 +123,8 @@ object ClassDiagram : StructureDiagram {
         name: String = "",
         source: AssociationEnd = AssociationEnd(),
         target: AssociationEnd = AssociationEnd(),
-        stroke: Color = UmlStyle.stroke,
-    ): GraphLayoutEdgeContent = umlEdge(
+        stroke: Color = DiagramStyle.stroke,
+    ): GraphLayoutEdgeContent = diagramEdge(
         start = endSymbol(source, stroke),
         end = endSymbol(target, stroke),
         startText = endTexts(source),
@@ -132,25 +134,25 @@ object ClassDiagram : StructureDiagram {
     )
 
     /** A Generalization is a solid line with a hollow triangle at the general classifier (the target). */
-    fun GeneralizationEdge(stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent =
-        umlEdge(end = UmlEdgeSymbols.hollowTriangle(stroke), stroke = stroke)
+    fun GeneralizationEdge(stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent =
+        diagramEdge(end = DiagramEdgeSymbols.hollowTriangle(stroke), stroke = stroke)
 
     /** A Realization (or InterfaceRealization) is a dashed line with a hollow triangle at the realized element. */
-    fun RealizationEdge(stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent =
-        umlEdge(end = UmlEdgeSymbols.hollowTriangle(stroke), dashed = true, stroke = stroke)
+    fun RealizationEdge(stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent =
+        diagramEdge(end = DiagramEdgeSymbols.hollowTriangle(stroke), dashed = true, stroke = stroke)
 
     /** A Dependency, see [AnyDiagram.DependencyEdge]. */
-    fun DependencyEdge(keyword: String? = null, name: String = "", stroke: Color = UmlStyle.stroke) =
+    fun DependencyEdge(keyword: String? = null, name: String = "", stroke: Color = DiagramStyle.stroke) =
         AnyDiagram.DependencyEdge(keyword, name, stroke)
 
     /** A Usage is a Dependency with the keyword «use». */
-    fun UsageEdge(stroke: Color = UmlStyle.stroke) = AnyDiagram.DependencyEdge("use", stroke = stroke)
+    fun UsageEdge(stroke: Color = DiagramStyle.stroke) = AnyDiagram.DependencyEdge("use", stroke = stroke)
 
     private fun endSymbol(end: AssociationEnd, stroke: Color) = when {
-        end.aggregation == Aggregation.COMPOSITE -> UmlEdgeSymbols.filledDiamond(stroke)
-        end.aggregation == Aggregation.SHARED -> UmlEdgeSymbols.hollowDiamond(stroke)
-        end.navigable == true -> UmlEdgeSymbols.openArrow(stroke)
-        end.navigable == false -> UmlEdgeSymbols.cross(stroke)
+        end.aggregation == Aggregation.COMPOSITE -> DiagramEdgeSymbols.filledDiamond(stroke)
+        end.aggregation == Aggregation.SHARED -> DiagramEdgeSymbols.hollowDiamond(stroke)
+        end.navigable == true -> DiagramEdgeSymbols.openArrow(stroke)
+        end.navigable == false -> DiagramEdgeSymbols.cross(stroke)
         else -> null
     }
 

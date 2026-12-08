@@ -17,6 +17,8 @@
 
 package net.akehurst.omg.uml.v2_5_1.diagrams.compose
 
+import net.akehurst.omg.diagram.compose.*
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,15 +54,15 @@ object DeploymentDiagram : StructureDiagram {
     fun NodeView(
         name: String,
         keywords: List<String> = emptyList(),
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
         children: (@Composable () -> Unit)? = null,
     ) = Column(
         modifier = Modifier
-            .umlNode()
+            .diagramNode()
             .drawBehind {
                 val d = depth.toPx()
-                val sw = UmlStyle.strokeWidth.toPx()
+                val sw = DiagramStyle.strokeWidth.toPx()
                 val w = size.width
                 val h = size.height
                 // front face is the rectangle (0,d)-(w-d,h); the top and right faces go back by d
@@ -80,12 +82,12 @@ object DeploymentDiagram : StructureDiagram {
 
     /** A Device is a Node with the keyword «device». */
     @Composable
-    fun DeviceView(name: String, stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill, children: (@Composable () -> Unit)? = null) =
+    fun DeviceView(name: String, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill, children: (@Composable () -> Unit)? = null) =
         NodeView(name, listOf("device"), stroke, fill, children)
 
     /** An ExecutionEnvironment is a Node with the keyword «executionEnvironment». */
     @Composable
-    fun ExecutionEnvironmentView(name: String, stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill, children: (@Composable () -> Unit)? = null) =
+    fun ExecutionEnvironmentView(name: String, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill, children: (@Composable () -> Unit)? = null) =
         NodeView(name, listOf("executionEnvironment"), stroke, fill, children)
 
     /** An Artifact is shown as a classifier rectangle with the keyword «artifact» and a document icon in the upper right. */
@@ -94,9 +96,9 @@ object DeploymentDiagram : StructureDiagram {
         name: String,
         keywords: List<String> = listOf("artifact"),
         properties: List<String> = emptyList(),
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
-    ) = Column(modifier = Modifier.umlNode().umlOutline(RectangleShape, stroke, fill)) {
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
+    ) = Column(modifier = Modifier.diagramNode().diagramOutline(RectangleShape, stroke, fill)) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.align(Alignment.Center).padding(end = 16.dp)) {
                 NameCompartment(name, keywords, stroke)
@@ -108,26 +110,26 @@ object DeploymentDiagram : StructureDiagram {
 
     /** A DeploymentSpecification is an Artifact with the keyword «deployment spec» and its properties. */
     @Composable
-    fun DeploymentSpecificationView(name: String, properties: List<String> = emptyList(), stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) =
+    fun DeploymentSpecificationView(name: String, properties: List<String> = emptyList(), stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
         ArtifactView(name, listOf("deployment spec"), properties, stroke, fill)
 
     /** A Deployment is a dashed arrow from the artifact to the deployment target, «deploy». */
-    fun DeploymentEdge(stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent = AnyDiagram.DependencyEdge("deploy", stroke = stroke)
+    fun DeploymentEdge(stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent = AnyDiagram.DependencyEdge("deploy", stroke = stroke)
 
     /** A Manifestation is a dashed arrow from the artifact to the element it manifests, «manifest». */
-    fun ManifestationEdge(stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent = AnyDiagram.DependencyEdge("manifest", stroke = stroke)
+    fun ManifestationEdge(stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent = AnyDiagram.DependencyEdge("manifest", stroke = stroke)
 
     /** A CommunicationPath is a solid line between nodes, with optional name and multiplicities. */
     fun CommunicationPathEdge(
         name: String = "",
         sourceMultiplicity: String = "",
         targetMultiplicity: String = "",
-        stroke: Color = UmlStyle.stroke,
-    ): GraphLayoutEdgeContent = umlEdge(startText = listOf(sourceMultiplicity), middleText = listOf(name), endText = listOf(targetMultiplicity), stroke = stroke)
+        stroke: Color = DiagramStyle.stroke,
+    ): GraphLayoutEdgeContent = diagramEdge(startText = listOf(sourceMultiplicity), middleText = listOf(name), endText = listOf(targetMultiplicity), stroke = stroke)
 
     /** The artifact (document) icon: a page with a folded corner. */
     @Composable
-    fun DocumentIcon(stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill, modifier: Modifier = Modifier) =
+    fun DocumentIcon(stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill, modifier: Modifier = Modifier) =
         Canvas(modifier.size(width = 10.dp, height = 13.dp)) {
             val sw = 1.dp.toPx()
             val c = size.width * 0.4f

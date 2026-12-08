@@ -1,0 +1,159 @@
+/**
+ * Copyright (C) 2026 Dr. David H. Akehurst (http://dr.david.h.akehurst.net)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+
+package net.akehurst.omg.diagram
+
+import net.akehurst.language.agl.Agl
+import net.akehurst.language.agl.syntaxAnalyser.LocationMapDefault
+import net.akehurst.language.api.processor.M2mTransformString
+import net.akehurst.language.base.api.SimpleName
+import net.akehurst.language.expressions.processor.ObjectGraphAccessorMutatorByReflection
+import net.akehurst.language.issues.api.LanguageProcessorPhase
+import net.akehurst.language.issues.ram.IssueHolder
+import net.akehurst.language.m2mTransform.api.DomainReference
+import net.akehurst.language.objectgraph.api.TypedObject
+import net.akehurst.language.types.api.PropertyName
+import net.akehurst.language.types.api.StructuredType
+import net.akehurst.language.types.api.TypeInstance
+import net.akehurst.language.types.api.TypesDomain
+import net.akehurst.language.types.asm.PropertyDeclarationPrimitive
+import net.akehurst.language.types.asm.StdLibDefault
+import net.akehurst.language.types.builder.typesDomain
+
+/**
+ * Runs an agl-m2m transform from the elements of a model (domain 'src' of the transform, named by [sourceDomain])
+ * to the generic diagram models, Diagram, Ladder, Tree or Table (domain 'dgm').
+ *
+ * The diagram models know nothing of the modelling language: the id of a diagram element is the only link back to
+ * the model element it shows. The transforms get that id from `diagramId`, a property this class adds to the
+ * [elementType] of the source types: the id given by the `idOf` function passed to [transform] (e.g. the XMI id),
+ * or else a generated id that is unique within the run.
+ *
+ * @param sourceTypes the AGL types of the modelling language
+ * @param sourceNamespacePrefix the namespaces of [sourceTypes] whose names start with this are also visible in the
+ *   'dgm' domain, as the target templates test the types of source elements (e.g. `when { e is Interface -> ... }`)
+ * @param elementType qualified name of the namespace, and name, of the type every model element has (e.g. UML's Element)
+ * @param sourceDomain the name of the source domain in the transforms, e.g. 'uml'
+ */
+open class ModelToDiagram(
+    val sourceTypes: TypesDomain,
+    sourceNamespacePrefix: List<String>,
+    elementType: Pair<String, String>,
+    sourceDomain: String
+) {
+
+    class Result(val diagrams: List<Diagram>, val ladders: List<Ladder>, val trees: List<Tree>, val tables: List<Table>, val issues: IssueHolder)
+
+    private val src = DomainReference(sourceDomain)
+
+    /** the ids of the current [transform] */
+    private var ids: DiagramIds = DiagramIds { null }
+
+    /**
+     * The diagram namespace comes first so that simple names like 'Node' resolve to the diagram type.
+     */
+    val diagramTypes: TypesDomain = typesDomain("Diagram", true) {}.also { td ->
+        DiagramTypesDomain.types.namespace.filter { it.qualifiedName.value == DiagramTypesDomain.NAMESPACE }.forEach { td.addNamespace(it) }
+        sourceTypes.namespace.filter { ns -> sourceNamespacePrefix.any { ns.qualifiedName.value.startsWith(it) } }.forEach { td.addNamespace(it) }
+        td.resolveImports()
+    }
+
+    init {
+        addTextProperty(elementType.first, elementType.second, DIAGRAM_ID, "the id of the element in a diagram") { e -> ids[e] }
+    }
+
+    /**
+     * Adds a String property, computed by [accessor], to a type of the source model, for the transforms to use.
+     */
+    protected fun addTextProperty(namespace: String, type: String, property: String, description: String, accessor: (Any) -> String) {
+        val ns = sourceTypes.namespace.firstOrNull { it.qualifiedName.value == namespace } ?: error("No namespace '$namespace' in the source types")
+        val t = ns.findOwnedTypeNamed(SimpleName(type)) as? StructuredType ?: error("No structured type '$type' in '$namespace'")
+        val prop = t.appendPropertyPrimitive(PropertyName(property), StdLibDefault.String, description)
+        (prop as PropertyDeclarationPrimitive).accessor = accessor
+    }
+
+    /**
+     * Runs [transform] on the [source] elements.
+     * [idOf] gives the id of a model element (e.g. its XMI id), or null to have one generated.
+     * When [showOnly] is given, each diagram keeps only the nodes with those ids (see [Diagram.showOnly]).
+     * Edges whose ends are not on a diagram are not shown, and reported as info issues.
+     */
+    fun transform(transform: String, source: List<Any>, idOf: (Any) -> String? = { null }, showOnly: Set<String>? = null): Result {
+        ids = DiagramIds(idOf)
+        val issues = IssueHolder(LanguageProcessorPhase.INTERPRET)
+        val srcOg = ModelObjectGraph(sourceTypes, issues)
+        val dgmOg = ModelObjectGraph(diagramTypes, issues)
+        val res = Agl.transform(
+            M2mTransformString(transform),
+            mapOf(src to sourceTypes, DGM to diagramTypes),
+            mapOf(sourceTypes.name to srcOg, diagramTypes.name to dgmOg),
+            mapOf(src to source.map { srcOg.toTypedObject(it, StdLibDefault.AnyType) }),
+            emptyMap(),
+            DGM
+        )
+        issues.addAllFrom(res.issues)
+        val diagrams = res.targets.mapNotNull { it.self as? Diagram }
+        diagrams.forEach { d ->
+            showOnly?.let { d.showOnly(it) }
+            val nodeIds = d.allNode.map { it.id }.toSet()
+            val (shown, notShown) = d.edge.partition { it.sourceId in nodeIds && it.targetId in nodeIds }
+            notShown.forEach { e ->
+                val missing = listOf(e.sourceId, e.targetId).filter { it !in nodeIds }.joinToString { "'$it'" }
+                issues.info(null, "Diagram '${d.name}': edge '${e.id}' (${e.shape}) is not shown, its end $missing is not on the diagram")
+            }
+            d.edge = shown
+        }
+        return Result(
+            diagrams,
+            res.targets.mapNotNull { it.self as? Ladder },
+            res.targets.mapNotNull { it.self as? Tree },
+            res.targets.mapNotNull { it.self as? Table },
+            issues
+        )
+    }
+
+    /** model element -> id; an element without an id from idOf gets a generated one, the same each time it is asked */
+    private class DiagramIds(val idOf: (Any) -> String?) {
+        private class Key(val obj: Any) {
+            override fun equals(other: Any?) = other is Key && other.obj === obj
+            override fun hashCode() = obj.hashCode()
+        }
+
+        private val ids = mutableMapOf<Key, String>()
+        operator fun get(element: Any): String = ids.getOrPut(Key(element)) { idOf(element) ?: "_${ids.size + 1}" }
+    }
+
+    /**
+     * agl's reflection object graph can not create a 'Collection' value (the abstract collection type, which the
+     * generated OMG types use for non-unique, unordered properties, i.e. an OCL Bag); until it can, make a List,
+     * which keeps duplicates as a Bag must.
+     */
+    private class ModelObjectGraph(typesDomain: TypesDomain, issues: IssueHolder) :
+        ObjectGraphAccessorMutatorByReflection(typesDomain, issues, LocationMapDefault()) {
+        override fun createCollection(collectionType: TypeInstance, collection: Iterable<TypedObject>): TypedObject =
+            when (collectionType.qualifiedTypeName) {
+                StdLibDefault.Collection.qualifiedName -> super.createCollection(StdLibDefault.List.type(collectionType.typeArguments), collection)
+                else -> super.createCollection(collectionType, collection)
+            }
+    }
+
+    companion object {
+        /** the property of model elements that gives their id in a diagram */
+        const val DIAGRAM_ID = "diagramId"
+        val DGM = DomainReference("dgm")
+    }
+}

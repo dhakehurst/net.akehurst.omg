@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package net.akehurst.omg.uml.v2_5_1.diagrams.compose
+package net.akehurst.omg.diagram.compose
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -45,15 +45,15 @@ import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeSymbol
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeText
 
 /**
- * Default colours and sizes shared by all UML shapes.
+ * Default colours and sizes shared by the diagram shapes.
  */
-object UmlStyle {
+object DiagramStyle {
     val stroke = Color.Black
     val fill = Color.White
     val strokeWidth: Dp = 1.5.dp
     val padding: Dp = 4.dp
 
-    /** Edge line dash pattern for dashed UML lines (dependencies, realizations, ...), in dp. */
+    /** Edge line dash pattern for dashed lines (e.g. dependencies), in dp. */
     val dashed = listOf(6f, 4f)
 }
 
@@ -61,13 +61,13 @@ object UmlStyle {
 fun guillemets(keyword: String) = "«$keyword»"
 
 /**
- * A single line of UML text inside a shape.
+ * A single line of text inside a shape.
  */
 @Composable
-fun UmlText(
+fun DiagramText(
     text: String,
     modifier: Modifier = Modifier,
-    stroke: Color = UmlStyle.stroke,
+    stroke: Color = DiagramStyle.stroke,
     bold: Boolean = false,
     italic: Boolean = false,
     underline: Boolean = false,
@@ -97,11 +97,11 @@ fun ColumnScope.NameCompartment(
     bold: Boolean = true,
 ) {
     keywords.forEach { kw ->
-        UmlText(guillemets(kw), Modifier.align(Alignment.CenterHorizontally).padding(horizontal = UmlStyle.padding), stroke)
+        DiagramText(guillemets(kw), Modifier.align(Alignment.CenterHorizontally).padding(horizontal = DiagramStyle.padding), stroke)
     }
-    UmlText(
+    DiagramText(
         name,
-        Modifier.align(Alignment.CenterHorizontally).padding(horizontal = UmlStyle.padding, vertical = 2.dp),
+        Modifier.align(Alignment.CenterHorizontally).padding(horizontal = DiagramStyle.padding, vertical = 2.dp),
         stroke, bold = bold, italic = italic, underline = underline
     )
 }
@@ -111,10 +111,10 @@ fun ColumnScope.NameCompartment(
  */
 @Composable
 fun ColumnScope.ListCompartment(items: List<String>, stroke: Color) {
-    HorizontalDivider(thickness = UmlStyle.strokeWidth, color = stroke)
-    Column(Modifier.fillMaxWidth().padding(horizontal = UmlStyle.padding, vertical = 2.dp)) {
+    HorizontalDivider(thickness = DiagramStyle.strokeWidth, color = stroke)
+    Column(Modifier.fillMaxWidth().padding(horizontal = DiagramStyle.padding, vertical = 2.dp)) {
         items.forEach { item ->
-            UmlText(item, Modifier.align(Alignment.Start), stroke, textAlign = TextAlign.Start)
+            DiagramText(item, Modifier.align(Alignment.Start), stroke, textAlign = TextAlign.Start)
         }
     }
 }
@@ -127,17 +127,17 @@ fun ColumnScope.ChildrenCompartment(children: @Composable () -> Unit) = Box(
     modifier = Modifier
         .fillMaxWidth()
         .weight(1f)
-        .padding(UmlStyle.padding)
+        .padding(DiagramStyle.padding)
 ) {
     children()
 }
 
 /** A shape outline filled with [fill] and stroked with [stroke]. */
-fun Modifier.umlOutline(shape: Shape, stroke: Color, fill: Color) =
-    this.background(fill, shape).border(UmlStyle.strokeWidth, stroke, shape)
+fun Modifier.diagramOutline(shape: Shape, stroke: Color, fill: Color) =
+    this.background(fill, shape).border(DiagramStyle.strokeWidth, stroke, shape)
 
 /** Fills the bounds the layout gives a node. */
-fun Modifier.umlNode() = this.fillMaxSize()
+fun Modifier.diagramNode() = this.fillMaxSize()
 
 /**
  * Symbols drawn at the ends of edges.
@@ -145,59 +145,59 @@ fun Modifier.umlNode() = this.fillMaxSize()
  * Each symbol is given for the END of an edge: its tip is at (0,0), pointing in +X towards the node.
  * Use [atStart] to get the same symbol for the START of an edge.
  */
-object UmlEdgeSymbols {
+object DiagramEdgeSymbols {
 
     /** Open (stick) arrow head: navigability, dependency, flow. */
-    fun openArrow(stroke: Color = UmlStyle.stroke) = GraphLayoutEdgeSymbol(
+    fun openArrow(stroke: Color = DiagramStyle.stroke) = GraphLayoutEdgeSymbol(
         pathPoints = listOf(Offset(-10f, 6f), Offset(0f, 0f), Offset(-10f, -6f)),
         isClosed = false,
         strokeColor = stroke,
     )
 
     /** Filled arrow head. */
-    fun filledArrow(stroke: Color = UmlStyle.stroke) = GraphLayoutEdgeSymbol(
+    fun filledArrow(stroke: Color = DiagramStyle.stroke) = GraphLayoutEdgeSymbol(
         pathPoints = listOf(Offset(0f, 0f), Offset(-10f, 5f), Offset(-10f, -5f)),
         fillColor = stroke,
         strokeColor = stroke,
     )
 
     /** Hollow triangle: generalization, realization. */
-    fun hollowTriangle(stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) = GraphLayoutEdgeSymbol(
+    fun hollowTriangle(stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = GraphLayoutEdgeSymbol(
         pathPoints = listOf(Offset(0f, 0f), Offset(-14f, 8f), Offset(-14f, -8f)),
         fillColor = fill,
         strokeColor = stroke,
     )
 
     /** Filled triangle: extension (profiles). */
-    fun filledTriangle(stroke: Color = UmlStyle.stroke) = GraphLayoutEdgeSymbol(
+    fun filledTriangle(stroke: Color = DiagramStyle.stroke) = GraphLayoutEdgeSymbol(
         pathPoints = listOf(Offset(0f, 0f), Offset(-14f, 8f), Offset(-14f, -8f)),
         fillColor = stroke,
         strokeColor = stroke,
     )
 
     /** Hollow diamond: shared aggregation, drawn at the end of the whole. */
-    fun hollowDiamond(stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) = GraphLayoutEdgeSymbol(
+    fun hollowDiamond(stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = GraphLayoutEdgeSymbol(
         pathPoints = listOf(Offset(0f, 0f), Offset(-9f, 5f), Offset(-18f, 0f), Offset(-9f, -5f)),
         fillColor = fill,
         strokeColor = stroke,
     )
 
     /** Filled diamond: composite aggregation, drawn at the end of the whole. */
-    fun filledDiamond(stroke: Color = UmlStyle.stroke) = GraphLayoutEdgeSymbol(
+    fun filledDiamond(stroke: Color = DiagramStyle.stroke) = GraphLayoutEdgeSymbol(
         pathPoints = listOf(Offset(0f, 0f), Offset(-9f, 5f), Offset(-18f, 0f), Offset(-9f, -5f)),
         fillColor = stroke,
         strokeColor = stroke,
     )
 
     /** A small cross: explicitly non-navigable association end. */
-    fun cross(stroke: Color = UmlStyle.stroke) = GraphLayoutEdgeSymbol(
+    fun cross(stroke: Color = DiagramStyle.stroke) = GraphLayoutEdgeSymbol(
         pathPoints = listOf(Offset(-14f, -5f), Offset(-4f, 5f), Offset(-9f, 0f), Offset(-14f, 5f), Offset(-4f, -5f)),
         isClosed = false,
         strokeColor = stroke,
     )
 
     /** Circle with a plus: namespace containment (owner end). */
-    fun circledPlus(stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill): GraphLayoutEdgeSymbol {
+    fun circledPlus(stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill): GraphLayoutEdgeSymbol {
         val r = 6f
         val n = 16
         val circle = (0..n).map { i ->
@@ -219,17 +219,17 @@ object UmlEdgeSymbols {
 }
 
 /**
- * Builds the visual content of an edge. [start] and [end] symbols are given in END form (see [UmlEdgeSymbols]);
+ * Builds the visual content of an edge. [start] and [end] symbols are given in END form (see [DiagramEdgeSymbols]);
  * the start one is mirrored here.
  */
-fun umlEdge(
+fun diagramEdge(
     start: GraphLayoutEdgeSymbol? = null,
     end: GraphLayoutEdgeSymbol? = null,
     dashed: Boolean = false,
     startText: List<String> = emptyList(),
     middleText: List<String> = emptyList(),
     endText: List<String> = emptyList(),
-    stroke: Color = UmlStyle.stroke,
+    stroke: Color = DiagramStyle.stroke,
     underlineMiddle: Boolean = false,
 ): GraphLayoutEdgeContent {
     val texts = buildList {
@@ -238,18 +238,18 @@ fun umlEdge(
         if (endText.isNotEmpty()) add(edgeText(EdgeContentPosition.END, endText, stroke, false))
     }
     return GraphLayoutEdgeContent(
-        startSymbol = start?.let { with(UmlEdgeSymbols) { it.atStart() } },
+        startSymbol = start?.let { with(DiagramEdgeSymbols) { it.atStart() } },
         endSymbol = end,
         texts = texts,
         lineColor = stroke,
-        lineWidth = UmlStyle.strokeWidth.value,
-        lineDash = if (dashed) UmlStyle.dashed else null,
+        lineWidth = DiagramStyle.strokeWidth.value,
+        lineDash = if (dashed) DiagramStyle.dashed else null,
     )
 }
 
 private fun edgeText(position: EdgeContentPosition, lines: List<String>, stroke: Color, underline: Boolean) =
     GraphLayoutEdgeText(position) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            lines.filter { it.isNotEmpty() }.forEach { UmlText(it, stroke = stroke, underline = underline) }
+            lines.filter { it.isNotEmpty() }.forEach { DiagramText(it, stroke = stroke, underline = underline) }
         }
     }

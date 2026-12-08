@@ -13,6 +13,7 @@ kotlin {
                 api(libs.nak.compose.components)
                 implementation(compose.ui)
                 implementation(compose.foundation)
+                implementation(compose.material3)
             }
         }
     }

@@ -17,6 +17,8 @@
 
 package net.akehurst.omg.uml.v2_5_1.diagrams.compose
 
+import net.akehurst.omg.diagram.compose.*
+
 import androidx.compose.runtime.Composable
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeContent
 import net.akehurst.omg.diagram.LadderShapeRegistry
@@ -38,7 +40,7 @@ object UmlLadderShapeRegistry : LadderShapeRegistry {
         "Reply" -> SequenceDiagram.ReplyMessage(step.label)
         "CreateMessage" -> SequenceDiagram.CreateMessage(step.label)
         "DeleteMessage" -> SequenceDiagram.DeleteMessage(step.label)
-        else -> umlEdge(middleText = listOf("unknown shape '${step.shape}'", step.label))
+        else -> diagramEdge(middleText = listOf("unknown shape '${step.shape}'", step.label))
     }
 
     override fun fragmentLabel(step: Step): @Composable () -> Unit = { SequenceDiagram.CombinedFragmentLabel(step.label) }

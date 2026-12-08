@@ -41,9 +41,11 @@ val state = diagram.toCompoundGraphState(UmlShapeRegistry)   // for layout-graph
 | `Table` / `TableRow` | A table: `column` headings and `row`s, each with one `cell` text per column |
 | `TableModelView` | Shows a table with the `components` `TableView` |
 | `DiagramTypesDomain` | The AGL types of these classes, so that an agl-m2m transform can create and fill a diagram |
+| `ModelToDiagram` | Runs an agl-m2m transform from a generated metamodel (its AGL types domain) to diagrams, ladders, trees and tables. Adds a computed `diagramId` property to the metamodel's root element type (from an `idOf` function, else generated); language subclasses add more computed text properties. Used by `UmlToDiagram` and `SysmlToDiagram` |
+| `compose` package | Shapes shared by the language shape registries: `DiagramStyle`, `DiagramText`, `DiagramEdgeSymbols` (arrow heads, diamonds), `diagramNode`, `diagramEdge`, `diagramOutline`, `NameCompartment`, `ListCompartment`, `ChildrenCompartment`, `guillemets` |
 
 The classes are simple and mutable so that an agl-m2m transform can build them. The UML shapes are in
-[uml-2_5_1-diagrams](../../uml/v2_5_1/README.md), and the UML diagram demo shows a complete transform from a UML
+[uml-2_5_1-diagrams](../../uml/v2_5_1/README.md) and the SysML v2 shapes in [sysml-2_0-diagrams](../../sysml/v2_0/README.md); the UML diagram demo shows a complete transform from a UML
 model to a diagram. What a tree or a table shows is decided entirely by the transform that makes it, e.g. a
 containment tree or a table of attributes.
 

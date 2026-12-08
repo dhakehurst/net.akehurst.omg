@@ -17,6 +17,8 @@
 
 package net.akehurst.omg.uml.v2_5_1.diagrams.compose
 
+import net.akehurst.omg.diagram.compose.*
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -51,10 +53,10 @@ object ComponentDiagram : StructureDiagram {
         name: String,
         compartments: List<List<String>> = emptyList(),
         stereotypes: List<String> = emptyList(),
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
         children: (@Composable () -> Unit)? = null,
-    ) = Column(modifier = Modifier.umlNode().umlOutline(RectangleShape, stroke, fill)) {
+    ) = Column(modifier = Modifier.diagramNode().diagramOutline(RectangleShape, stroke, fill)) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.align(Alignment.Center).padding(end = 20.dp)) {
                 NameCompartment(name, listOf("component") + stereotypes, stroke)
@@ -70,51 +72,51 @@ object ComponentDiagram : StructureDiagram {
      * on the border of, the component or port that provides it, and connected to it by a plain line.
      */
     @Composable
-    fun ProvidedInterfaceView(name: String, stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill) =
+    fun ProvidedInterfaceView(name: String, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Canvas(Modifier.size(14.dp)) {
-                val sw = UmlStyle.strokeWidth.toPx()
+                val sw = DiagramStyle.strokeWidth.toPx()
                 drawCircle(fill, radius = size.minDimension / 2f - sw)
                 drawCircle(stroke, radius = size.minDimension / 2f - sw, style = Stroke(sw))
             }
-            UmlText(name, stroke = stroke)
+            DiagramText(name, stroke = stroke)
         }
 
     /**
      * A required interface shown as a “socket” (half circle), opening to the right, towards the provider.
      */
     @Composable
-    fun RequiredInterfaceView(name: String, stroke: Color = UmlStyle.stroke) =
+    fun RequiredInterfaceView(name: String, stroke: Color = DiagramStyle.stroke) =
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Canvas(Modifier.size(18.dp)) {
-                val sw = UmlStyle.strokeWidth.toPx()
+                val sw = DiagramStyle.strokeWidth.toPx()
                 val d = size.minDimension - 2 * sw
                 drawArc(stroke, startAngle = 90f, sweepAngle = 180f, useCenter = false, topLeft = Offset(sw + d / 4f, sw), size = Size(d, d), style = Stroke(sw))
             }
-            UmlText(name, stroke = stroke)
+            DiagramText(name, stroke = stroke)
         }
 
     /** The plain solid line connecting a component (or port) to a ball or socket. */
-    fun InterfaceConnectionEdge(stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent = umlEdge(stroke = stroke)
+    fun InterfaceConnectionEdge(stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent = diagramEdge(stroke = stroke)
 
     /** A ComponentRealization is a realization: a dashed line with a hollow triangle at the component. */
-    fun ComponentRealizationEdge(stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent = ClassDiagram.RealizationEdge(stroke)
+    fun ComponentRealizationEdge(stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent = ClassDiagram.RealizationEdge(stroke)
 
     /** An InterfaceRealization is a realization: a dashed line with a hollow triangle at the interface. */
-    fun InterfaceRealizationEdge(stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent = ClassDiagram.RealizationEdge(stroke)
+    fun InterfaceRealizationEdge(stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent = ClassDiagram.RealizationEdge(stroke)
 
     /** A required interface shown as a «use» dependency to the interface. */
-    fun UsageEdge(stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent = ClassDiagram.UsageEdge(stroke)
+    fun UsageEdge(stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent = ClassDiagram.UsageEdge(stroke)
 
     /** An assembly connector, see [CompositeStructureDiagram.AssemblyConnectorEdge]. */
-    fun AssemblyConnectorEdge(name: String = "", stroke: Color = UmlStyle.stroke) = CompositeStructureDiagram.AssemblyConnectorEdge(name, stroke)
+    fun AssemblyConnectorEdge(name: String = "", stroke: Color = DiagramStyle.stroke) = CompositeStructureDiagram.AssemblyConnectorEdge(name, stroke)
 
     /** A delegation connector, see [CompositeStructureDiagram.DelegationConnectorEdge]. */
-    fun DelegationConnectorEdge(stroke: Color = UmlStyle.stroke) = CompositeStructureDiagram.DelegationConnectorEdge(stroke)
+    fun DelegationConnectorEdge(stroke: Color = DiagramStyle.stroke) = CompositeStructureDiagram.DelegationConnectorEdge(stroke)
 
     /** The component icon: a rectangle with two small rectangles on its left side. */
     @Composable
-    fun ComponentIcon(stroke: Color = UmlStyle.stroke, fill: Color = UmlStyle.fill, modifier: Modifier = Modifier) =
+    fun ComponentIcon(stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill, modifier: Modifier = Modifier) =
         Canvas(modifier.size(width = 14.dp, height = 12.dp)) {
             val sw = 1.dp.toPx()
             val tab = Size(size.width * 0.45f, size.height * 0.22f)

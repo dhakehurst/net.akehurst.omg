@@ -17,6 +17,8 @@
 
 package net.akehurst.omg.uml.v2_5_1.diagrams.compose
 
+import net.akehurst.omg.diagram.compose.*
+
 import androidx.compose.runtime.Composable
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeContent
 import net.akehurst.omg.diagram.Edge
@@ -181,7 +183,7 @@ object UmlShapeRegistry : ShapeRegistry {
             "ObjectFlow" -> ActivityDiagram.ObjectFlowEdge(guard = kw ?: "", name = label)
             "ExceptionHandler" -> ActivityDiagram.ExceptionHandlerEdge(label)
 
-            else -> umlEdge(
+            else -> diagramEdge(
                 start = decorationSymbol(edge.sourceEnd.decoration),
                 end = decorationSymbol(edge.targetEnd.decoration),
                 dashed = has("dashed"),
@@ -194,14 +196,14 @@ object UmlShapeRegistry : ShapeRegistry {
 
     /** End symbol by name: openArrow, filledArrow, hollowTriangle, filledTriangle, hollowDiamond, filledDiamond, cross, circledPlus. */
     fun decorationSymbol(name: String) = when (name) {
-        "openArrow" -> UmlEdgeSymbols.openArrow()
-        "filledArrow" -> UmlEdgeSymbols.filledArrow()
-        "hollowTriangle" -> UmlEdgeSymbols.hollowTriangle()
-        "filledTriangle" -> UmlEdgeSymbols.filledTriangle()
-        "hollowDiamond" -> UmlEdgeSymbols.hollowDiamond()
-        "filledDiamond" -> UmlEdgeSymbols.filledDiamond()
-        "cross" -> UmlEdgeSymbols.cross()
-        "circledPlus" -> UmlEdgeSymbols.circledPlus()
+        "openArrow" -> DiagramEdgeSymbols.openArrow()
+        "filledArrow" -> DiagramEdgeSymbols.filledArrow()
+        "hollowTriangle" -> DiagramEdgeSymbols.hollowTriangle()
+        "filledTriangle" -> DiagramEdgeSymbols.filledTriangle()
+        "hollowDiamond" -> DiagramEdgeSymbols.hollowDiamond()
+        "filledDiamond" -> DiagramEdgeSymbols.filledDiamond()
+        "cross" -> DiagramEdgeSymbols.cross()
+        "circledPlus" -> DiagramEdgeSymbols.circledPlus()
         else -> null
     }
 

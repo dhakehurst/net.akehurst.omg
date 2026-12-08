@@ -17,6 +17,8 @@
 
 package net.akehurst.omg.uml.v2_5_1.diagrams.compose
 
+import net.akehurst.omg.diagram.compose.*
+
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,10 +50,10 @@ object CompositeStructureDiagram : StructureDiagram {
     fun StructuredClassifierView(
         name: String,
         keywords: List<String> = emptyList(),
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
         children: @Composable () -> Unit,
-    ) = Column(modifier = Modifier.umlNode().umlOutline(RectangleShape, stroke, fill)) {
+    ) = Column(modifier = Modifier.diagramNode().diagramOutline(RectangleShape, stroke, fill)) {
         NameCompartment(name, keywords, stroke)
         ListCompartment(emptyList(), stroke)
         ChildrenCompartment(children)
@@ -68,12 +70,12 @@ object CompositeStructureDiagram : StructureDiagram {
         type: String = "",
         multiplicity: String = "",
         isComposite: Boolean = true,
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
         children: (@Composable () -> Unit)? = null,
     ) = Column(
-        modifier = Modifier.umlNode().then(
-            if (isComposite) Modifier.umlOutline(RectangleShape, stroke, fill) else Modifier.dashedOutline(stroke, fill, ellipse = false)
+        modifier = Modifier.diagramNode().then(
+            if (isComposite) Modifier.diagramOutline(RectangleShape, stroke, fill) else Modifier.dashedOutline(stroke, fill, ellipse = false)
         )
     ) {
         val label = buildString {
@@ -94,16 +96,16 @@ object CompositeStructureDiagram : StructureDiagram {
         name: String = "",
         type: String = "",
         isBehavior: Boolean = false,
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
     ) = Box(
         modifier = Modifier
-            .umlOutline(RectangleShape, stroke, fill)
+            .diagramOutline(RectangleShape, stroke, fill)
             .padding(horizontal = 3.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center
     ) {
         val label = listOf(name, type).filter { it.isNotEmpty() }.joinToString(" : ")
-        UmlText(if (isBehavior) "$label ${guillemets("behavior")}".trim() else label.ifEmpty { " " }, stroke = stroke)
+        DiagramText(if (isBehavior) "$label ${guillemets("behavior")}".trim() else label.ifEmpty { " " }, stroke = stroke)
     }
 
     /** A Connector is a solid line between connectable elements (parts or ports), with optional name and end labels. */
@@ -111,26 +113,26 @@ object CompositeStructureDiagram : StructureDiagram {
         name: String = "",
         sourceEnd: String = "",
         targetEnd: String = "",
-        stroke: Color = UmlStyle.stroke,
-    ): GraphLayoutEdgeContent = umlEdge(startText = listOf(sourceEnd), middleText = listOf(name), endText = listOf(targetEnd), stroke = stroke)
+        stroke: Color = DiagramStyle.stroke,
+    ): GraphLayoutEdgeContent = diagramEdge(startText = listOf(sourceEnd), middleText = listOf(name), endText = listOf(targetEnd), stroke = stroke)
 
     /** An assembly connector: a connector between a required and a provided interface. */
-    fun AssemblyConnectorEdge(name: String = "", stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent =
-        umlEdge(middleText = listOf(name), stroke = stroke)
+    fun AssemblyConnectorEdge(name: String = "", stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent =
+        diagramEdge(middleText = listOf(name), stroke = stroke)
 
     /** A delegation connector: from a port to the part that realizes it, drawn with an open arrow and «delegate». */
-    fun DelegationConnectorEdge(stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent =
-        umlEdge(end = UmlEdgeSymbols.openArrow(stroke), middleText = listOf(guillemets("delegate")), stroke = stroke)
+    fun DelegationConnectorEdge(stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent =
+        diagramEdge(end = DiagramEdgeSymbols.openArrow(stroke), middleText = listOf(guillemets("delegate")), stroke = stroke)
 
     /** A Collaboration is shown as a dashed ellipse containing its name and its roles ([children]). */
     @Composable
     fun CollaborationView(
         name: String,
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
         children: (@Composable () -> Unit)? = null,
     ) = Column(
-        modifier = Modifier.umlNode().dashedOutline(stroke, fill, ellipse = true).padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.diagramNode().dashedOutline(stroke, fill, ellipse = true).padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         NameCompartment(name, emptyList(), stroke)
@@ -142,22 +144,22 @@ object CompositeStructureDiagram : StructureDiagram {
     fun CollaborationUseView(
         name: String,
         collaboration: String,
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
     ) = Box(
-        modifier = Modifier.umlNode().dashedOutline(stroke, fill, ellipse = true).padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.diagramNode().dashedOutline(stroke, fill, ellipse = true).padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
-        UmlText("$name : $collaboration", stroke = stroke)
+        DiagramText("$name : $collaboration", stroke = stroke)
     }
 
     /** A role binding is a dashed line from a CollaborationUse to the element bound to a role, labelled with the role name. */
-    fun RoleBindingEdge(role: String, stroke: Color = UmlStyle.stroke): GraphLayoutEdgeContent =
-        umlEdge(dashed = true, endText = listOf(role), stroke = stroke)
+    fun RoleBindingEdge(role: String, stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent =
+        diagramEdge(dashed = true, endText = listOf(role), stroke = stroke)
 
     /** Outline drawn with a dashed line, as a rectangle or an ellipse. */
     fun Modifier.dashedOutline(stroke: Color, fill: Color, ellipse: Boolean) = this.drawBehind {
-        val sw = UmlStyle.strokeWidth.toPx()
+        val sw = DiagramStyle.strokeWidth.toPx()
         val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
         val inset = sw / 2f
         val tl = Offset(inset, inset)

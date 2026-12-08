@@ -17,6 +17,8 @@
 
 package net.akehurst.omg.uml.v2_5_1.diagrams.compose
 
+import net.akehurst.omg.diagram.compose.*
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -38,9 +40,9 @@ object ObjectDiagram : StructureDiagram {
         name: String,
         classifiers: List<String> = emptyList(),
         slots: List<String> = emptyList(),
-        stroke: Color = UmlStyle.stroke,
-        fill: Color = UmlStyle.fill,
-    ) = Column(modifier = Modifier.umlNode().umlOutline(RectangleShape, stroke, fill)) {
+        stroke: Color = DiagramStyle.stroke,
+        fill: Color = DiagramStyle.fill,
+    ) = Column(modifier = Modifier.diagramNode().diagramOutline(RectangleShape, stroke, fill)) {
         NameCompartment(instanceName(name, classifiers), emptyList(), stroke, underline = true, bold = false)
         if (slots.isNotEmpty()) ListCompartment(slots, stroke)
     }
@@ -54,8 +56,8 @@ object ObjectDiagram : StructureDiagram {
         association: String = "",
         sourceEnd: String = "",
         targetEnd: String = "",
-        stroke: Color = UmlStyle.stroke,
-    ): GraphLayoutEdgeContent = umlEdge(
+        stroke: Color = DiagramStyle.stroke,
+    ): GraphLayoutEdgeContent = diagramEdge(
         startText = listOf(sourceEnd),
         middleText = listOf(instanceName(name, listOfNotNull(association.ifEmpty { null }))),
         endText = listOf(targetEnd),
