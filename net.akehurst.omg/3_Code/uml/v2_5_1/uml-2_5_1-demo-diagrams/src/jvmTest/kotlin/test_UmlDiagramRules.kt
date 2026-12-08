@@ -118,4 +118,13 @@ ${DemoDiagrams.TAIL}"""
         assertEquals("orders.Item" to "catalog.Item", edges["orders.Item.g"])
         assertEquals("orders.Order" to "orders.Item", edges["orders.Order.g"])
     }
+
+    @Test
+    fun class_diagram_showing_only_some_elements() {
+        val read = DemoDiagrams.read(DemoDiagrams.classDiagram)
+        val res = UmlToDiagram(read.reader.factory).transform(UmlDiagramRules.transform, listOf(read.element), read.reader::idOf, showOnly = setOf("Car", "Engine", "Vehicle"))
+        val d = res.diagrams.single()
+        assertEquals(setOf("Car", "Engine", "Vehicle"), d.node.map { it.id }.toSet())
+        assertEquals(listOf("Association", "Generalization"), d.edge.map { it.shape }.sorted())
+    }
 }

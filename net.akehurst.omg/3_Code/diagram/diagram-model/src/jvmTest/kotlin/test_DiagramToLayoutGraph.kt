@@ -92,4 +92,16 @@ class test_DiagramToLayoutGraph {
         val ex = assertFailsWith<IllegalStateException> { d.toCompoundGraphState(NoShapes) }
         assertTrue(ex.message!!.contains("'Z'"), ex.message)
     }
+
+    @Test
+    fun showOnly_keeps_chosen_nodes_moves_orphans_up_and_drops_edges_to_removed_nodes() {
+        val d = Diagram().apply {
+            name = "d"
+            node = listOf(node("P", node("A", port = listOf(node("a.p"))), node("B")), node("C"))
+            edge = listOf(edge("AB", "A", "B"), edge("AC", "a.p", "C"))
+        }.showOnly(setOf("A", "C"))
+        assertEquals(listOf("A", "C"), d.node.map { it.id })
+        assertEquals(listOf("a.p"), d.node[0].port.map { it.id })
+        assertEquals(listOf("AC"), d.edge.map { it.id })
+    }
 }

@@ -130,17 +130,17 @@ object UmlDiagramRules {
                     })
                     compartment == [
                         Compartment { name == 'attributes'  item == (when {
-                            e is Stereotype -> e.ownedAttribute.filter({it -> (it.association is Extension) == false}).map({it -> it.name + (when { it.type is Type -> ' : ' + it.type.name  else -> '' })})
-                            e is Class -> e.ownedAttribute.filter({it -> (it is Port) == false}).filter({it -> (it.isComposite == true) == false}).map({it -> it.name + (when { it.type is Type -> ' : ' + it.type.name  else -> '' })})
-                            e is DataType -> e.ownedAttribute.map({it -> it.name + (when { it.type is Type -> ' : ' + it.type.name  else -> '' })})
-                            e is Interface -> e.ownedAttribute.map({it -> it.name + (when { it.type is Type -> ' : ' + it.type.name  else -> '' })})
-                            e is Artifact -> e.ownedAttribute.map({it -> it.name + (when { it.type is Type -> ' : ' + it.type.name  else -> '' })})
+                            e is Stereotype -> e.ownedAttribute.filter({it -> (it.association is Extension) == false}).map({it -> ((it.visibilitySymbol + it.name) + (when { it.type is Type -> ' : ' + it.type.name  else -> '' })) + it.multiplicityText})
+                            e is Class -> e.ownedAttribute.filter({it -> (it is Port) == false}).filter({it -> (it.isComposite == true) == false}).map({it -> ((it.visibilitySymbol + it.name) + (when { it.type is Type -> ' : ' + it.type.name  else -> '' })) + it.multiplicityText})
+                            e is DataType -> e.ownedAttribute.map({it -> ((it.visibilitySymbol + it.name) + (when { it.type is Type -> ' : ' + it.type.name  else -> '' })) + it.multiplicityText})
+                            e is Interface -> e.ownedAttribute.map({it -> ((it.visibilitySymbol + it.name) + (when { it.type is Type -> ' : ' + it.type.name  else -> '' })) + it.multiplicityText})
+                            e is Artifact -> e.ownedAttribute.map({it -> ((it.visibilitySymbol + it.name) + (when { it.type is Type -> ' : ' + it.type.name  else -> '' })) + it.multiplicityText})
                             else -> List()
                         }) },
                         Compartment { name == 'operations'  item == (when {
-                            e is Class -> e.ownedOperation.map({it -> it.name + '()'})
-                            e is DataType -> e.ownedOperation.map({it -> it.name + '()'})
-                            e is Interface -> e.ownedOperation.map({it -> it.name + '()'})
+                            e is Class -> e.ownedOperation.map({it -> (it.visibilitySymbol + it.name) + it.signatureText})
+                            e is DataType -> e.ownedOperation.map({it -> (it.visibilitySymbol + it.name) + it.signatureText})
+                            e is Interface -> e.ownedOperation.map({it -> (it.visibilitySymbol + it.name) + it.signatureText})
                             else -> List()
                         }) },
                         Compartment { name == 'literals'  item == (when {
@@ -278,7 +278,7 @@ object UmlDiagramRules {
                             else -> ''
                         })
                         label == (when {
-                            r is Association -> List(r.memberEnd.map({it -> it}).first.name)
+                            r is Association -> List(r.memberEnd.map({it -> it}).first.name, r.memberEnd.map({it -> it}).first.multiplicityText)
                         r is InstanceSpecification -> List(r.slot.map({it -> it.definingFeature.name}).first)
                             else -> List()
                         })
@@ -294,7 +294,7 @@ object UmlDiagramRules {
                             else -> ''
                         })
                         label == (when {
-                            r is Association -> List(r.memberEnd.map({it -> it}).last.name)
+                            r is Association -> List(r.memberEnd.map({it -> it}).last.name, r.memberEnd.map({it -> it}).last.multiplicityText)
                         r is InstanceSpecification -> List(r.slot.map({it -> it.definingFeature.name}).last)
                             else -> List()
                         })

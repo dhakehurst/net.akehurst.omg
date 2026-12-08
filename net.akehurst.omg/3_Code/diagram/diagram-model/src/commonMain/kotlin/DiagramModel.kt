@@ -40,6 +40,25 @@ class Diagram {
 
     /** All nodes, including nested nodes and ports. */
     val allNode: List<Node> get() = node.flatMap { it.allNode }
+
+    /**
+     * Keeps only the nodes whose id is in [ids], and the edges between them (or their ports).
+     * A kept node keeps its ports and its kept children; a kept node inside a node that is not kept moves up to the
+     * nearest kept container (or the top level). Returns this diagram, changed.
+     */
+    fun showOnly(ids: Set<String>): Diagram {
+        fun keep(nodes: List<Node>): List<Node> = nodes.flatMap { n ->
+            val children = keep(n.child)
+            when (n.id) {
+                in ids -> listOf(n.also { it.child = children })
+                else -> children
+            }
+        }
+        node = keep(node)
+        val endIds = allNode.map { it.id }.toSet()
+        edge = edge.filter { it.sourceId in endIds && it.targetId in endIds }
+        return this
+    }
 }
 
 /**

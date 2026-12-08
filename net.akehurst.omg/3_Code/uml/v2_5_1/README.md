@@ -176,6 +176,16 @@ model in XMI (`DemoDiagrams`):
 
 A tree or table can show anything a transform selects; containment and attributes are only examples.
 
+`UmlToDiagram.transform(transform, source, idOf, showOnly)`:
+
+- `idOf` gives each model element its id in the diagram (the demo passes the XMI reader's `idOf`, so the ids are the
+  xmi:ids); an element it gives no id gets a generated one. The id is the only link from a diagram element back to the
+  model, so the caller maps ids back to elements. The transforms read it as `e.diagramId`.
+- `showOnly`, if given, keeps only the nodes with those ids (`Diagram.showOnly`).
+- Edges whose ends are not on the diagram are not shown, and reported as info issues.
+- For the transforms, UML elements also have `visibilitySymbol` (`+ - # ~`), `multiplicityText` (e.g. `[0..1]`, empty
+  for 1..1) and, on operations, `signatureText` (`(name : Type) : ReturnType`).
+
 The desktop entry point is `main()` in `src/jvmMain/kotlin/main.kt`. The module has no Gradle run task, so start it
 from the IDE. The JVM test `render_DemoDiagrams` writes each view as a PNG to `<java.io.tmpdir>/demo-diagrams`.
 

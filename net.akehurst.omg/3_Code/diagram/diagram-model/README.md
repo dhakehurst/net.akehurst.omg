@@ -29,7 +29,8 @@ val state = diagram.toCompoundGraphState(UmlShapeRegistry)   // for layout-graph
 | `Edge` | A line from `sourceId` to `targetId` (node or port ids), with an `EdgeEnd` (`decoration`, `label`) at each end |
 | `DiagramElement` | What nodes and edges share: `id`, `shape`, `label`, `keyword` (e.g. stereotypes), `option` (e.g. `abstract`). The `id` is the only link to what is shown: the code that made the diagram maps it back |
 | `ShapeRegistry` | Turns a node's `shape` name into Compose content, and an edge's into a line style |
-| `Diagram.toCompoundGraphState` | Converts a diagram for the `layout-graph` view: containers become nested graphs, ports become border nodes |
+| `Diagram.showOnly` | Keeps only the nodes with the given ids (and the edges between them); a kept node inside a removed one moves up |
+| `Diagram.toCompoundGraphState` | Converts a diagram for the `layout-graph` view: containers become nested graphs, ports become border nodes; fails if a node, port or edge id is used twice |
 | `Ladder` | A ladder diagram, e.g. a sequence diagram: `rail`s side by side (e.g. lifelines), `step`s from top to bottom, and `bar`s on rails (e.g. execution specifications) |
 | `Rail` | A vertical line with a header shape (a lifeline) |
 | `Step` | One row: a message from rail `sourceId` to rail `targetId`, or a fragment over the `covered` rails with `operand`s (each a `guard` and its own steps) |

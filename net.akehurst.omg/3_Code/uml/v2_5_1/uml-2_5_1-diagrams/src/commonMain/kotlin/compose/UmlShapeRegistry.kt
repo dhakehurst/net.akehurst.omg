@@ -212,7 +212,7 @@ object UmlShapeRegistry : ShapeRegistry {
      */
     private fun EdgeEnd.toAssociationEnd() = ClassDiagram.AssociationEnd(
         roleName = label.getOrElse(0) { "" },
-        multiplicity = label.getOrElse(1) { "" },
+        multiplicity = label.getOrElse(1) { "" }.removeSurrounding("[", "]"),
         aggregation = when (decoration) {
             "filledDiamond" -> ClassDiagram.Aggregation.COMPOSITE
             "hollowDiamond" -> ClassDiagram.Aggregation.SHARED
