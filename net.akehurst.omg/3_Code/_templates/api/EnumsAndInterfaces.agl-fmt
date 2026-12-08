@@ -92,6 +92,8 @@ format ApiPackageFile {
             // *** Generated code do NOT manually edit. ***
             package ${TARGET_PACKAGE}.api.${qualifiedName}
 
+            import net.akehurst.kotlinx.collections.Bag
+            import net.akehurst.kotlinx.collections.toBag
             import net.akehurst.kotlinx.collections.OrderedSet
             import net.akehurst.kotlinx.collections.toOrderedSet
             import net.akehurst.kotlinx.collections.transitiveClosure

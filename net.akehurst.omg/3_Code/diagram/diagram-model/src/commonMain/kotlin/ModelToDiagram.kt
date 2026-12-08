@@ -25,10 +25,8 @@ import net.akehurst.language.expressions.processor.ObjectGraphAccessorMutatorByR
 import net.akehurst.language.issues.api.LanguageProcessorPhase
 import net.akehurst.language.issues.ram.IssueHolder
 import net.akehurst.language.m2mTransform.api.DomainReference
-import net.akehurst.language.objectgraph.api.TypedObject
 import net.akehurst.language.types.api.PropertyName
 import net.akehurst.language.types.api.StructuredType
-import net.akehurst.language.types.api.TypeInstance
 import net.akehurst.language.types.api.TypesDomain
 import net.akehurst.language.types.asm.PropertyDeclarationPrimitive
 import net.akehurst.language.types.asm.StdLibDefault
@@ -95,8 +93,8 @@ open class ModelToDiagram(
     fun transform(transform: String, source: List<Any>, idOf: (Any) -> String? = { null }, showOnly: Set<String>? = null): Result {
         ids = DiagramIds(idOf)
         val issues = IssueHolder(LanguageProcessorPhase.INTERPRET)
-        val srcOg = ModelObjectGraph(sourceTypes, issues)
-        val dgmOg = ModelObjectGraph(diagramTypes, issues)
+        val srcOg = ObjectGraphAccessorMutatorByReflection(sourceTypes, issues, LocationMapDefault())
+        val dgmOg = ObjectGraphAccessorMutatorByReflection(diagramTypes, issues, LocationMapDefault())
         val res = Agl.transform(
             M2mTransformString(transform),
             mapOf(src to sourceTypes, DGM to diagramTypes),
@@ -135,20 +133,6 @@ open class ModelToDiagram(
 
         private val ids = mutableMapOf<Key, String>()
         operator fun get(element: Any): String = ids.getOrPut(Key(element)) { idOf(element) ?: "_${ids.size + 1}" }
-    }
-
-    /**
-     * agl's reflection object graph can not create a 'Collection' value (the abstract collection type, which the
-     * generated OMG types use for non-unique, unordered properties, i.e. an OCL Bag); until it can, make a List,
-     * which keeps duplicates as a Bag must.
-     */
-    private class ModelObjectGraph(typesDomain: TypesDomain, issues: IssueHolder) :
-        ObjectGraphAccessorMutatorByReflection(typesDomain, issues, LocationMapDefault()) {
-        override fun createCollection(collectionType: TypeInstance, collection: Iterable<TypedObject>): TypedObject =
-            when (collectionType.qualifiedTypeName) {
-                StdLibDefault.Collection.qualifiedName -> super.createCollection(StdLibDefault.List.type(collectionType.typeArguments), collection)
-                else -> super.createCollection(collectionType, collection)
-            }
     }
 
     companion object {

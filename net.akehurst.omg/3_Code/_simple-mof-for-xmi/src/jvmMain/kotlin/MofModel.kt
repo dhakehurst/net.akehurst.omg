@@ -775,7 +775,7 @@ class MofProperty(
             isSingle -> "ERROR: '$qualifiedName' is not a collection type"
 
             else -> when {
-                (false == isUnique) and (false == isOrdered) -> "Collection"
+                (false == isUnique) and (false == isOrdered) -> "Bag"
                 (true == isUnique) and (false == isOrdered) -> "Set"
                 (false == isUnique) and (true == isOrdered) -> "List"
                 (true == isUnique) and (true == isOrdered) -> "OrderedSet"
@@ -788,7 +788,7 @@ class MofProperty(
             isSingle -> "ERROR: '$qualifiedName' is not a collection type"
 
             else -> when {
-                (false == isUnique) and (false == isOrdered) -> "collection"
+                (false == isUnique) and (false == isOrdered) -> "bag"
                 (true == isUnique) and (false == isOrdered) -> "set"
                 (false == isUnique) and (true == isOrdered) -> "list"
                 (true == isUnique) and (true == isOrdered) -> "orderedSet"
@@ -1095,11 +1095,12 @@ class MofOperation(
      * kind that is not a subtype of the overridden one (e.g. Set for OrderedSet), the overridden kind is used.
      */
     val resultColTypeName: String by lazy {
-        val own = returnParameter?.colTypeName ?: "Collection"
+        val own = returnParameter?.colTypeName ?: "Bag"
         val sup = overridden?.resultColTypeName
+        // a Bag is neither a Set nor a List, so a Bag result can only override a Bag result
         val subtypeOf = mapOf(
-            "OrderedSet" to setOf("OrderedSet", "Set", "Collection"), "Set" to setOf("Set", "Collection"),
-            "List" to setOf("List", "Collection"), "Collection" to setOf("Collection")
+            "OrderedSet" to setOf("OrderedSet", "Set"), "Set" to setOf("Set"),
+            "List" to setOf("List"), "Bag" to setOf("Bag")
         )
         if (null == sup || subtypeOf[own]!!.contains(sup)) own else sup
     }
@@ -1186,7 +1187,7 @@ data class MofParameter(
             isUnique && isOrdered -> "OrderedSet"
             isUnique -> "Set"
             isOrdered -> "List"
-            else -> "Collection"
+            else -> "Bag"
         }
     val validTypeName: String
         get() {

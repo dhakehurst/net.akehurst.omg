@@ -53,7 +53,7 @@ includes it. An object taken out of the model stays in the factory until it is r
 (`(e._factory as HierarchicalReferenceStore<Any>).remove(<metaclass>::class, e._identity)`).
 
 Names follow the XMI, with a suffix for collections: `Set` (unique), `OrderedSet` (unique, ordered), `List` (ordered)
-or `Collection`. A stored reference `p` also has `pReference`, which holds the reference even when it is not resolved.
+or `Collection` (neither unique nor ordered: an OCL Bag, typed as the kotlinx `Bag`). A stored reference `p` also has `pReference`, which holds the reference even when it is not resolved.
 The rules are in [Specification.md](../../../1_Requirements/Specification.md).
 
 The ram classes keep the model consistent: adding to a subset adds to its superset, removing from a superset removes

@@ -129,6 +129,7 @@ class OclToKotlin(private val model: MofModel) {
                 when (t.colTypeName) {
                     "Set" -> "$elems.toSet()"
                     "OrderedSet" -> "$elems.toOrderedSet()"
+                    "Bag" -> "$elems.toBag()"
                     else -> "$elems.toList()"
                 }
             }
@@ -870,6 +871,7 @@ class OclToKotlin(private val model: MofModel) {
                     when (p.colTypeName) {
                         "Set" -> "${c.code}.toSet()"
                         "OrderedSet" -> "${c.code}.toOrderedSet()"
+                        "Bag" -> "${c.code}.toBag()"
                         else -> "${c.code}.toList()"
                     }
                 }

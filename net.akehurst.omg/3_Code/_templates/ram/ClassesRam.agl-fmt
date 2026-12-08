@@ -815,6 +815,9 @@ format RamPackageFile {
         // *** Generated code do NOT manually edit. ***
         package ${TARGET_PACKAGE}.ram.${parentPackage.qualifiedName}
 
+        import net.akehurst.kotlinx.collections.Bag
+        import net.akehurst.kotlinx.collections.bagOf
+        import net.akehurst.kotlinx.collections.toBag
         import net.akehurst.kotlinx.collections.OrderedSet
         import net.akehurst.kotlinx.collections.orderedSetOf
         import net.akehurst.kotlinx.collections.toOrderedSet

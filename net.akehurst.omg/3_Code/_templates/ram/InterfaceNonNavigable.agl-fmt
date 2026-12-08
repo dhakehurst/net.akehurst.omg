@@ -83,6 +83,7 @@ format InterfaceNonNavigablePackage {
             // *** Generated code do NOT manually edit. ***
             package ${TARGET_PACKAGE}.api.${qualifiedName}
 
+            import net.akehurst.kotlinx.collections.Bag
             import net.akehurst.kotlinx.collections.OrderedSet
             import net.akehurst.kotlinx.utils.Derived
             import net.akehurst.kotlinx.utils.HierarchicalFactory

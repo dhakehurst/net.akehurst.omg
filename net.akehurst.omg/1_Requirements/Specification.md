@@ -116,7 +116,7 @@ It covers externally visible types, accessors, mutator surface, invariants, and 
 - [REQ-2.7.3] For single-valued references, API `${propertyName}Reference` type SHALL be `Reference<Any, T>`.
 - [REQ-2.7.4] For collection-valued references, API `${propertyName}Reference` type SHALL be a collection of `Reference<Any, T>`.
 - [REQ-2.7.5] For collection-valued references, `${propertyName}Reference` SHALL preserve collection kind from source semantics:
-  - [REQ-2.7.5.1] non-unique/non-ordered -> `Collection<Reference<Any, T>>`
+  - [REQ-2.7.5.1] non-unique/non-ordered -> `Bag<Reference<Any, T>>` (kotlinx `Bag`, an OCL Bag)
   - [REQ-2.7.5.2] unique/non-ordered -> `Set<Reference<Any, T>>`
   - [REQ-2.7.5.3] non-unique/ordered -> `List<Reference<Any, T>>`
   - [REQ-2.7.5.4] unique/ordered -> `OrderedSet<Reference<Any, T>>`
@@ -141,7 +141,7 @@ It covers externally visible types, accessors, mutator surface, invariants, and 
 - [REQ-2.8.2] If redefining attribute `A` and redefined `B` share `validName`, Kotlin `override` SHALL be used.
 - [REQ-2.8.3] Subsetting SHALL NOT imply Kotlin `override`.
 - [REQ-2.8.4] Collection attributes SHALL expose immutable collection types in the API.
-  - [REQ-2.8.4.1] Collection properties return `Collection<T>`, `Set<T>`, `List<T>`, or `OrderedSet<T>` (immutable contract).
+  - [REQ-2.8.4.1] Collection properties return `Bag<T>` (non-unique/non-ordered, the kotlinx `Bag`), `Set<T>`, `List<T>`, or `OrderedSet<T>` (immutable contract).
 - [REQ-2.8.5] Single reference attributes SHALL expose `Reference<Any, T>` in the API (immutable contract).
   - [REQ-2.8.5.1] No `MutableReference` type SHALL appear in API; only `Reference<Any, T>`.
 - [REQ-2.8.6] API SHALL NOT include mutator extension functions; mutation is the responsibility of the realisation via extensions.
@@ -258,7 +258,7 @@ functions as part of the generated output; any convenience mutators are an imple
   - [REQ-3.5.1.6] `Attribute.genType` SHALL derive to:
     - [REQ-3.5.1.6.1] `${type}?` for single optional.
     - [REQ-3.5.1.6.2] `${type}` for single required.
-    - [REQ-3.5.1.6.3] `Collection<${type.validName}>` for non-unique/non-ordered.
+    - [REQ-3.5.1.6.3] `Bag<${type.validName}>` (kotlinx `Bag`) for non-unique/non-ordered.
     - [REQ-3.5.1.6.4] `Set<${type.validName}>` for unique/non-ordered.
     - [REQ-3.5.1.6.5] `List<${type.validName}>` for non-unique/ordered.
     - [REQ-3.5.1.6.6] `OrderedSet<${type.validName}>` for unique/ordered.
