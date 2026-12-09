@@ -51,6 +51,7 @@ object UmlShapeRegistry : ShapeRegistry {
         "Activity", "Action", "CallBehaviorAction", "SendSignalAction", "AcceptEventAction",
         "InitialNode", "ActivityFinalNode", "FlowFinalNode", "DecisionNode", "MergeNode", "ForkNode", "JoinNode",
         "ObjectNode", "CentralBufferNode", "DataStoreNode", "ActivityParameterNode", "Pin", "ActivityPartition",
+        "Actor", "UseCase", "Subject",
     )
 
     /** Edge shape names this registry knows. */
@@ -64,6 +65,7 @@ object UmlShapeRegistry : ShapeRegistry {
         "Deployment", "Manifestation", "CommunicationPath",
         "Extension", "ProfileApplication", "MetaclassReference",
         "ControlFlow", "ObjectFlow", "ExceptionHandler",
+        "Include", "Extend",
     )
 
     override fun portLabelContent(port: Node): (@Composable () -> Unit)? {
@@ -141,6 +143,10 @@ object UmlShapeRegistry : ShapeRegistry {
             "Pin" -> { _ -> ActivityDiagram.PinView(label) }
             "ActivityPartition" -> { children -> ActivityDiagram.ActivityPartitionView(label, children = children) }
 
+            "Actor" -> { _ -> UseCaseDiagram.ActorView(label, kw) }
+            "UseCase" -> { _ -> UseCaseDiagram.UseCaseView(label, node.compartment.firstOrNull { it.name == "extension points" }?.item ?: emptyList(), kw) }
+            "Subject" -> { children -> UseCaseDiagram.SubjectView(label, kw, children = children) }
+
             else -> { _ -> ClassDiagram.ClassifierView(label, comps, keywords = listOf("unknown shape '${node.shape}'") + kw) }
         }
     }
@@ -188,6 +194,9 @@ object UmlShapeRegistry : ShapeRegistry {
             "ControlFlow" -> ActivityDiagram.ControlFlowEdge(guard = kw ?: "", name = label)
             "ObjectFlow" -> ActivityDiagram.ObjectFlowEdge(guard = kw ?: "", name = label)
             "ExceptionHandler" -> ActivityDiagram.ExceptionHandlerEdge(label)
+
+            "Include" -> UseCaseDiagram.IncludeEdge()
+            "Extend" -> UseCaseDiagram.ExtendEdge(condition = kw ?: "")
 
             else -> diagramEdge(
                 start = decorationSymbol(edge.sourceEnd.decoration),

@@ -90,6 +90,21 @@ class test_UmlDiagramRules {
     }
 
     @Test
+    fun use_case_diagram() {
+        val d = run(DemoDiagrams.useCaseDiagram)
+        assertEquals(setOf("Customer" to "Actor", "Bank" to "Actor", "ATM" to "Subject"), d.node.map { it.id to it.shape }.toSet())
+        val atm = d.node.first { it.id == "ATM" }
+        assertEquals(setOf("Withdraw", "Balance", "Authenticate", "Receipt"), atm.child.map { it.id }.toSet())
+        assertTrue(atm.child.all { it.shape == "UseCase" })
+        assertEquals(listOf("receipt"), atm.child.first { it.id == "Withdraw" }.compartment.first { it.name == "extension points" }.item)
+        assertEquals(listOf("Association", "Association", "Association", "Extend", "Include", "Include"), d.edge.map { it.shape }.sorted())
+        val edges = d.edge.associateBy { it.id }
+        assertEquals("Withdraw" to "Authenticate", edges["Withdraw.i"]!!.let { it.sourceId to it.targetId })
+        assertEquals("Receipt" to "Withdraw", edges["Receipt.e"]!!.let { it.sourceId to it.targetId })
+        assertEquals(listOf("receipt requested"), edges["Receipt.e"]!!.keyword)
+    }
+
+    @Test
     fun same_names_are_different_nodes() {
         // two classes named 'Item' in different packages, and a class 'Order' related to only one of them
         val example = DemoDiagrams.Example(

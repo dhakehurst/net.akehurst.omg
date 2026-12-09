@@ -42,6 +42,7 @@ object UmlDiagramRules {
             import-types UML.Classification
             import-types UML.SimpleClassifiers
             import-types UML.StructuredClassifiers
+            import-types UML.UseCases
             import-types net.akehurst.omg.diagram
 
             top relation PackageToDiagram {
@@ -57,6 +58,8 @@ object UmlDiagramRules {
                                 else -> List()
                             }})
                             .filter({it -> (it is Relationship) == false})
+                            // a UseCase whose (first) subject is in the diagram is drawn inside that subject
+                            .filter({it -> (when { it is UseCase -> (when { it.subject.isNotEmpty == true -> p_els.contains(it.subject.map({it -> it}).first)  else -> false })  else -> false }) == false})
                             .filter({it -> (when { it is EnumerationLiteral -> false  it is InstanceSpecification -> it.classifier.map({it -> it}).first is Association  else -> false }) == false})
                         dgm := d_nodes
                     }
@@ -83,6 +86,10 @@ object UmlDiagramRules {
                         else -> e.name
                     })
                     shape == (when {
+                        e is Actor -> 'Actor'
+                        e is UseCase -> 'UseCase'
+                        // a classifier that is the subject of UseCases
+                        (when { e is Classifier -> e.useCase.isNotEmpty == true  else -> false }) -> 'Subject'
                         (e is Class) and (e.owner.name == 'UML') -> 'Metaclass'
                         e is Stereotype -> 'Stereotype'
                         e is Profile -> 'Profile'
@@ -143,6 +150,10 @@ object UmlDiagramRules {
                             e is Interface -> e.ownedOperation.map({it -> (it.visibilitySymbol + it.name) + it.signatureText})
                             else -> List()
                         }) },
+                        Compartment { name == 'extension points'  item == (when {
+                            e is UseCase -> e.extensionPoint.map({it -> it.name})
+                            else -> List()
+                        }) },
                         Compartment { name == 'literals'  item == (when {
                             e is Enumeration -> e.ownedLiteral.map({it -> it.name})
                             else -> List()
@@ -165,9 +176,12 @@ object UmlDiagramRules {
                 where {
                     relate all ElementToNode {
                         uml := (when {
+                            e is UseCase -> List()
+                            // the UseCases whose first subject is this classifier
+                            (when { e is Classifier -> e.useCase.isNotEmpty == true  else -> false }) -> e.useCase.map({it -> it}).filter({it -> it.subject.map({it -> it}).first == e})
                             e is Package -> e.packagedElement.map({it -> it}).filter({it -> (it is Relationship) == false})
                             e is Activity -> (when {
-                                e.partition.map({it -> it}).first is ActivityPartition -> e.partition.map({it -> it})
+                                e.partition.isNotEmpty == true -> e.partition.map({it -> it})
                                 else -> e.node.map({it -> it})
                             })
                             e is ActivityPartition -> e.node.map({it -> it})
@@ -175,7 +189,7 @@ object UmlDiagramRules {
                             e is Component -> e.packagedElement.map({it -> it}).filter({it -> (it is Relationship) == false})
                             // internal structure is shown only for classes that have connectors
                             e is StructuredClassifier -> (when {
-                                e.ownedConnector.map({it -> it}).first is Connector -> e.ownedAttribute.filter({it -> (it is Port) == false}).filter({it -> it.isComposite == true})
+                                e.ownedConnector.isNotEmpty == true -> e.ownedAttribute.filter({it -> (it is Port) == false}).filter({it -> it.isComposite == true})
                                 else -> List()
                             })
                             else -> List()
@@ -187,7 +201,7 @@ object UmlDiagramRules {
                             e is EncapsulatedClassifier -> e.ownedAttribute.filter({it -> it is Port})
                             // input pins then output pins: an input pin leads (via its action) to the output pins
                             e is Action -> List(e).transitiveClosure({it -> when {
-                                it is Action -> (when { it.input.map({it -> it}).first is Pin -> it.input.map({it -> it})  else -> it.output.map({it -> it}) })
+                                it is Action -> (when { it.input.isNotEmpty == true -> it.input.map({it -> it})  else -> it.output.map({it -> it}) })
                                 it is InputPin -> it.owner.output.map({it -> it})
                                 else -> List()
                             }}).filter({it -> it is Pin})
@@ -208,6 +222,8 @@ object UmlDiagramRules {
                     })
                     shape == (when {
                         r is Generalization -> 'Generalization'
+                        r is Include -> 'Include'
+                        r is Extend -> 'Extend'
                         r is Extension -> 'Extension'
                         r is CommunicationPath -> 'CommunicationPath'
                         r is Association -> 'Association'
@@ -231,6 +247,8 @@ object UmlDiagramRules {
                     })
                     sourceId == (when {
                         r is Generalization -> r.specific.diagramId
+                        r is Include -> r.includingCase.diagramId
+                        r is Extend -> r.extension.diagramId
                         r is Extension -> r.ownedEnd.type.diagramId
                         r is Association -> r.memberEnd.map({it -> it.type.diagramId}).first
                         r is Deployment -> r.supplier.map({it -> it.diagramId}).first
@@ -246,6 +264,8 @@ object UmlDiagramRules {
                     })
                     targetId == (when {
                         r is Generalization -> r.general.diagramId
+                        r is Include -> r.addition.diagramId
+                        r is Extend -> r.extendedCase.diagramId
                         r is Extension -> r.memberEnd.filter({it -> (it is ExtensionEnd) == false}).map({it -> it.type.diagramId}).first
                         r is Association -> r.memberEnd.map({it -> it.type.diagramId}).last
                         r is Deployment -> r.client.map({it -> it.diagramId}).first
@@ -261,6 +281,7 @@ object UmlDiagramRules {
                     })
                     keyword == (when {
                         r is ActivityEdge -> (when { r.guard is LiteralString -> List(r.guard.value)  else -> List() })
+                        r is Extend -> (when { r.condition.specification is OpaqueExpression -> List(r.condition.specification.body.map({it -> it}).first)  else -> List() })
                         else -> List()
                     })
                     option == (when {

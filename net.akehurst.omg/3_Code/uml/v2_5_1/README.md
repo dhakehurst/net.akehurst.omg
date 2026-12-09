@@ -161,12 +161,14 @@ untyped and its tags are the strings as written.
 ## Diagram demo
 
 `uml-2_5_1-demo-diagrams` shows a class, package, object, component, composite structure, deployment, profile,
-activity and sequence diagram, plus a containment tree and an attribute table. Each one is made from an example UML
+activity, use case and sequence diagram, plus a containment tree and an attribute table. Each one is made from an example UML
 model in XMI (`DemoDiagrams`):
 
 1. the XMI is read with `UmlXmiReader`;
 2. an agl-m2m transform from `uml-2_5_1-diagrams` maps the UML element to a generic model (`UmlToDiagram`):
-   - `UmlDiagramRules`: a package to a `Diagram`;
+   - `UmlDiagramRules`: a package to a `Diagram` (a classifier that is the subject of use cases is drawn as the
+     subject rectangle holding the use cases whose first subject it is; an Extend's condition is shown on its arrow,
+     not in an attached comment);
    - `UmlSequenceRules`: an interaction to a `Ladder`;
    - `UmlTreeTableRules.containmentTree`: a package to a `Tree` of everything it owns;
    - `UmlTreeTableRules.attributeTable`: a package to a `Table` of the attributes of its classifiers;

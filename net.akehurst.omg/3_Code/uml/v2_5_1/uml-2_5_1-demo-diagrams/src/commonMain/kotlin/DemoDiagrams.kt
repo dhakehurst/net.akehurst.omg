@@ -288,6 +288,46 @@ $TAIL""")
 $TAIL""")
 
 
+    /** A use case diagram: actors, a subject (the system) holding its use cases, include and extend. */
+    val useCaseDiagram = Example("Use case", "atm", """$HEAD
+  <uml:Model xmi:id="m" name="Demo">
+    <packagedElement xmi:type="uml:Package" xmi:id="atm" name="Banking">
+      <packagedElement xmi:type="uml:Actor" xmi:id="Customer" name="Customer"/>
+      <packagedElement xmi:type="uml:Actor" xmi:id="Bank" name="Bank"/>
+      <packagedElement xmi:type="uml:Component" xmi:id="ATM" name="ATM"/>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="Withdraw" name="Withdraw cash" subject="ATM">
+        <include xmi:type="uml:Include" xmi:id="Withdraw.i" addition="Authenticate"/>
+        <extensionPoint xmi:type="uml:ExtensionPoint" xmi:id="Withdraw.ep" name="receipt"/>
+      </packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="Balance" name="Check balance" subject="ATM">
+        <include xmi:type="uml:Include" xmi:id="Balance.i" addition="Authenticate"/>
+      </packagedElement>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="Authenticate" name="Authenticate" subject="ATM"/>
+      <packagedElement xmi:type="uml:UseCase" xmi:id="Receipt" name="Print receipt" subject="ATM">
+        <extend xmi:type="uml:Extend" xmi:id="Receipt.e" extendedCase="Withdraw" extensionLocation="Withdraw.ep">
+          <condition xmi:type="uml:Constraint" xmi:id="Receipt.e.c">
+            <specification xmi:type="uml:OpaqueExpression" xmi:id="Receipt.e.c.s">
+              <body>receipt requested</body>
+            </specification>
+          </condition>
+        </extend>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Association" xmi:id="a1" memberEnd="a1.c a1.u">
+        <ownedEnd xmi:type="uml:Property" xmi:id="a1.c" type="Customer" association="a1"/>
+        <ownedEnd xmi:type="uml:Property" xmi:id="a1.u" type="Withdraw" association="a1"/>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Association" xmi:id="a2" memberEnd="a2.c a2.u">
+        <ownedEnd xmi:type="uml:Property" xmi:id="a2.c" type="Customer" association="a2"/>
+        <ownedEnd xmi:type="uml:Property" xmi:id="a2.u" type="Balance" association="a2"/>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Association" xmi:id="a3" memberEnd="a3.u a3.b">
+        <ownedEnd xmi:type="uml:Property" xmi:id="a3.u" type="Withdraw" association="a3"/>
+        <ownedEnd xmi:type="uml:Property" xmi:id="a3.b" type="Bank" association="a3"/>
+      </packagedElement>
+    </packagedElement>
+  </uml:Model>
+$TAIL""")
+
     /** A sequence diagram, drawn as a ladder. */
     val sequenceDiagram = Example("Sequence", "checkout", view = View.LADDER, xmi = """$HEAD
   <uml:Model xmi:id="m" name="Demo">
@@ -358,7 +398,7 @@ $TAIL""")
 
     val examples = listOf(
         classDiagram, packageDiagram, objectDiagram, componentDiagram,
-        compositeStructureDiagram, deploymentDiagram, profileDiagram, activityDiagram, sequenceDiagram,
+        compositeStructureDiagram, deploymentDiagram, profileDiagram, activityDiagram, useCaseDiagram, sequenceDiagram,
         containmentTree, attributeTable
     )
 
