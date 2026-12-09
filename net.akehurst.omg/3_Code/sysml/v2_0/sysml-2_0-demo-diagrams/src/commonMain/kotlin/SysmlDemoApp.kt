@@ -42,6 +42,7 @@ import net.akehurst.omg.diagram.Table
 import net.akehurst.omg.diagram.TableModelView
 import net.akehurst.omg.diagram.toCompoundGraphState
 import net.akehurst.omg.diagram.toTreeViewNodes
+import net.akehurst.omg.sysml.v2_0.diagrams.SysmlActionFlowViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlBrowserGridRules
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlGeneralViewRules
@@ -68,6 +69,9 @@ class SysmlDemoView(
 
         /** the Interconnection View of the example's subject */
         fun interconnectionView(example: SysmlExamples.Example) = view(example.title, example, SysmlInterconnectionViewRules.transform, example.subject)
+
+        /** the Action Flow View of the example's subject */
+        fun actionFlowView(example: SysmlExamples.Example) = view(example.title, example, SysmlActionFlowViewRules.transform, example.subject)
 
         /** the Browser View (membership tree) of the example's root package */
         fun browserView(example: SysmlExamples.Example): SysmlDemoView {
@@ -107,6 +111,7 @@ class SysmlDemoView(
         fun all(): List<SysmlDemoView> = listOf(
             generalView(SysmlExamples.vehicles()),
             interconnectionView(SysmlExamples.interconnection()),
+            actionFlowView(SysmlExamples.actionFlow()),
             browserView(SysmlExamples.vehicles()),
             gridView(SysmlExamples.vehicles()),
         )

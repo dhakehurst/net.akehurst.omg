@@ -40,6 +40,9 @@ class render_SysmlDemoDiagrams {
     fun render_interconnection_view() = render(SysmlDemoView.interconnectionView(SysmlExamples.interconnection()))
 
     @Test
+    fun render_action_flow_view() = render(SysmlDemoView.actionFlowView(SysmlExamples.actionFlow()))
+
+    @Test
     fun render_browser_view() = render(SysmlDemoView.browserView(SysmlExamples.vehicles()))
 
     @Test

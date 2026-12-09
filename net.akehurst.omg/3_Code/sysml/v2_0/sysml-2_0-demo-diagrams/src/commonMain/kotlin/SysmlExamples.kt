@@ -25,6 +25,7 @@ import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureTyping
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.ReferenceSubsetting
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Redefinition
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Subsetting
+import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Types.FeatureDirectionKind
 import net.akehurst.omg.sysml.v2_0.api.KerML.Kernel.Packages.Package
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Relationship
@@ -284,6 +285,125 @@ object SysmlExamples {
         return Example("Interconnection View", factory, p, vehicle)
     }
 
+    /**
+     * An example for the Action Flow View. As in the textual notation:
+     * ```
+     * package ActionFlow {
+     *     item def Fuel; item def Power; item def Torque;
+     *     action def ProvidePower {
+     *         in fuel : Fuel;
+     *         out torque : Torque;
+     *         action generate { in fuel : Fuel; out power : Power; }
+     *         fork split;
+     *         action amplify { in power : Power; out torque : Torque; }
+     *         action monitor;
+     *         action distribute { in torque : Torque; }
+     *         first generate then split;
+     *         first split then amplify;
+     *         first split then monitor;
+     *         first amplify then distribute;
+     *         flow fuelIn from fuel to generate.fuel;
+     *         flow powerFlow from generate.power to amplify.power;
+     *         flow torqueFlow from amplify.torque to distribute.torque;
+     *     }
+     * }
+     * ```
+     */
+    fun actionFlow(): Example {
+        val factory = SysML_ModelFactoryRam("actionFlow")
+        val a = "ProvidePower"
+        val p = SysML_ModelBuilder.Package(factory, "ActionFlow") {
+            declaredName("ActionFlow")
+            ownedRelationshipOrderedSet {
+                listOf("Fuel", "Power", "Torque").forEach { t ->
+                    OwningMembership("m.$t") { ownedRelatedElementOrderedSet { ItemDefinition(t) { declaredName(t) } } }
+                }
+                OwningMembership("m.$a") {
+                    ownedRelatedElementOrderedSet {
+                        ActionDefinition(a) {
+                            declaredName(a)
+                            ownedRelationshipOrderedSet {
+                                param(a, "fuel", FeatureDirectionKind.in_, "Fuel")
+                                param(a, "torque", FeatureDirectionKind.out, "Torque")
+                                action(a, "generate") {
+                                    param("$a::generate", "fuel", FeatureDirectionKind.in_, "Fuel")
+                                    param("$a::generate", "power", FeatureDirectionKind.out, "Power")
+                                }
+                                FeatureMembership("fm.$a.split") { ownedRelatedElementOrderedSet { ForkNode("$a::split") { declaredName("split") } } }
+                                action(a, "amplify") {
+                                    param("$a::amplify", "power", FeatureDirectionKind.in_, "Power")
+                                    param("$a::amplify", "torque", FeatureDirectionKind.out, "Torque")
+                                }
+                                action(a, "monitor") { }
+                                action(a, "distribute") {
+                                    param("$a::distribute", "torque", FeatureDirectionKind.in_, "Torque")
+                                }
+                                listOf("generate" to "split", "split" to "amplify", "split" to "monitor", "amplify" to "distribute").forEach { (x, y) ->
+                                    val id = "$a::$x-then-$y"
+                                    FeatureMembership("fm.$id") {
+                                        ownedRelatedElementOrderedSet {
+                                            SuccessionAsUsage(id) {
+                                                ownedRelationshipOrderedSet {
+                                                    end(id, 1, listOf("$a::$x"))
+                                                    end(id, 2, listOf("$a::$y"))
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                listOf(
+                                    Triple("fuelIn", listOf("$a::fuel"), listOf("$a::generate", "$a::generate::fuel")),
+                                    Triple("powerFlow", listOf("$a::generate", "$a::generate::power"), listOf("$a::amplify", "$a::amplify::power")),
+                                    Triple("torqueFlow", listOf("$a::amplify", "$a::amplify::torque"), listOf("$a::distribute", "$a::distribute::torque")),
+                                ).forEach { (name, from, to) ->
+                                    FeatureMembership("fm.$a.$name") {
+                                        ownedRelatedElementOrderedSet {
+                                            FlowUsage("$a::$name") {
+                                                declaredName(name)
+                                                ownedRelationshipOrderedSet {
+                                                    end("$a::$name", 1, from)
+                                                    end("$a::$name", 2, to)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        resolveReferences(p)
+        val subject = allElements(p).first { it._identity.toString() == a }
+        return Example("Action Flow View", factory, p, subject)
+    }
+
+    /** an action usage '[owner]::[name]' and its owned relationships */
+    private fun Relationship_ContentBuilder.action(owner: String, name: String, owned: Relationship_ContentBuilder.() -> Unit) {
+        FeatureMembership("fm.$owner.$name") {
+            ownedRelatedElementOrderedSet {
+                ActionUsage("$owner::$name") {
+                    declaredName(name)
+                    ownedRelationshipOrderedSet { owned() }
+                }
+            }
+        }
+    }
+
+    /** a parameter '[owner]::[name]' with [direction], typed by [type] */
+    private fun Relationship_ContentBuilder.param(owner: String, name: String, direction: FeatureDirectionKind, type: String) {
+        ParameterMembership("pm.$owner.$name") {
+            ownedRelatedElementOrderedSet {
+                ReferenceUsage("$owner::$name") {
+                    declaredName(name)
+                    direction(direction)
+                    ownedRelationshipOrderedSet { FeatureTyping("$owner::$name:$type") { } }
+                }
+            }
+        }
+    }
+
     /** a composite part usage '[owner]::[name]', its typing and its owned relationships */
     private fun Relationship_ContentBuilder.part(owner: String, name: String, type: String? = null, owned: Relationship_ContentBuilder.() -> Unit = {}) {
         FeatureMembership("fm.$owner.$name") {
@@ -340,7 +460,7 @@ object SysmlExamples {
         }
     }
 
-    val examples: List<() -> Example> = listOf(::vehicles, ::interconnection)
+    val examples: List<() -> Example> = listOf(::vehicles, ::interconnection, ::actionFlow)
 
     /** all elements owned (through relationships) by [root], and [root] */
     fun allElements(root: Element): List<Element> {

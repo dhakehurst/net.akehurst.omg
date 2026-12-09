@@ -1,0 +1,132 @@
+/**
+ * Copyright (C) 2026 Dr. David H. Akehurst (http://dr.david.h.akehurst.net)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package net.akehurst.omg.sysml.v2_0.diagrams
+
+/**
+ * The agl-m2m transform from a SysML v2 action definition or action usage (the subject) to a
+ * [net.akehurst.omg.diagram.Diagram] drawn as an Action Flow View (SysML 2.0 Part 1, 8.2.3.17, view definition
+ * ActionFlowView in 9.2.20):
+ * - the subject is a container node; the actions it owns are nodes inside it, holding the actions they own in turn;
+ *   fork and join nodes are bars, decision and merge nodes are diamonds;
+ * - the parameters (features with a direction) of the subject and of each action are drawn on its border, labelled
+ *   with direction, name and types;
+ * - the successions and flows owned by the subject or by any action inside it are edges: a succession is a dashed
+ *   line with an open arrow, a flow a solid line with a filled arrow, a succession flow a dashed line with a filled
+ *   arrow. An end given by a feature chain (e.g. `generate.power`) is drawn at the last feature of the chain.
+ * Only owned features are shown. Ends that refer to library features, such as `start` and `done`, are not drawn.
+ * The shape names are those known by [net.akehurst.omg.sysml.v2_0.diagrams.compose.SysmlShapeRegistry].
+ */
+object SysmlActionFlowViewRules {
+
+    val transform = """
+        namespace net.akehurst.omg.sysml.diagrams
+        transform SysmlToActionFlowView(sysml: SysML, dgm: Diagram) {
+            import-types KerML.Root.Elements
+            import-types KerML.Root.Namespaces
+            import-types KerML.Core.Types
+            import-types KerML.Core.Features
+            import-types KerML.Kernel.Connectors
+            import-types SysML.Systems.DefinitionAndUsage
+            import-types SysML.Systems.Actions
+            import-types SysML.Systems.Connections
+            import-types SysML.Systems.Flows
+            import-types net.akehurst.omg.diagram
+
+            top relation SubjectToDiagram {
+                pivot n: String
+                domain sysml s: Type { name == n }
+                domain dgm d: Diagram { name == n  kind == 'ActionFlowView'  node == d_nodes  edge == d_edges }
+                where {
+                    relate all ActionToNode {
+                        sysml := List(s)
+                        dgm := d_nodes
+                    }
+                    // the successions and flows owned by the subject and by the actions inside it, at any depth
+                    relate all ConnectorToEdge {
+                        sysml := List(s)
+                            .transitiveClosure({it -> it.ownedFeature.filter({it -> (it is ActionUsage) and ((it is Connector) == false)})})
+                            .map({it -> it.ownedFeature.filter({it -> it is Connector})})
+                            .flatten
+                        dgm := d_edges
+                    }
+                }
+            }
+
+            relation ActionToNode {
+                pivot en: String
+                domain sysml e: Type { diagramId == en }
+                domain dgm n: Node {
+                    id == en
+                    label == (when {
+                        e is ControlNode -> ''
+                        e is Feature -> e.name + e.typeText
+                        else -> e.name
+                    })
+                    keyword == (when {
+                        e is ControlNode -> List()
+                        (e is Definition) or (e is Usage) -> List(e.keywordText)
+                        else -> List()
+                    })
+                    shape == (when {
+                        (e is ForkNode) or (e is JoinNode) -> 'ForkJoin'
+                        (e is DecisionNode) or (e is MergeNode) -> 'DecisionMerge'
+                        e is Definition -> 'Definition'
+                        else -> 'Usage'
+                    })
+                    child == n_children
+                    port == n_ports
+                }
+                where {
+                    relate all ActionToNode {
+                        sysml := e.ownedFeature.filter({it -> (it is ActionUsage) and ((it is Connector) == false)})
+                        dgm := n_children
+                    }
+                    relate all ParameterToPort {
+                        sysml := e.ownedFeature.filter({it -> (it.directionText == '') == false})
+                        dgm := n_ports
+                    }
+                }
+            }
+
+            relation ParameterToPort {
+                pivot pn: String
+                domain sysml p: Feature { diagramId == pn }
+                domain dgm n: Node {
+                    id == pn
+                    label == ((p.directionText + ' ') + p.name) + p.typeText
+                    shape == 'Parameter'
+                }
+            }
+
+            relation ConnectorToEdge {
+                domain sysml c: Connector { }
+                domain dgm e: Edge {
+                    id == c.diagramId
+                    shape == (when {
+                        c is SuccessionFlowUsage -> 'SuccessionFlow'
+                        c is FlowUsage -> 'Flow'
+                        c is SuccessionAsUsage -> 'Succession'
+                        else -> 'Connector'
+                    })
+                    sourceId == c.sourceFeature.featureTarget.diagramId
+                    targetId == c.targetFeature.map({it -> it.featureTarget.diagramId}).first
+                    label == c.name
+                }
+            }
+        }
+    """.trimIndent()
+}

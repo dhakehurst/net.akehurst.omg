@@ -16,8 +16,8 @@ All modules have the group `net.akehurst.omg`. The Kotlin package is `net.akehur
 | `sysml-2_0-api` | Generated: one interface per metaclass, in `api.KerML.<Package>` and `api.SysML.<Package>` (e.g. `api.SysML.Systems.Parts.PartDefinition`), `SysML_ModelFactory`, `SysML_ModelBuilder`, `SysML_ModelResolver`, `SysML_ModelAsString`, `SysML_ModelReflective` (by-name API, see the [UML README](../../uml/v2_5_1/README.md#building-a-model-by-name)), and the derivations of derived properties |
 | `sysml-2_0-ram` | Generated: in-memory classes that implement the api, created by `SysML_ModelFactoryRam` |
 | `sysml-2_0-agl-types` | Generated: `SysMLTypesDomain`, the AGL types of SysML (KerML included), bound to the ram classes, so that AGL expressions and agl-m2m transforms can read, create and set SysML objects. Package `agl.types` |
-| `sysml-2_0-diagrams` | SysML v2 diagrams: the agl-m2m transform from SysML to the generic [diagram model](../../diagram/diagram-model/README.md) (`SysmlToDiagram`, `SysmlGeneralViewRules`, `SysmlInterconnectionViewRules`, `SysmlBrowserGridRules`; package `net.akehurst.omg.sysml.v2_0.diagrams`) and the Compose shapes that draw them (`SysmlShapeRegistry`; package `...diagrams.compose`). So far the General (gv), Interconnection (iv), Browser (bv) and Grid (grv) Views |
-| `sysml-2_0-demo-diagrams` | Demo (not published): examples built in code (`SysmlExamples`): vehicles shown as a General View, a vehicle's parts, ports and connectors shown as an Interconnection View, and the vehicles package as a Browser View (tree) and a Grid View (table) (`SysmlDemoApp`, JVM `main`) |
+| `sysml-2_0-diagrams` | SysML v2 diagrams: the agl-m2m transform from SysML to the generic [diagram model](../../diagram/diagram-model/README.md) (`SysmlToDiagram`, `SysmlGeneralViewRules`, `SysmlInterconnectionViewRules`, `SysmlActionFlowViewRules`, `SysmlBrowserGridRules`; package `net.akehurst.omg.sysml.v2_0.diagrams`) and the Compose shapes that draw them (`SysmlShapeRegistry`; package `...diagrams.compose`). So far the General (gv), Interconnection (iv), Action Flow (afv), Browser (bv) and Grid (grv) Views |
+| `sysml-2_0-demo-diagrams` | Demo (not published): examples built in code (`SysmlExamples`): vehicles shown as a General View, a vehicle's parts, ports and connectors shown as an Interconnection View, an action with parameters, a fork, successions and flows shown as an Action Flow View, and the vehicles package as a Browser View (tree) and a Grid View (table) (`SysmlDemoApp`, JVM `main`) |
 
 The builder and `asString` have root functions for `Package` and `LibraryPackage`.
 
@@ -80,6 +80,12 @@ container holding the parts and items it owns, at any depth, with their ports on
 interfaces, bindings (`=`) and flows (filled arrow) owned inside it are edges between the connected features; an end
 given by a feature chain such as `tank.fuelOut` is drawn at the chain's last feature. Only owned features are shown,
 not those inherited from definitions.
+
+The Action Flow View (`SysmlActionFlowViewRules`, given an action definition or usage) draws the subject as a
+container holding the actions it owns, at any depth, with the parameters (features with a direction) on the borders,
+labelled e.g. `in fuel : Fuel`. Fork and join nodes are bars, decision and merge nodes diamonds. Successions are
+dashed lines with an open arrow, flows solid lines with a filled arrow, succession flows dashed with a filled arrow.
+Ends that refer to library features such as `start` and `done` are not drawn yet.
 
 The Browser View (`SysmlBrowserGridRules.browserView`) makes a tree of a package's members, and of the members of
 each member that is a namespace, each with its keyword. The Grid View (`SysmlBrowserGridRules.gridView`) makes a

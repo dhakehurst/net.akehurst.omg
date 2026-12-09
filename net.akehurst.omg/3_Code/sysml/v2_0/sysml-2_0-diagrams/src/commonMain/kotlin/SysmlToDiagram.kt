@@ -30,7 +30,8 @@ import net.akehurst.omg.sysml.v2_0.api.SysML_ModelFactory
  * - `keywordText` on Element: the keyword of its metaclass as in the textual notation, e.g. 'part def', 'part',
  *   'attribute', 'port def', 'enum def';
  * - `typeText` on Feature: ' : ' followed by the names of its types, or '' if it has none;
- * - `typeNames` on Feature: the names of its types, separated by ', ', or '' if it has none.
+ * - `typeNames` on Feature: the names of its types, separated by ', ', or '' if it has none;
+ * - `directionText` on Feature: 'in', 'out' or 'inout', or '' if it has no direction (e.g. not a parameter).
  */
 class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
     SysMLTypesDomain(factory).types, listOf("KerML", "SysML"), "KerML.Root.Elements" to "Element", "sysml"
@@ -40,6 +41,7 @@ class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
         addTextProperty("KerML.Root.Elements", "Element", "keywordText", "the keyword of the element's metaclass") { e -> keywordOf(e) }
         addTextProperty("KerML.Core.Features", "Feature", "typeText", "' : ' and the names of the feature's types") { e -> typeText(e as Feature) }
         addTextProperty("KerML.Core.Features", "Feature", "typeNames", "the names of the feature's types") { e -> typeNames(e as Feature) }
+        addTextProperty("KerML.Core.Features", "Feature", "directionText", "the feature's direction: 'in', 'out', 'inout' or ''") { e -> (e as Feature).direction?.name?.removeSuffix("_") ?: "" }
     }
 
     companion object {
