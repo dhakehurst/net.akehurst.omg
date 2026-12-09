@@ -43,6 +43,7 @@ object UmlDiagramRules {
             import-types UML.SimpleClassifiers
             import-types UML.StructuredClassifiers
             import-types UML.UseCases
+            import-types UML.StateMachines
             import-types net.akehurst.omg.diagram
 
             top relation PackageToDiagram {
@@ -66,7 +67,7 @@ object UmlDiagramRules {
                     relate all RelationshipToEdge {
                         uml := p.ownedElement.map({it -> it})
                             .transitiveClosure({it -> it.ownedElement.map({it -> it})})
-                            .filter({it -> (it is Relationship) or (it is ActivityEdge) or (it is Connector) or (when { it is EnumerationLiteral -> false  it is InstanceSpecification -> it.classifier.map({it -> it}).first is Association  else -> false })})
+                            .filter({it -> (it is Relationship) or (it is ActivityEdge) or (it is Connector) or (when { it is Transition -> (it.kindText == 'internal') == false  else -> false }) or (when { it is EnumerationLiteral -> false  it is InstanceSpecification -> it.classifier.map({it -> it}).first is Association  else -> false })})
                         dgm := d_edges
                     }
                 }
@@ -83,11 +84,18 @@ object UmlDiagramRules {
                         e is InstanceSpecification -> e.name + ' : ' + e.classifier.map({it -> it.name}).first
                         e is Pin -> e.name
                         e is ControlNode -> ''
+                        e is FinalState -> ''
+                        e is Pseudostate -> (when { e.pseudostateShape == 'EntryPoint' -> e.name  e.pseudostateShape == 'ExitPoint' -> e.name  else -> '' })
                         else -> e.name
                     })
                     shape == (when {
                         e is Actor -> 'Actor'
                         e is UseCase -> 'UseCase'
+                        e is StateMachine -> 'StateMachine'
+                        e is Region -> 'Region'
+                        e is FinalState -> 'FinalState'
+                        e is State -> 'State'
+                        e is Pseudostate -> e.pseudostateShape
                         // a classifier that is the subject of UseCases
                         (when { e is Classifier -> e.useCase.isNotEmpty == true  else -> false }) -> 'Subject'
                         (e is Class) and (e.owner.name == 'UML') -> 'Metaclass'
@@ -154,6 +162,10 @@ object UmlDiagramRules {
                             e is UseCase -> e.extensionPoint.map({it -> it.name})
                             else -> List()
                         }) },
+                        Compartment { name == 'internal'  item == (when {
+                            e is State -> e.internalText
+                            else -> List()
+                        }) },
                         Compartment { name == 'literals'  item == (when {
                             e is Enumeration -> e.ownedLiteral.map({it -> it.name})
                             else -> List()
@@ -177,6 +189,10 @@ object UmlDiagramRules {
                     relate all ElementToNode {
                         uml := (when {
                             e is UseCase -> List()
+                            // the vertices of a single region, or the regions when there are more than one
+                            e is StateMachine -> (when { e.region.size == 1 -> e.region.map({it -> it}).first.subvertex.map({it -> it})  else -> e.region.map({it -> it}) })
+                            e is State -> (when { e.region.size == 1 -> e.region.map({it -> it}).first.subvertex.map({it -> it})  else -> e.region.map({it -> it}) })
+                            e is Region -> e.subvertex.map({it -> it})
                             // the UseCases whose first subject is this classifier
                             (when { e is Classifier -> e.useCase.isNotEmpty == true  else -> false }) -> e.useCase.map({it -> it}).filter({it -> it.subject.map({it -> it}).first == e})
                             e is Package -> e.packagedElement.map({it -> it}).filter({it -> (it is Relationship) == false})
@@ -198,6 +214,9 @@ object UmlDiagramRules {
                     }
                     relate all ElementToNode {
                         uml := (when {
+                            // entry and exit points on the border
+                            e is StateMachine -> e.connectionPoint.map({it -> it})
+                            e is State -> e.connectionPoint.map({it -> it})
                             e is EncapsulatedClassifier -> e.ownedAttribute.filter({it -> it is Port})
                             // input pins then output pins: an input pin leads (via its action) to the output pins
                             e is Action -> List(e).transitiveClosure({it -> when {
@@ -217,12 +236,14 @@ object UmlDiagramRules {
                 domain dgm e: Edge {
                     id == r.diagramId
                     label == (when {
+                        r is Transition -> r.transitionText
                         r is NamedElement -> r.name
                         else -> ''
                     })
                     shape == (when {
                         r is Generalization -> 'Generalization'
                         r is Include -> 'Include'
+                        r is Transition -> 'Transition'
                         r is Extend -> 'Extend'
                         r is Extension -> 'Extension'
                         r is CommunicationPath -> 'CommunicationPath'
@@ -258,6 +279,7 @@ object UmlDiagramRules {
                         r is PackageMerge -> r.receivingPackage.diagramId
                         r is ProfileApplication -> r.applyingPackage.diagramId
                         r is ActivityEdge -> r.source.diagramId
+                        r is Transition -> r.source.diagramId
                         r is Connector -> r.end.map({it -> it.role.diagramId}).first
                         r is InstanceSpecification -> r.slot.map({it -> it.value.map({it -> it.instance.diagramId}).first}).first
                         else -> ''
@@ -275,6 +297,7 @@ object UmlDiagramRules {
                         r is PackageMerge -> r.mergedPackage.diagramId
                         r is ProfileApplication -> r.appliedProfile.diagramId
                         r is ActivityEdge -> r.target.diagramId
+                        r is Transition -> r.target.diagramId
                         r is Connector -> r.end.map({it -> it.role.diagramId}).last
                         r is InstanceSpecification -> r.slot.map({it -> it.value.map({it -> it.instance.diagramId}).first}).last
                         else -> ''

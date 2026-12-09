@@ -27,6 +27,7 @@ import net.akehurst.language.issues.ram.IssueHolder
 import net.akehurst.language.m2mTransform.api.DomainReference
 import net.akehurst.language.types.api.PropertyName
 import net.akehurst.language.types.api.StructuredType
+import net.akehurst.language.types.api.TypeInstance
 import net.akehurst.language.types.api.TypesDomain
 import net.akehurst.language.types.asm.PropertyDeclarationPrimitive
 import net.akehurst.language.types.asm.StdLibDefault
@@ -74,16 +75,26 @@ open class ModelToDiagram(
         addTextProperty(elementType.first, elementType.second, DIAGRAM_ID, "the id of the element in a diagram") { e -> ids[e] }
     }
 
-    /**
-     * Adds a String property, computed by [accessor], to a type of the source model, for the transforms to use.
-     */
     /** The diagram id of [element] in the current [transform] (as its `diagramId` property gives it). */
     protected fun diagramIdOf(element: Any): String = ids[element]
 
-    protected fun addTextProperty(namespace: String, type: String, property: String, description: String, accessor: (Any) -> String) {
+    /**
+     * Adds a String property, computed by [accessor], to a type of the source model, for the transforms to use.
+     */
+    protected fun addTextProperty(namespace: String, type: String, property: String, description: String, accessor: (Any) -> String) =
+        addComputedProperty(namespace, type, property, description, StdLibDefault.String, accessor)
+
+    /**
+     * Adds a List-of-String property, computed by [accessor], to a type of the source model, for the transforms to use
+     * (e.g. the lines of a compartment).
+     */
+    protected fun addTextListProperty(namespace: String, type: String, property: String, description: String, accessor: (Any) -> List<String>) =
+        addComputedProperty(namespace, type, property, description, StdLibDefault.List.type(listOf(StdLibDefault.String.asTypeArgument)), accessor)
+
+    private fun addComputedProperty(namespace: String, type: String, property: String, description: String, propertyType: TypeInstance, accessor: (Any) -> Any) {
         val ns = sourceTypes.namespace.firstOrNull { it.qualifiedName.value == namespace } ?: error("No namespace '$namespace' in the source types")
         val t = ns.findOwnedTypeNamed(SimpleName(type)) as? StructuredType ?: error("No structured type '$type' in '$namespace'")
-        val prop = t.appendPropertyPrimitive(PropertyName(property), StdLibDefault.String, description)
+        val prop = t.appendPropertyPrimitive(PropertyName(property), propertyType, description)
         (prop as PropertyDeclarationPrimitive).accessor = accessor
     }
 

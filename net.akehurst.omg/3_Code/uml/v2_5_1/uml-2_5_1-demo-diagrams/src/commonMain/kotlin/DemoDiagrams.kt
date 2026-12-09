@@ -328,6 +328,90 @@ $TAIL""")
   </uml:Model>
 $TAIL""")
 
+    /** A state machine diagram: initial, simple and composite states, internal behaviors, triggers, guard, effect, final state. */
+    val stateMachineDiagram = Example("State machine", "doors", """$HEAD
+  <uml:Model xmi:id="m" name="Demo">
+    <packagedElement xmi:type="uml:Package" xmi:id="events" name="Events">
+      <packagedElement xmi:type="uml:Signal" xmi:id="sOpen" name="open"/>
+      <packagedElement xmi:type="uml:Signal" xmi:id="sClose" name="close"/>
+      <packagedElement xmi:type="uml:Signal" xmi:id="sLock" name="lock"/>
+      <packagedElement xmi:type="uml:Signal" xmi:id="sUnlock" name="unlock"/>
+      <packagedElement xmi:type="uml:Signal" xmi:id="sTick" name="tick"/>
+      <packagedElement xmi:type="uml:Signal" xmi:id="sRemove" name="remove"/>
+      <packagedElement xmi:type="uml:SignalEvent" xmi:id="eOpen" signal="sOpen"/>
+      <packagedElement xmi:type="uml:SignalEvent" xmi:id="eClose" signal="sClose"/>
+      <packagedElement xmi:type="uml:SignalEvent" xmi:id="eLock" signal="sLock"/>
+      <packagedElement xmi:type="uml:SignalEvent" xmi:id="eUnlock" signal="sUnlock"/>
+      <packagedElement xmi:type="uml:SignalEvent" xmi:id="eTick" signal="sTick"/>
+      <packagedElement xmi:type="uml:SignalEvent" xmi:id="eRemove" signal="sRemove"/>
+      <packagedElement xmi:type="uml:TimeEvent" xmi:id="e5s" isRelative="true">
+        <when xmi:type="uml:TimeExpression" xmi:id="e5s.w">
+          <expr xmi:type="uml:LiteralString" xmi:id="e5s.w.e" value="5 s"/>
+        </when>
+      </packagedElement>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Package" xmi:id="doors" name="Doors">
+      <packagedElement xmi:type="uml:StateMachine" xmi:id="Door" name="Door">
+        <region xmi:type="uml:Region" xmi:id="Door.r" name="main">
+          <subvertex xmi:type="uml:Pseudostate" xmi:id="init" kind="initial"/>
+          <subvertex xmi:type="uml:State" xmi:id="Closed" name="Closed"/>
+          <subvertex xmi:type="uml:State" xmi:id="Opened" name="Opened">
+            <connectionPoint xmi:type="uml:Pseudostate" xmi:id="Opened.stuck" name="stuck" kind="exitPoint"/>
+            <region xmi:type="uml:Region" xmi:id="Opened.r" name="opening">
+              <subvertex xmi:type="uml:Pseudostate" xmi:id="Opened.init" kind="initial"/>
+              <subvertex xmi:type="uml:State" xmi:id="Ajar" name="Ajar"/>
+              <subvertex xmi:type="uml:State" xmi:id="Wide" name="Wide"/>
+              <transition xmi:type="uml:Transition" xmi:id="t6" source="Opened.init" target="Ajar"/>
+              <transition xmi:type="uml:Transition" xmi:id="t7" source="Ajar" target="Wide">
+                <trigger xmi:type="uml:Trigger" xmi:id="t7.tr" event="e5s"/>
+              </transition>
+              <transition xmi:type="uml:Transition" xmi:id="t9" source="Wide" target="Opened.stuck">
+                <guard xmi:type="uml:Constraint" xmi:id="t9.g">
+                  <specification xmi:type="uml:OpaqueExpression" xmi:id="t9.g.s">
+                    <body>blocked</body>
+                  </specification>
+                </guard>
+              </transition>
+            </region>
+          </subvertex>
+          <subvertex xmi:type="uml:State" xmi:id="Locked" name="Locked">
+            <entry xmi:type="uml:OpaqueBehavior" xmi:id="Locked.en" name="lightOn"/>
+            <exit xmi:type="uml:OpaqueBehavior" xmi:id="Locked.ex" name="lightOff"/>
+          </subvertex>
+          <subvertex xmi:type="uml:FinalState" xmi:id="final"/>
+          <transition xmi:type="uml:Transition" xmi:id="t0" source="init" target="Closed"/>
+          <transition xmi:type="uml:Transition" xmi:id="t1" source="Closed" target="Opened">
+            <trigger xmi:type="uml:Trigger" xmi:id="t1.tr" event="eOpen"/>
+          </transition>
+          <transition xmi:type="uml:Transition" xmi:id="t2" source="Opened" target="Closed">
+            <trigger xmi:type="uml:Trigger" xmi:id="t2.tr" event="eClose"/>
+          </transition>
+          <transition xmi:type="uml:Transition" xmi:id="t3" source="Closed" target="Locked">
+            <trigger xmi:type="uml:Trigger" xmi:id="t3.tr" event="eLock"/>
+            <guard xmi:type="uml:Constraint" xmi:id="t3.g">
+              <specification xmi:type="uml:OpaqueExpression" xmi:id="t3.g.s">
+                <body>keyPresent</body>
+              </specification>
+            </guard>
+            <effect xmi:type="uml:OpaqueBehavior" xmi:id="t3.ef" name="engageBolt"/>
+          </transition>
+          <transition xmi:type="uml:Transition" xmi:id="t4" source="Locked" target="Closed">
+            <trigger xmi:type="uml:Trigger" xmi:id="t4.tr" event="eUnlock"/>
+          </transition>
+          <transition xmi:type="uml:Transition" xmi:id="t5" kind="internal" source="Locked" target="Locked">
+            <trigger xmi:type="uml:Trigger" xmi:id="t5.tr" event="eTick"/>
+            <effect xmi:type="uml:OpaqueBehavior" xmi:id="t5.ef" name="blink"/>
+          </transition>
+          <transition xmi:type="uml:Transition" xmi:id="t10" source="Opened.stuck" target="Locked"/>
+          <transition xmi:type="uml:Transition" xmi:id="t8" source="Closed" target="final">
+            <trigger xmi:type="uml:Trigger" xmi:id="t8.tr" event="eRemove"/>
+          </transition>
+        </region>
+      </packagedElement>
+    </packagedElement>
+  </uml:Model>
+$TAIL""")
+
     /** A sequence diagram, drawn as a ladder. */
     val sequenceDiagram = Example("Sequence", "checkout", view = View.LADDER, xmi = """$HEAD
   <uml:Model xmi:id="m" name="Demo">
@@ -398,7 +482,7 @@ $TAIL""")
 
     val examples = listOf(
         classDiagram, packageDiagram, objectDiagram, componentDiagram,
-        compositeStructureDiagram, deploymentDiagram, profileDiagram, activityDiagram, useCaseDiagram, sequenceDiagram,
+        compositeStructureDiagram, deploymentDiagram, profileDiagram, activityDiagram, useCaseDiagram, stateMachineDiagram, sequenceDiagram,
         containmentTree, attributeTable
     )
 

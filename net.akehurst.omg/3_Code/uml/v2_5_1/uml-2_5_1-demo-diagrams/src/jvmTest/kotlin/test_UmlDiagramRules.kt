@@ -105,6 +105,29 @@ class test_UmlDiagramRules {
     }
 
     @Test
+    fun state_machine_diagram() {
+        val d = run(DemoDiagrams.stateMachineDiagram)
+        assertEquals(listOf("Door" to "StateMachine"), d.node.map { it.id to it.shape })
+        val door = d.node[0]
+        assertEquals(
+            setOf("init" to "Initial", "Closed" to "State", "Opened" to "State", "Locked" to "State", "final" to "FinalState"),
+            door.child.map { it.id to it.shape }.toSet()
+        )
+        val opened = door.child.first { it.id == "Opened" }
+        assertEquals(setOf("Opened.init", "Ajar", "Wide"), opened.child.map { it.id }.toSet())
+        assertEquals(listOf("Opened.stuck" to "ExitPoint"), opened.port.map { it.id to it.shape })
+        val locked = door.child.first { it.id == "Locked" }
+        assertEquals(listOf("entry / lightOn", "exit / lightOff", "tick / blink"), locked.compartment.first { it.name == "internal" }.item)
+        // the internal transition t5 is not an edge
+        assertEquals(setOf("t0", "t1", "t2", "t3", "t4", "t6", "t7", "t8", "t9", "t10"), d.edge.map { it.id }.toSet())
+        assertTrue(d.edge.all { it.shape == "Transition" })
+        val labels = d.edge.associate { it.id to it.label }
+        assertEquals("lock [keyPresent] / engageBolt", labels["t3"])
+        assertEquals("after 5 s", labels["t7"])
+        assertEquals("", labels["t0"])
+    }
+
+    @Test
     fun same_names_are_different_nodes() {
         // two classes named 'Item' in different packages, and a class 'Order' related to only one of them
         val example = DemoDiagrams.Example(

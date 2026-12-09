@@ -161,14 +161,15 @@ untyped and its tags are the strings as written.
 ## Diagram demo
 
 `uml-2_5_1-demo-diagrams` shows a class, package, object, component, composite structure, deployment, profile,
-activity, use case and sequence diagram, plus a containment tree and an attribute table. Each one is made from an example UML
+activity, use case, state machine and sequence diagram, plus a containment tree and an attribute table. Each one is made from an example UML
 model in XMI (`DemoDiagrams`):
 
 1. the XMI is read with `UmlXmiReader`;
 2. an agl-m2m transform from `uml-2_5_1-diagrams` maps the UML element to a generic model (`UmlToDiagram`):
    - `UmlDiagramRules`: a package to a `Diagram` (a classifier that is the subject of use cases is drawn as the
      subject rectangle holding the use cases whose first subject it is; an Extend's condition is shown on its arrow,
-     not in an attached comment);
+     not in an attached comment; a state machine shows its states, the regions only when there are more than one,
+     entry and exit points as border ports, internal transitions in the state's internal compartment);
    - `UmlSequenceRules`: an interaction to a `Ladder`;
    - `UmlTreeTableRules.containmentTree`: a package to a `Tree` of everything it owns;
    - `UmlTreeTableRules.attributeTable`: a package to a `Table` of the attributes of its classifiers;
@@ -186,7 +187,9 @@ A tree or table can show anything a transform selects; containment and attribute
 - `showOnly`, if given, keeps only the nodes with those ids (`Diagram.showOnly`).
 - Edges whose ends are not on the diagram are not shown, and reported as info issues.
 - For the transforms, UML elements also have `visibilitySymbol` (`+ - # ~`), `multiplicityText` (e.g. `[0..1]`, empty
-  for 1..1) and, on operations, `signatureText` (`(name : Type) : ReturnType`).
+  for 1..1) and, on operations, `signatureText` (`(name : Type) : ReturnType`); for state machines, `pseudostateShape`
+  on Pseudostate, `transitionText` (`trigger [guard] / effect`) and `kindText` on Transition, and `internalText`
+  (a list: `entry / b`, `do / b`, `exit / b`, internal transitions, deferred triggers) on State.
 
 The desktop entry point is `main()` in `src/jvmMain/kotlin/main.kt`. The module has no Gradle run task, so start it
 from the IDE. The JVM test `render_DemoDiagrams` writes each view as a PNG to `<java.io.tmpdir>/demo-diagrams`.

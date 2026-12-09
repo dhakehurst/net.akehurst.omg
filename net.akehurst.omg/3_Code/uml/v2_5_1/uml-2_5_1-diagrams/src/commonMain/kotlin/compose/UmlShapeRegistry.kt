@@ -52,6 +52,8 @@ object UmlShapeRegistry : ShapeRegistry {
         "InitialNode", "ActivityFinalNode", "FlowFinalNode", "DecisionNode", "MergeNode", "ForkNode", "JoinNode",
         "ObjectNode", "CentralBufferNode", "DataStoreNode", "ActivityParameterNode", "Pin", "ActivityPartition",
         "Actor", "UseCase", "Subject",
+        "StateMachine", "State", "Region", "FinalState", "Initial", "DeepHistory", "ShallowHistory", "Join", "Fork",
+        "Junction", "Choice", "EntryPoint", "ExitPoint", "Terminate",
     )
 
     /** Edge shape names this registry knows. */
@@ -66,6 +68,7 @@ object UmlShapeRegistry : ShapeRegistry {
         "Extension", "ProfileApplication", "MetaclassReference",
         "ControlFlow", "ObjectFlow", "ExceptionHandler",
         "Include", "Extend",
+        "Transition",
     )
 
     override fun portLabelContent(port: Node): (@Composable () -> Unit)? {
@@ -85,6 +88,7 @@ object UmlShapeRegistry : ShapeRegistry {
         val comps = node.compartment.filter { it.item.isNotEmpty() || it.name in alwaysShown }.map { it.item }
         val has = { o: String -> o in node.option }
         val hasChildren = node.child.isNotEmpty()
+        val compartment = { name: String -> node.compartment.firstOrNull { it.name == name }?.item ?: emptyList() }
         return when (node.shape) {
             "Comment" -> { _ -> AnyDiagram.CommentView(label) }
             "Constraint" -> { _ -> AnyDiagram.ConstraintView(label) }
@@ -144,8 +148,22 @@ object UmlShapeRegistry : ShapeRegistry {
             "ActivityPartition" -> { children -> ActivityDiagram.ActivityPartitionView(label, children = children) }
 
             "Actor" -> { _ -> UseCaseDiagram.ActorView(label, kw) }
-            "UseCase" -> { _ -> UseCaseDiagram.UseCaseView(label, node.compartment.firstOrNull { it.name == "extension points" }?.item ?: emptyList(), kw) }
+            "UseCase" -> { _ -> UseCaseDiagram.UseCaseView(label, compartment("extension points"), kw) }
             "Subject" -> { children -> UseCaseDiagram.SubjectView(label, kw, children = children) }
+
+            "StateMachine" -> { children -> StateMachineDiagram.StateMachineView(label, children = children) }
+            "State" -> { children -> StateMachineDiagram.StateView(label, compartment("internal"), children = if (hasChildren) children else null) }
+            "Region" -> { children -> StateMachineDiagram.RegionView(label, children = children) }
+            "FinalState" -> { _ -> StateMachineDiagram.FinalStateView() }
+            "Initial" -> { _ -> StateMachineDiagram.InitialView() }
+            "DeepHistory" -> { _ -> StateMachineDiagram.HistoryView(deep = true) }
+            "ShallowHistory" -> { _ -> StateMachineDiagram.HistoryView(deep = false) }
+            "Join", "Fork" -> { _ -> StateMachineDiagram.ForkJoinView(!has("vertical")) }
+            "Junction" -> { _ -> StateMachineDiagram.JunctionView() }
+            "Choice" -> { _ -> StateMachineDiagram.ChoiceView() }
+            "EntryPoint" -> { _ -> StateMachineDiagram.EntryPointView() }
+            "ExitPoint" -> { _ -> StateMachineDiagram.ExitPointView() }
+            "Terminate" -> { _ -> StateMachineDiagram.TerminateView() }
 
             else -> { _ -> ClassDiagram.ClassifierView(label, comps, keywords = listOf("unknown shape '${node.shape}'") + kw) }
         }
@@ -197,6 +215,8 @@ object UmlShapeRegistry : ShapeRegistry {
 
             "Include" -> UseCaseDiagram.IncludeEdge()
             "Extend" -> UseCaseDiagram.ExtendEdge(condition = kw ?: "")
+
+            "Transition" -> StateMachineDiagram.TransitionEdge(label)
 
             else -> diagramEdge(
                 start = decorationSymbol(edge.sourceEnd.decoration),
