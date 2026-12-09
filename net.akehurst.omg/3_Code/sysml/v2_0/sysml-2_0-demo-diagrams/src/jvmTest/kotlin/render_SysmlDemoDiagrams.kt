@@ -17,6 +17,11 @@
 
 package net.akehurst.omg.sysml.v2_0.demo
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
@@ -52,12 +57,12 @@ class render_SysmlDemoDiagrams {
         val out = File(System.getProperty("java.io.tmpdir"), "sysml-demo-diagrams").also { it.mkdirs() }
         assertTrue(view.isMade, view.problems.joinToString())
         ImageComposeScene(3200, 1400, Density(1f)) {
-            MaterialTheme {
+            MaterialTheme { Box(Modifier.fillMaxSize().background(Color.White)) { // white, not transparent, so the PNG reads on dark viewers
                 view.graph?.let { CompoundGraphLayoutView(state = it, viewState = GraphLayoutViewState(), updateView = { _, _ -> }) }
                 view.tree?.let { TreeView(stateHolder = it) }
                 view.table?.let { TableModelView(table = it) }
             }
-        }.use { scene ->
+        } }.use { scene ->
             var img = scene.render(0)
             for (i in 1..10) { Thread.sleep(100); img = scene.render(i * 100_000_000L) } // the graph layout runs off the UI thread
             val f = File(out, view.title.replace(' ', '_') + ".png")

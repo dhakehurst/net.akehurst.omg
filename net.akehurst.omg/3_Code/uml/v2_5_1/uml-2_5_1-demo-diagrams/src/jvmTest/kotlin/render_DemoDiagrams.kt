@@ -1,5 +1,10 @@
 package net.akehurst.omg.uml.v2_5_1.demo
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
@@ -24,13 +29,13 @@ class render_DemoDiagrams {
             val shown = DemoDiagramView.make(ex)
             assertTrue(shown.isMade, "${ex.title}: ${shown.problems}")
             ImageComposeScene(1600, 1500, Density(1.25f)) {
-                MaterialTheme {
+                MaterialTheme { Box(Modifier.fillMaxSize().background(Color.White)) { // white, not transparent, so the PNG reads on dark viewers
                     shown.graph?.let { CompoundGraphLayoutView(state = it, viewState = GraphLayoutViewState(), updateView = { _, _ -> }) }
                     shown.ladder?.let { LadderLayoutView(state = it, viewState = GraphLayoutViewState(), updateView = { _, _ -> }) }
                     shown.tree?.let { TreeView(stateHolder = it) }
                     shown.table?.let { TableModelView(table = it) }
                 }
-            }.use { scene ->
+            } }.use { scene ->
                 // a few frames, so that measuring, layout and the drawing of the laid out graph all happen
                 var img = scene.render(0)
                 for (i in 1..10) { Thread.sleep(100); img = scene.render(i * 100_000_000L) } // the graph layout runs off the UI thread
