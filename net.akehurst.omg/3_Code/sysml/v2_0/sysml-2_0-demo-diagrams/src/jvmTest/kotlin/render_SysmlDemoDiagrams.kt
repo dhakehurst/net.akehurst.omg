@@ -48,6 +48,9 @@ class render_SysmlDemoDiagrams {
     fun render_action_flow_view() = render(SysmlDemoView.actionFlowView(SysmlExamples.actionFlow()))
 
     @Test
+    fun render_state_transition_view() = render(SysmlDemoView.stateTransitionView(SysmlExamples.states()))
+
+    @Test
     fun render_browser_view() = render(SysmlDemoView.browserView(SysmlExamples.vehicles()))
 
     @Test

@@ -27,6 +27,9 @@ import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Redefinition
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Subsetting
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Types.FeatureDirectionKind
 import net.akehurst.omg.sysml.v2_0.api.KerML.Kernel.Packages.Package
+import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Namespaces.Membership
+import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.States.StateSubactionKind
+import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.States.TransitionFeatureKind
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Relationship
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Relationship_ContentBuilder
@@ -60,7 +63,8 @@ import net.akehurst.omg.sysml.v2_0.ram.SysML_ModelFactoryRam
  * ```
  * The builder does not set references, so each specialization's id says what it refers to
  * ('Sub:>Super' for a subclassification, 'feature:Type' for a typing, 'feature:>subsetted', 'feature:>>redefined',
- * 'end::=referenced' for a reference subsetting, 'chain#n=feature' for a feature chaining),
+ * 'end::=referenced' for a reference subsetting, 'chain#n=feature' for a feature chaining,
+ * 'ref-member:owner=>member' for a non-owning membership),
  * and [resolveReferences] sets them from the ids. Each element's id is its qualified name.
  */
 object SysmlExamples {
@@ -379,6 +383,124 @@ object SysmlExamples {
         return Example("Action Flow View", factory, p, subject)
     }
 
+    /**
+     * An example for the State Transition View. As in the textual notation:
+     * ```
+     * package States {
+     *     state def LampStates {
+     *         entry; then off;
+     *         state off;
+     *         state on {
+     *             entry; then dim;
+     *             state dim;
+     *             state bright;
+     *             transition dim_to_bright first dim accept brighter then bright;
+     *         }
+     *         transition off_to_on first off accept switchOn then on;
+     *         transition on_to_off first on accept switchOff do beep then off;
+     *     }
+     * }
+     * ```
+     */
+    fun states(): Example {
+        val factory = SysML_ModelFactoryRam("states")
+        val s = "LampStates"
+        val p = SysML_ModelBuilder.Package(factory, "States") {
+            declaredName("States")
+            ownedRelationshipOrderedSet {
+                OwningMembership("m.$s") {
+                    ownedRelatedElementOrderedSet {
+                        StateDefinition(s) {
+                            declaredName(s)
+                            ownedRelationshipOrderedSet {
+                                entryThen(s, "$s::off")
+                                state(s, "off") { }
+                                state(s, "on") {
+                                    entryThen("$s::on", "$s::on::dim")
+                                    state("$s::on", "dim") { }
+                                    state("$s::on", "bright") { }
+                                    transition("$s::on", "dim_to_bright", "$s::on::dim", "$s::on::bright", trigger = "brighter")
+                                }
+                                transition(s, "off_to_on", "$s::off", "$s::on", trigger = "switchOn")
+                                transition(s, "on_to_off", "$s::on", "$s::off", trigger = "switchOff", effect = "beep")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        resolveReferences(p)
+        val subject = allElements(p).first { it._identity.toString() == s }
+        return Example("State Transition View", factory, p, subject)
+    }
+
+    /** a state usage '[owner]::[name]' and its owned relationships */
+    private fun Relationship_ContentBuilder.state(owner: String, name: String, owned: Relationship_ContentBuilder.() -> Unit) {
+        FeatureMembership("fm.$owner.$name") {
+            ownedRelatedElementOrderedSet {
+                StateUsage("$owner::$name") {
+                    declaredName(name)
+                    ownedRelationshipOrderedSet { owned() }
+                }
+            }
+        }
+    }
+
+    /** `entry; then [first];` in state [owner]: an entry action '[owner]::entry' and a succession from it to [first] */
+    private fun Relationship_ContentBuilder.entryThen(owner: String, first: String) {
+        StateSubactionMembership("ssm.$owner.entry") {
+            kind(StateSubactionKind.entry)
+            ownedRelatedElementOrderedSet { ActionUsage("$owner::entry") { } }
+        }
+        val id = "$owner::entry-then"
+        FeatureMembership("fm.$id") {
+            ownedRelatedElementOrderedSet {
+                SuccessionAsUsage(id) {
+                    ownedRelationshipOrderedSet {
+                        end(id, 1, listOf("$owner::entry"))
+                        end(id, 2, listOf(first))
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * `transition [name] first [source] accept [trigger] do [effect] then [target];` in [owner]: the source is a
+     * membership, the trigger an accept action, the effect an action and the target the end of an owned succession
+     */
+    private fun Relationship_ContentBuilder.transition(owner: String, name: String, source: String, target: String, trigger: String? = null, effect: String? = null) {
+        val t = "$owner::$name"
+        FeatureMembership("fm.$t") {
+            ownedRelatedElementOrderedSet {
+                TransitionUsage(t) {
+                    declaredName(name)
+                    ownedRelationshipOrderedSet {
+                        Membership("ref-member:$t=>$source") { }
+                        if (null != trigger) TransitionFeatureMembership("tfm.$t.trigger") {
+                            kind(TransitionFeatureKind.trigger)
+                            ownedRelatedElementOrderedSet { AcceptActionUsage("$t::trigger") { declaredName(trigger) } }
+                        }
+                        if (null != effect) TransitionFeatureMembership("tfm.$t.effect") {
+                            kind(TransitionFeatureKind.effect)
+                            ownedRelatedElementOrderedSet { ActionUsage("$t::effect") { declaredName(effect) } }
+                        }
+                        OwningMembership("om.$t.succession") {
+                            ownedRelatedElementOrderedSet {
+                                SuccessionAsUsage("$t::succession") {
+                                    ownedRelationshipOrderedSet {
+                                        end("$t::succession", 1, listOf(source))
+                                        end("$t::succession", 2, listOf(target))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /** an action usage '[owner]::[name]' and its owned relationships */
     private fun Relationship_ContentBuilder.action(owner: String, name: String, owned: Relationship_ContentBuilder.() -> Unit) {
         FeatureMembership("fm.$owner.$name") {
@@ -460,7 +582,7 @@ object SysmlExamples {
         }
     }
 
-    val examples: List<() -> Example> = listOf(::vehicles, ::interconnection, ::actionFlow)
+    val examples: List<() -> Example> = listOf(::vehicles, ::interconnection, ::actionFlow, ::states)
 
     /** all elements owned (through relationships) by [root], and [root] */
     fun allElements(root: Element): List<Element> {
@@ -481,6 +603,10 @@ object SysmlExamples {
         fun el(id: String) = byId[id] ?: error("No element with id '$id'")
         all.forEach { r ->
             val id = r._identity.toString()
+            if (r is Membership && id.startsWith("ref-member:")) {
+                val m = id.substringAfter("=>")
+                r.memberElementReference.mutable.set(m, el(m))
+            }
             when (r) {
                 is Subclassification -> {
                     val (sub, sup) = id.split(":>")

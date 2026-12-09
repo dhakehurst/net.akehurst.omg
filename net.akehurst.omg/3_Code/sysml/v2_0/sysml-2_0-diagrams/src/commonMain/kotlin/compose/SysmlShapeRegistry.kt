@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -44,12 +45,13 @@ import net.akehurst.omg.diagram.compose.*
  * Node shapes: 'Definition' (a rectangle), 'Usage' (a rectangle with rounded corners), 'Port' (a small rounded
  * square on the border of its owner, its name beside it, outside), 'Package' (a tabbed folder, holding its members when it has any). A definition or usage
  * with child nodes draws them inside, below its name. 'Parameter' (as a port), 'ForkJoin' (a thick bar),
- * 'DecisionMerge' (a diamond).
+ * 'DecisionMerge' (a diamond), 'Initial' (a filled circle).
  * Edge shapes: 'Subclassification' (hollow triangle), 'Subsetting' (hollow triangle, as subclassification),
  * 'Redefinition' (hollow triangle with a bar across the line), 'Composition' (filled diamond at the owner), 'Reference' (open arrow at the
  * referenced feature), 'Dependency' (dashed, open arrow), 'Connection', 'Interface' and 'Connector' (a plain line
  * with the connector's name), 'Binding' (a plain line with '='), 'Flow' (a filled arrow at the target, with the name), 'Succession' (dashed, open arrow),
- * 'SuccessionFlow' (dashed, filled arrow).
+ * 'SuccessionFlow' (dashed, filled arrow), 'Transition' (solid, open arrow, with
+ * the 'trigger [guard] / effect' label).
  */
 object SysmlShapeRegistry : ShapeRegistry {
 
@@ -62,8 +64,8 @@ object SysmlShapeRegistry : ShapeRegistry {
         close()
     }
 
-    val nodeShapes = setOf("Definition", "Usage", "Port", "Package", "Parameter", "ForkJoin", "DecisionMerge")
-    val edgeShapes = setOf("Subclassification", "Subsetting", "Redefinition", "Composition", "Reference", "Dependency", "Connection", "Interface", "Connector", "Binding", "Flow", "Succession", "SuccessionFlow")
+    val nodeShapes = setOf("Definition", "Usage", "Port", "Package", "Parameter", "ForkJoin", "DecisionMerge", "Initial")
+    val edgeShapes = setOf("Subclassification", "Subsetting", "Redefinition", "Composition", "Reference", "Dependency", "Connection", "Interface", "Connector", "Binding", "Flow", "Succession", "SuccessionFlow", "Transition")
 
     override fun nodeContent(node: Node): @Composable (children: @Composable () -> Unit) -> Unit {
         val comps = node.compartment.filter { it.item.isNotEmpty() }.map { it.item }
@@ -75,6 +77,7 @@ object SysmlShapeRegistry : ShapeRegistry {
             "Port", "Parameter" -> { _ -> PortView() }
             "ForkJoin" -> { _ -> ForkJoinView() }
             "DecisionMerge" -> { _ -> DecisionMergeView() }
+            "Initial" -> { _ -> InitialView() }
             "Package" -> { children -> PackageView(node.label, if (hasChildren) children else null) }
             else -> { _ -> DefinitionView(node.label, listOf("unknown shape '${node.shape}'") + node.keyword, comps, false) }
         }
@@ -90,6 +93,7 @@ object SysmlShapeRegistry : ShapeRegistry {
         "Connection", "Interface", "Connector" -> diagramEdge(middleText = listOf(edge.label).filter { it.isNotEmpty() })
         "Binding" -> diagramEdge(middleText = listOf("="))
         "Flow" -> diagramEdge(end = DiagramEdgeSymbols.filledArrow(), middleText = listOf(edge.label).filter { it.isNotEmpty() })
+        "Transition" -> diagramEdge(end = DiagramEdgeSymbols.openArrow(), middleText = listOf(edge.label).filter { it.isNotEmpty() })
         "Succession" -> diagramEdge(end = DiagramEdgeSymbols.openArrow(), dashed = true, middleText = listOf(edge.label).filter { it.isNotEmpty() })
         "SuccessionFlow" -> diagramEdge(end = DiagramEdgeSymbols.filledArrow(), dashed = true, middleText = listOf(edge.label).filter { it.isNotEmpty() })
         else -> diagramEdge(middleText = listOf("unknown shape '${edge.shape}'"))
@@ -126,6 +130,11 @@ object SysmlShapeRegistry : ShapeRegistry {
     @Composable
     fun DecisionMergeView(stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
         Box(modifier = Modifier.requiredSize(20.dp).diagramOutline(DiamondShape, stroke, fill))
+
+    /** An initial node (e.g. a state's entry action): a filled circle. */
+    @Composable
+    fun InitialView(stroke: Color = DiagramStyle.stroke) =
+        Box(modifier = Modifier.requiredSize(14.dp).background(stroke, CircleShape))
 
     /** A package: a tab above a rectangle; the name is in the tab when the package shows its members. */
     @Composable

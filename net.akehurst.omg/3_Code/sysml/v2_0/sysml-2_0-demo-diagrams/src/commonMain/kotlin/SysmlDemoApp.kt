@@ -44,6 +44,7 @@ import net.akehurst.omg.diagram.toCompoundGraphState
 import net.akehurst.omg.diagram.toTreeViewNodes
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlActionFlowViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlBrowserGridRules
+import net.akehurst.omg.sysml.v2_0.diagrams.SysmlStateTransitionViewRules
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlGeneralViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlInterconnectionViewRules
@@ -73,6 +74,9 @@ class SysmlDemoView(
 
         /** the Action Flow View of the example's subject */
         fun actionFlowView(example: SysmlExamples.Example) = view(example.title, example, SysmlActionFlowViewRules.transform, example.subject)
+
+        /** the State Transition View of the example's subject */
+        fun stateTransitionView(example: SysmlExamples.Example) = view(example.title, example, SysmlStateTransitionViewRules.transform, example.subject)
 
         /** the Browser View (membership tree) of the example's root package */
         fun browserView(example: SysmlExamples.Example): SysmlDemoView {
@@ -113,6 +117,7 @@ class SysmlDemoView(
             generalView(SysmlExamples.vehicles()),
             interconnectionView(SysmlExamples.interconnection()),
             actionFlowView(SysmlExamples.actionFlow()),
+            stateTransitionView(SysmlExamples.states()),
             browserView(SysmlExamples.vehicles()),
             gridView(SysmlExamples.vehicles()),
         )
