@@ -192,6 +192,13 @@ object UmlShapeRegistry : ShapeRegistry {
         else -> setOf(FlowSide.DOWNSTREAM)
     }
 
+    /** Generalizations, and separately realizations, to a common general are drawn as one tree, the "shared target style" (UML 2.5.1, 9.2.4). */
+    override fun busGroup(edge: Edge): String? = when (edge.shape) {
+        "Generalization" -> "generalization"
+        "Realization", "InterfaceRealization", "ComponentRealization" -> "realization"
+        else -> null
+    }
+
     override fun edgeContent(edge: Edge): GraphLayoutEdgeContent {
         val label = edge.label
         val kw = edge.keyword.firstOrNull()

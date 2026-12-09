@@ -20,6 +20,7 @@ package net.akehurst.omg.diagram
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextAlign
 import net.akehurst.omg.diagram.compose.DiagramText
+import net.akehurst.kotlin.compose.layout.graph.EdgeRouting
 import net.akehurst.kotlin.compose.layout.graph.FlowSide
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutCompoundEdge
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutCompoundGraph
@@ -57,6 +58,13 @@ interface ShapeRegistry {
 
     /** As [incomingSides], for the ends of edges that leave the node. */
     fun outgoingSides(node: Node): Set<FlowSide>? = null
+
+    /**
+     * Edges with the same bus group that meet a node on the same side (with the same end symbol there) are drawn with
+     * one shared trunk and bus, e.g. the generalisation tree of a class diagram. Null (the default): the edge shares
+     * with no other. When any edge of a diagram has a group, the diagram is laid out with layout-graph's BUS routing.
+     */
+    fun busGroup(edge: Edge): String? = null
 }
 
 /**
@@ -98,14 +106,20 @@ fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name):
     index(root)
 
     edge.groupBy { it.id }.filter { it.value.size > 1 }.keys.firstOrNull()?.let { error("Diagram '$name': more than one edge with id '$it'") }
+    val busGroups = edge.associate { it.id to shapes.busGroup(it) }
     edge.forEach { e ->
         val s = graphOfNode[e.sourceId] ?: error("Edge '${e.id}': no node with id '${e.sourceId}'")
         val t = graphOfNode[e.targetId] ?: error("Edge '${e.id}': no node with id '${e.targetId}'")
         val owner = lowestCommonGraph(s, t, parentOfGraph, root.id)
-        graphById.getValue(owner).edges[e.id] = GraphLayoutCompoundEdge(id = e.id, sourceId = e.sourceId, targetId = e.targetId)
+        graphById.getValue(owner).edges[e.id] = GraphLayoutCompoundEdge(
+            id = e.id, sourceId = e.sourceId, targetId = e.targetId,
+            // edges without a group get one of their own, so that they share no bus (null would share with other nulls)
+            busGroup = busGroups[e.id] ?: "edge:${e.id}"
+        )
     }
 
-    return GraphLayoutCompoundGraphState(id = stateId, root = root).also { state ->
+    val routing = if (busGroups.values.any { it != null }) EdgeRouting.BUS else EdgeRouting.RECTILINEAR
+    return GraphLayoutCompoundGraphState(id = stateId, routing = routing, root = root).also { state ->
         allNode.forEach { n -> state.addNodeContent(n.id, shapes.nodeContent(n)) }
         edge.forEach { e -> state.addEdgeContent(e.id, shapes.edgeContent(e)) }
         allNode.flatMap { it.port }.forEach { p -> shapes.portLabelContent(p)?.let { state.addPortLabelContent(p.id, it) } }

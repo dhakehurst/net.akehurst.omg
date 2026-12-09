@@ -89,6 +89,9 @@ object SysmlShapeRegistry : ShapeRegistry {
 
     override fun outgoingSides(node: Node): Set<FlowSide>? = if (node.shape == "ForkJoin") setOf(FlowSide.DOWNSTREAM) else null
 
+    /** Subclassifications to a common general type are drawn as one tree. */
+    override fun busGroup(edge: Edge): String? = if (edge.shape == "Subclassification") "subclassification" else null
+
     override fun edgeContent(edge: Edge): GraphLayoutEdgeContent = when (edge.shape) {
         "Subclassification" -> diagramEdge(end = DiagramEdgeSymbols.hollowTriangle())
         "Subsetting" -> diagramEdge(end = DiagramEdgeSymbols.hollowTriangle())
