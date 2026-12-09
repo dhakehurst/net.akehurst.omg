@@ -40,18 +40,150 @@ class TreeItem : DiagramElement() {
 }
 
 /**
- * A generic table: [column] headings and [row]s of texts. What it shows is decided by the transform that makes it.
+ * A generic table: typed [column]s and [row]s of values. What it shows is decided by the transform that makes it.
+ * A cell keeps the value the transform gave it (a String, Long, Double, Boolean, date, or null for no value), so that
+ * the table can be sorted, and drawn as a chart, by value. [text] gives a cell as display text.
  */
 class Table {
     var name: String = ""
     var kind: String = ""
 
-    /** The column headings, in order. */
-    var column: List<String> = emptyList()
+    /** The columns, in order. */
+    var column: List<TableColumn> = emptyList()
     var row: List<TableRow> = emptyList()
+
+    /** The value of column [col] of [row]; null when the row has no value there. */
+    fun value(row: TableRow, col: Int): Any? = row.cell.getOrNull(col)
+
+    /** The value of column [col] of [row] as display text, formatted by [TableCellFormat] for the column's kind. */
+    fun text(row: TableRow, col: Int): String = TableCellFormat.text(value(row, col), column.getOrNull(col)?.kind ?: ColumnKind.TEXT)
+
+    /** Finds the cells whose value does not conform to its column's [ColumnKind], and rows with more cells than columns. */
+    fun check(): List<TableIssue> = buildList {
+        row.forEachIndexed { r, tr ->
+            if (tr.cell.size > column.size) add(TableIssue(r, tr.id, column.size, "row has ${tr.cell.size} cells, the table has ${column.size} columns"))
+            column.forEachIndexed { c, tc ->
+                val v = value(tr, c)
+                if (!tc.kind.accepts(v)) add(TableIssue(r, tr.id, c, "value '$v' (${v?.let { it::class.simpleName }}) is not a ${tc.kind} for column '${tc.name}'"))
+            }
+        }
+    }
+
+    /** The rows ordered by the values of column [col] (see [TableCellFormat.compare]). */
+    fun rowsSortedBy(col: Int, ascending: Boolean = true): List<TableRow> {
+        val kind = column.getOrNull(col)?.kind ?: ColumnKind.TEXT
+        val cmp = Comparator<TableRow> { a, b -> TableCellFormat.compare(value(a, col), value(b, col), kind) }
+        return row.sortedWith(if (ascending) cmp else cmp.reversed())
+    }
 }
 
-/** A row of a [Table]: one text per column. */
+/** The kind of the values in a [TableColumn]. Every kind also accepts null, for no value. */
+enum class ColumnKind {
+    /** a String */
+    TEXT,
+
+    /** any number: Long, Int, Double, Float, ... */
+    NUMBER,
+
+    /** a whole number: Long, Int, Short or Byte */
+    INTEGER,
+
+    /** a calendar date: kotlinx.datetime.LocalDate */
+    DATE,
+
+    /** a date and time: kotlinx.datetime.LocalDateTime or kotlin.time.Instant */
+    DATETIME,
+
+    /** a Boolean */
+    BOOLEAN;
+
+    /** true when [value] is a value of this kind (null always is). */
+    fun accepts(value: Any?): Boolean = null == value || when (this) {
+        TEXT -> value is String
+        NUMBER -> value is Number
+        INTEGER -> value is Long || value is Int || value is Short || value is Byte
+        DATE -> value is kotlinx.datetime.LocalDate
+        DATETIME -> value is kotlinx.datetime.LocalDateTime || TableCellFormat.isInstant(value)
+        BOOLEAN -> value is Boolean
+    }
+
+    /** NUMBER and INTEGER columns are right aligned. */
+    val isNumeric: Boolean get() = this == NUMBER || this == INTEGER
+}
+
+/** A column of a [Table]: its [name] (the heading), the [kind] of its values, and an optional [unit] of the values. */
+class TableColumn {
+    var name: String = ""
+    var kind: ColumnKind = ColumnKind.TEXT
+
+    /** e.g. 'kg'; shown in the heading, not in the cells. */
+    var unit: String? = null
+
+    /** The heading text: the name, and the unit in brackets when there is one, e.g. 'Mass [kg]'. */
+    val heading: String get() = unit?.takeIf { it.isNotBlank() }?.let { "$name [$it]" } ?: name
+
+    override fun toString(): String = "$name: $kind" + (unit?.let { " [$it]" } ?: "")
+
+    companion object {
+        /** A column of [kind] (TEXT by default); a plain string as a column in a transform is a TEXT column. */
+        operator fun invoke(name: String, kind: ColumnKind = ColumnKind.TEXT, unit: String? = null) = TableColumn().also {
+            it.name = name; it.kind = kind; it.unit = unit
+        }
+    }
+}
+
+/** A row of a [Table]: one value per column. Its [id] is the link back to what the row shows. */
 class TableRow : DiagramElement() {
-    var cell: List<String> = emptyList()
+    var cell: List<Any?> = emptyList()
+}
+
+/** A cell of a [Table] (row index, row id and column index) whose value does not fit, and why. */
+data class TableIssue(val row: Int, val rowId: String, val column: Int, val message: String)
+
+/**
+ * Formats and compares table values, in one place for all tables.
+ * Numbers: whole numbers without a decimal point, others as Kotlin prints them; dates as ISO 'yyyy-mm-dd';
+ * date-times as 'yyyy-mm-dd hh:mm[:ss]'; null as an empty text.
+ */
+object TableCellFormat {
+
+    fun text(value: Any?, kind: ColumnKind = ColumnKind.TEXT): String = when (value) {
+        null, Unit -> ""
+        is String -> value
+        is Double -> number(value)
+        is Float -> number(value.toDouble())
+        is Number -> value.toString()
+        is kotlinx.datetime.LocalDate -> value.toString()
+        is kotlinx.datetime.LocalDateTime -> value.toString().replace('T', ' ')
+        else -> when {
+            isInstant(value) -> value.toString().replace('T', ' ')
+            else -> value.toString()
+        }
+    }
+
+    private fun number(d: Double): String = when {
+        d.isNaN() || d.isInfinite() -> d.toString()
+        d == kotlin.math.floor(d) && kotlin.math.abs(d) < 1e15 -> d.toLong().toString()
+        else -> d.toString()
+    }
+
+    /**
+     * Orders two values of a column of [kind]: no value (null) first, then numbers by value, then other comparable
+     * values of the same class (Strings, Booleans, dates), else by their [text].
+     */
+    fun compare(a: Any?, b: Any?, kind: ColumnKind = ColumnKind.TEXT): Int = when {
+        a == null && b == null -> 0
+        a == null -> -1
+        b == null -> 1
+        a is Number && b is Number -> when {
+            (a is Long || a is Int) && (b is Long || b is Int) -> a.toLong().compareTo(b.toLong())
+            else -> a.toDouble().compareTo(b.toDouble())
+        }
+
+        a::class == b::class && a is Comparable<*> -> @Suppress("UNCHECKED_CAST") (a as Comparable<Any>).compareTo(b)
+        else -> text(a, kind).compareTo(text(b, kind))
+    }
+
+    @OptIn(kotlin.time.ExperimentalTime::class)
+    internal fun isInstant(value: Any?): Boolean = value is kotlin.time.Instant
 }

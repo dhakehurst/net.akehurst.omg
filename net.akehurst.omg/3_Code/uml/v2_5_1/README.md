@@ -24,7 +24,7 @@ Maven repository (see the [root README](../../../../README.md#using)).
 | `uml-2_5_1-ram` | Generated: in-memory classes that implement the api, created by `UML_ModelFactoryRam` |
 | `uml-2_5_1-agl-types` | Generated: `UMLTypesDomain`, the AGL types of UML, bound to the ram classes, so that AGL expressions and agl-m2m transforms can read, create and set UML objects |
 | `uml-2_5_1-xmi` | Reads UML 2.5.1 models (not metamodels) from XMI into the ram classes (through `UML_ModelReflective`), with stereotype applications |
-| `uml-2_5_1-diagrams` | UML diagrams: the agl-m2m transforms from UML to the generic [diagram model](../../diagram/diagram-model/README.md) (`UmlToDiagram`, `UmlDiagramRules`, `UmlSequenceRules`, `UmlTreeTableRules`; package `net.akehurst.omg.uml.v2_5_1.diagrams`) and the Compose shapes that draw them (`UmlShapeRegistry`, `UmlLadderShapeRegistry`; package `...diagrams.compose`) |
+| `uml-2_5_1-diagrams` | UML diagrams: the agl-m2m transforms from UML to the generic [diagram model](../../diagram/diagram-model/README.md) (`UmlToDiagram`, `UmlDiagramRules`, `UmlSequenceRules`, `UmlTreeTableRules`, `UmlDocumentRules`; package `net.akehurst.omg.uml.v2_5_1.diagrams`) and the Compose shapes that draw them (`UmlShapeRegistry`, `UmlLadderShapeRegistry`; package `...diagrams.compose`) |
 | `uml-2_5_1-demo-diagrams` | Demo: one diagram per UML diagram type, made from example XMI by an agl-m2m transform. Not published |
 
 The generated code is not checked in; see [the templates](../../_templates/README.md) for what is generated.
@@ -176,6 +176,9 @@ model in XMI (`DemoDiagrams`):
      model but layout-graph does not draw them here yet);
    - `UmlTreeTableRules.containmentTree`: a package to a `Tree` of everything it owns;
    - `UmlTreeTableRules.attributeTable`: a package to a `Table` of the attributes of its classifiers;
+   - `UmlDocumentRules.transform` (run with `transformName = UmlDocumentRules.TRANSFORM_NAME`): a package to a
+     `Document` with a table of contents, a section per class, a typed table, a chart of it and the class diagram
+     (it extends the diagram transform to reuse its `PackageToDiagram`); `test_UmlDocumentRules` draws it to `Document.png`;
 3. the result is shown from [net.akehurst.kotlin.compose](https://github.com/dhakehurst/net.akehurst.kotlin.compose):
    a diagram with `UmlShapeRegistry` and the `layout-graph` graph layout, a ladder with `UmlLadderShapeRegistry` and
    the ladder layout, a tree with the `components` `TreeView`, and a table with its `TableView`.

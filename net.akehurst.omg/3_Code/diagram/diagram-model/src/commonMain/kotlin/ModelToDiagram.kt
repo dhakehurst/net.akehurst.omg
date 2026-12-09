@@ -20,6 +20,7 @@ package net.akehurst.omg.diagram
 import net.akehurst.language.agl.Agl
 import net.akehurst.language.agl.syntaxAnalyser.LocationMapDefault
 import net.akehurst.language.api.processor.M2mTransformString
+import net.akehurst.language.base.api.asPossiblyQualifiedName
 import net.akehurst.language.base.api.SimpleName
 import net.akehurst.language.expressions.processor.ObjectGraphAccessorMutatorByReflection
 import net.akehurst.language.issues.api.LanguageProcessorPhase
@@ -35,7 +36,7 @@ import net.akehurst.language.types.builder.typesDomain
 
 /**
  * Runs an agl-m2m transform from the elements of a model (domain 'src' of the transform, named by [sourceDomain])
- * to the generic diagram models, Diagram, Ladder, Tree or Table (domain 'dgm').
+ * to the generic diagram models, Diagram, Ladder, Tree, Table or Document (domain 'dgm').
  *
  * The diagram models know nothing of the modelling language: the id of a diagram element is the only link back to
  * the model element it shows. The transforms get that id from `diagramId`, a property this class adds to the
@@ -55,7 +56,14 @@ open class ModelToDiagram(
     sourceDomain: String
 ) {
 
-    class Result(val diagrams: List<Diagram>, val ladders: List<Ladder>, val trees: List<Tree>, val tables: List<Table>, val issues: IssueHolder)
+    class Result(
+        val diagrams: List<Diagram>,
+        val ladders: List<Ladder>,
+        val trees: List<Tree>,
+        val tables: List<Table>,
+        val issues: IssueHolder,
+        val documents: List<Document> = emptyList()
+    )
 
     private val src = DomainReference(sourceDomain)
 
@@ -103,8 +111,11 @@ open class ModelToDiagram(
      * [idOf] gives the id of a model element (e.g. its XMI id), or null to have one generated.
      * When [showOnly] is given, each diagram keeps only the nodes with those ids (see [Diagram.showOnly]).
      * Edges whose ends are not on a diagram are not shown, and reported as info issues.
+     * Table cells whose value does not fit their column's kind (see [Table.check]), in tables made directly or inside
+     * documents, are reported as warnings.
+     * [transformName] chooses the transform to run when the text holds more than one.
      */
-    fun transform(transform: String, source: List<Any>, idOf: (Any) -> String? = { null }, showOnly: Set<String>? = null): Result {
+    fun transform(transform: String, source: List<Any>, idOf: (Any) -> String? = { null }, showOnly: Set<String>? = null, transformName: String? = null): Result {
         ids = DiagramIds(idOf)
         val issues = IssueHolder(LanguageProcessorPhase.INTERPRET)
         val srcOg = ObjectGraphAccessorMutatorByReflection(sourceTypes, issues, LocationMapDefault())
@@ -115,7 +126,8 @@ open class ModelToDiagram(
             mapOf(sourceTypes.name to srcOg, diagramTypes.name to dgmOg),
             mapOf(src to source.map { srcOg.toTypedObject(it, StdLibDefault.AnyType) }),
             emptyMap(),
-            DGM
+            DGM,
+            transformName?.asPossiblyQualifiedName
         )
         issues.addAllFrom(res.issues)
         val diagrams = res.targets.mapNotNull { it.self as? Diagram }
@@ -129,12 +141,19 @@ open class ModelToDiagram(
             }
             d.edge = shown
         }
+        val tables = res.targets.mapNotNull { it.self as? Table }
+        val documents = res.targets.mapNotNull { it.self as? Document }
+        val allTables = tables + documents.flatMap { d -> d.allBlock.mapNotNull { (it as? TableBlock)?.table } }
+        allTables.distinct().forEach { t ->
+            t.check().forEach { i -> issues.warn(null, "Table '${t.name}': row ${i.row} '${i.rowId}', column ${i.column}: ${i.message}") }
+        }
         return Result(
             diagrams,
             res.targets.mapNotNull { it.self as? Ladder },
             res.targets.mapNotNull { it.self as? Tree },
-            res.targets.mapNotNull { it.self as? Table },
-            issues
+            tables,
+            issues,
+            documents
         )
     }
 

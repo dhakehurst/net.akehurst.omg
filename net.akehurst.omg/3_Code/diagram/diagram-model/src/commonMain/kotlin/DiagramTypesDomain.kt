@@ -17,6 +17,9 @@
 
 package net.akehurst.omg.diagram
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import net.akehurst.language.objectgraph.api.TypedObject
 import net.akehurst.language.types.builder.typesDomain
 
 /**
@@ -27,6 +30,39 @@ object DiagramTypesDomain {
     // The mutators accept any value: an m2m expression that finds nothing gives Unit, which becomes "" or an empty list.
 
     const val NAMESPACE = "net.akehurst.omg.diagram"
+
+    /** an enum value, or the name of one (agl enum types here are not bound to the Kotlin enums, so values arrive as names) */
+    private inline fun <reified E : Enum<E>> toEnum(v: Any?): E? = when (v) {
+        is E -> v
+        is String -> enumValues<E>().firstOrNull { it.name == v }
+        else -> null
+    }
+
+    private fun toColumn(c: Any?): TableColumn? = when (c) {
+        is TableColumn -> c
+        is String -> TableColumn(c)
+        else -> null
+    }
+
+    private fun toRun(r: Any?): TextRun? = when (r) {
+        is TextRun -> r
+        is String -> TextRun().also { it.text = r }
+        else -> null
+    }
+
+    /** blocks; a plain String is a plain paragraph */
+    private fun blocks(v: Any?): List<Block> = (v as? Collection<*>)?.mapNotNull { b ->
+        when (b) {
+            is Block -> b
+            is String -> Paragraph().also { it.text = b }
+            else -> null
+        }
+    } ?: emptyList()
+
+    private fun int(v: Any?): Int = (v as Number).toInt()
+
+    /** the plain value of an agl TypedObject (agl's Map(Pair(..)) gives its keys and values still typed) */
+    private fun plain(v: Any?): Any? = if (v is TypedObject) v.self else v
 
     val types = typesDomain("Diagram", true) {
         namespace(NAMESPACE) {
@@ -116,13 +152,160 @@ object DiagramTypesDomain {
                 constructor_ { execution { Table() } }
                 propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "name", "String", accessor = { s: Table -> s.name }, mutator = { s: Table, v: Any? -> s.name = (v as? String) ?: "" })
                 propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "kind", "String", accessor = { s: Table -> s.kind }, mutator = { s: Table, v: Any? -> s.kind = (v as? String) ?: "" })
-                propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "column", "List", accessor = { s: Table -> s.column }, mutator = { s: Table, v: Any? -> s.column = (v as? Collection<*>)?.filterIsInstance<String>() ?: emptyList() }) { typeArgument("String") }
+                // a plain String is a TEXT column
+                propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "column", "List", accessor = { s: Table -> s.column }, mutator = { s: Table, v: Any? -> s.column = (v as? Collection<*>)?.mapNotNull { c -> toColumn(c) } ?: emptyList() }) { typeArgument("TableColumn") }
                 propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "row", "List", accessor = { s: Table -> s.row }, mutator = { s: Table, v: Any? -> s.row = (v as? Collection<*>)?.filterIsInstance<TableRow>() ?: emptyList() }) { typeArgument("TableRow") }
+            }
+            enum("ColumnKind", ColumnKind.entries.map { it.name })
+            data("TableColumn", implementation = TableColumn::class) {
+                constructor_ { execution { TableColumn() } }
+                constructor_ {
+                    parameter(setOf(), "name", "String")
+                    execution { args -> TableColumn(args[0] as? String ?: "") }
+                }
+                constructor_ {
+                    parameter(setOf(), "name", "String")
+                    parameter(setOf(), "kind", "ColumnKind")
+                    execution { args -> TableColumn(args[0] as? String ?: "", toEnum(args[1]) ?: ColumnKind.TEXT) }
+                }
+                constructor_ {
+                    parameter(setOf(), "name", "String")
+                    parameter(setOf(), "kind", "ColumnKind")
+                    parameter(setOf(), "unit", "String", true)
+                    execution { args -> TableColumn(args[0] as? String ?: "", toEnum(args[1]) ?: ColumnKind.TEXT, args[2] as? String) }
+                }
+                propertyOfWithBinding<TableColumn, Any?>(setOf(CMP, VAR, STR), "name", "String", accessor = { s: TableColumn -> s.name }, mutator = { s: TableColumn, v: Any? -> s.name = (v as? String) ?: "" })
+                // the kind as a ColumnKind, or its name (e.g. 'INTEGER', or 'INTEGER'.toEnum<ColumnKind>())
+                propertyOfWithBinding<TableColumn, Any?>(setOf(CMP, VAR, STR), "kind", "ColumnKind", accessor = { s: TableColumn -> s.kind }, mutator = { s: TableColumn, v: Any? -> s.kind = toEnum<ColumnKind>(v) ?: ColumnKind.TEXT })
+                propertyOfWithBinding<TableColumn, Any?>(setOf(CMP, VAR, STR), "unit", "String", isNullable = true, accessor = { s: TableColumn -> s.unit }, mutator = { s: TableColumn, v: Any? -> s.unit = v as? String })
             }
             data("TableRow", implementation = TableRow::class) {
                 supertypes("DiagramElement")
                 constructor_ { execution { TableRow() } }
-                propertyOfWithBinding<TableRow, Any?>(setOf(CMP, VAR, STR), "cell", "List", accessor = { s: TableRow -> s.cell }, mutator = { s: TableRow, v: Any? -> s.cell = (v as? Collection<*>)?.map { c -> c as? String ?: if (c == null || c == Unit) "" else c.toString() } ?: emptyList() }) { typeArgument("String") }
+                // the values are kept as given (no value, Unit, becomes null)
+                propertyOfWithBinding<TableRow, Any?>(setOf(CMP, VAR, STR), "cell", "List", accessor = { s: TableRow -> s.cell }, mutator = { s: TableRow, v: Any? -> s.cell = (v as? Collection<*>)?.map { c -> c.takeUnless { it == Unit } } ?: emptyList() }) { typeArgument("Any") }
+            }
+            // kotlinx-datetime values for DATE and DATETIME cells, e.g. LocalDate(year := 2026, month := 12, day := 9) {}
+            data("LocalDate", implementation = LocalDate::class) {
+                constructor_ {
+                    parameter(setOf(), "year", "Integer")
+                    parameter(setOf(), "month", "Integer")
+                    parameter(setOf(), "day", "Integer")
+                    execution { args -> LocalDate(int(args[0]), int(args[1]), int(args[2])) }
+                }
+                constructor_ {
+                    parameter(setOf(), "iso", "String")
+                    execution { args -> LocalDate.parse(args[0] as String) }
+                }
+            }
+            data("LocalDateTime", implementation = LocalDateTime::class) {
+                constructor_ {
+                    parameter(setOf(), "year", "Integer")
+                    parameter(setOf(), "month", "Integer")
+                    parameter(setOf(), "day", "Integer")
+                    parameter(setOf(), "hour", "Integer")
+                    parameter(setOf(), "minute", "Integer")
+                    execution { args -> LocalDateTime(int(args[0]), int(args[1]), int(args[2]), int(args[3]), int(args[4])) }
+                }
+                constructor_ {
+                    parameter(setOf(), "iso", "String")
+                    execution { args -> LocalDateTime.parse(args[0] as String) }
+                }
+            }
+            // --- Document ---
+            data("Document", implementation = Document::class) {
+                constructor_ { execution { Document() } }
+                propertyOfWithBinding<Document, Any?>(setOf(CMP, VAR, STR), "title", "String", accessor = { s: Document -> s.title }, mutator = { s: Document, v: Any? -> s.title = (v as? String) ?: "" })
+                propertyOfWithBinding<Document, Any?>(setOf(CMP, VAR, STR), "subtitle", "String", isNullable = true, accessor = { s: Document -> s.subtitle }, mutator = { s: Document, v: Any? -> s.subtitle = v as? String })
+                // e.g. Map(Pair('version', '1.0'), Pair('author', 'me'))
+                propertyOfWithBinding<Document, Any?>(setOf(CMP, VAR, STR), "property", "Map", accessor = { s: Document -> s.property }, mutator = { s: Document, v: Any? ->
+                    s.property = (v as? Map<*, *>)?.entries?.associate { (k, x) -> TableCellFormat.text(plain(k)) to TableCellFormat.text(plain(x)) } ?: emptyMap()
+                }) { typeArgument("String"); typeArgument("String") }
+                propertyOfWithBinding<Document, Any?>(setOf(CMP, VAR, STR), "block", "List", accessor = { s: Document -> s.block }, mutator = { s: Document, v: Any? -> s.block = blocks(v) }) { typeArgument("Block") }
+            }
+            data("Block", implementation = Block::class) {
+                supertypes("DiagramElement")
+            }
+            data("Section", implementation = Section::class) {
+                supertypes("Block")
+                constructor_ { execution { Section() } }
+                propertyOfWithBinding<Section, Any?>(setOf(CMP, VAR, STR), "title", "String", accessor = { s: Section -> s.title }, mutator = { s: Section, v: Any? -> s.title = (v as? String) ?: "" })
+                propertyOfWithBinding<Section, Any?>(setOf(CMP, VAR, STR), "numbered", "Boolean", accessor = { s: Section -> s.numbered }, mutator = { s: Section, v: Any? -> s.numbered = (v as? Boolean) ?: true })
+                propertyOfWithBinding<Section, Any?>(setOf(CMP, VAR, STR), "block", "List", accessor = { s: Section -> s.block }, mutator = { s: Section, v: Any? -> s.block = blocks(v) }) { typeArgument("Block") }
+            }
+            data("Paragraph", implementation = Paragraph::class) {
+                supertypes("Block")
+                constructor_ { execution { Paragraph() } }
+                constructor_ {
+                    parameter(setOf(), "text", "String")
+                    execution { args -> Paragraph().also { it.text = args[0] as? String ?: "" } }
+                }
+                // a plain String is a plain run
+                propertyOfWithBinding<Paragraph, Any?>(setOf(CMP, VAR, STR), "run", "List", accessor = { s: Paragraph -> s.run }, mutator = { s: Paragraph, v: Any? -> s.run = (v as? Collection<*>)?.mapNotNull { r -> toRun(r) } ?: emptyList() }) { typeArgument("TextRun") }
+                // sets the paragraph to one plain run
+                propertyOfWithBinding<Paragraph, Any?>(setOf(CMP, VAR, STR), "text", "String", accessor = { s: Paragraph -> s.text }, mutator = { s: Paragraph, v: Any? -> s.text = (v as? String) ?: "" })
+            }
+            enum("TextStyle", TextStyle.entries.map { it.name })
+            data("TextRun", implementation = TextRun::class) {
+                constructor_ { execution { TextRun() } }
+                constructor_ {
+                    parameter(setOf(), "text", "String")
+                    execution { args -> TextRun().also { it.text = args[0] as? String ?: "" } }
+                }
+                propertyOfWithBinding<TextRun, Any?>(setOf(CMP, VAR, STR), "text", "String", accessor = { s: TextRun -> s.text }, mutator = { s: TextRun, v: Any? -> s.text = (v as? String) ?: "" })
+                // TextStyle values or their names, e.g. Set('BOLD', 'ITALIC')
+                propertyOfWithBinding<TextRun, Any?>(setOf(CMP, VAR, STR), "style", "Set", accessor = { s: TextRun -> s.style }, mutator = { s: TextRun, v: Any? -> s.style = (v as? Collection<*>)?.mapNotNull { toEnum<TextStyle>(it) }?.toSet() ?: listOfNotNull(toEnum<TextStyle>(v)).toSet() }) { typeArgument("TextStyle") }
+                propertyOfWithBinding<TextRun, Any?>(setOf(CMP, VAR, STR), "ref", "String", isNullable = true, accessor = { s: TextRun -> s.ref }, mutator = { s: TextRun, v: Any? -> s.ref = (v as? String)?.takeIf { it.isNotEmpty() } })
+                propertyOfWithBinding<TextRun, Any?>(setOf(CMP, VAR, STR), "href", "String", isNullable = true, accessor = { s: TextRun -> s.href }, mutator = { s: TextRun, v: Any? -> s.href = (v as? String)?.takeIf { it.isNotEmpty() } })
+            }
+            data("ListBlock", implementation = ListBlock::class) {
+                supertypes("Block")
+                constructor_ { execution { ListBlock() } }
+                propertyOfWithBinding<ListBlock, Any?>(setOf(CMP, VAR, STR), "ordered", "Boolean", accessor = { s: ListBlock -> s.ordered }, mutator = { s: ListBlock, v: Any? -> s.ordered = (v as? Boolean) ?: false })
+                // a plain String is an item of one plain paragraph
+                propertyOfWithBinding<ListBlock, Any?>(setOf(CMP, VAR, STR), "item", "List", accessor = { s: ListBlock -> s.item }, mutator = { s: ListBlock, v: Any? ->
+                    s.item = (v as? Collection<*>)?.mapNotNull { i -> when (i) { is ListItem -> i; is String -> ListItem().also { it.text = i }; else -> null } } ?: emptyList()
+                }) { typeArgument("ListItem") }
+            }
+            data("ListItem", implementation = ListItem::class) {
+                constructor_ { execution { ListItem() } }
+                constructor_ {
+                    parameter(setOf(), "text", "String")
+                    execution { args -> ListItem().also { it.text = args[0] as? String ?: "" } }
+                }
+                propertyOfWithBinding<ListItem, Any?>(setOf(CMP, VAR, STR), "block", "List", accessor = { s: ListItem -> s.block }, mutator = { s: ListItem, v: Any? -> s.block = blocks(v) }) { typeArgument("Block") }
+                propertyOfWithBinding<ListItem, Any?>(setOf(CMP, VAR, STR), "text", "String", accessor = { s: ListItem -> s.text }, mutator = { s: ListItem, v: Any? -> s.text = (v as? String) ?: "" })
+            }
+            data("TableBlock", implementation = TableBlock::class) {
+                supertypes("Block")
+                constructor_ { execution { TableBlock() } }
+                propertyOfWithBinding<TableBlock, Any?>(setOf(CMP, VAR, STR), "table", "Table", accessor = { s: TableBlock -> s.table }, mutator = { s: TableBlock, v: Any? -> if (v is Table) s.table = v })
+                propertyOfWithBinding<TableBlock, Any?>(setOf(CMP, VAR, STR), "caption", "String", isNullable = true, accessor = { s: TableBlock -> s.caption }, mutator = { s: TableBlock, v: Any? -> s.caption = v as? String })
+            }
+            enum("ChartKind", ChartKind.entries.map { it.name })
+            data("ChartBlock", implementation = ChartBlock::class) {
+                supertypes("Block")
+                constructor_ { execution { ChartBlock() } }
+                // a reference: the table is usually also shown in a TableBlock
+                propertyOfWithBinding<ChartBlock, Any?>(setOf(REF, VAR, STR), "table", "Table", accessor = { s: ChartBlock -> s.table }, mutator = { s: ChartBlock, v: Any? -> if (v is Table) s.table = v })
+                propertyOfWithBinding<ChartBlock, Any?>(setOf(CMP, VAR, STR), "kind", "ChartKind", accessor = { s: ChartBlock -> s.kind }, mutator = { s: ChartBlock, v: Any? -> s.kind = toEnum<ChartKind>(v) ?: ChartKind.BAR })
+                propertyOfWithBinding<ChartBlock, Any?>(setOf(CMP, VAR, STR), "categoryColumn", "Integer", accessor = { s: ChartBlock -> s.categoryColumn.toLong() }, mutator = { s: ChartBlock, v: Any? -> s.categoryColumn = (v as? Number)?.toInt() ?: 0 })
+                propertyOfWithBinding<ChartBlock, Any?>(setOf(CMP, VAR, STR), "valueColumn", "List", accessor = { s: ChartBlock -> s.valueColumn.map { it.toLong() } }, mutator = { s: ChartBlock, v: Any? -> s.valueColumn = (v as? Collection<*>)?.filterIsInstance<Number>()?.map { it.toInt() } ?: emptyList() }) { typeArgument("Integer") }
+                propertyOfWithBinding<ChartBlock, Any?>(setOf(CMP, VAR, STR), "caption", "String", isNullable = true, accessor = { s: ChartBlock -> s.caption }, mutator = { s: ChartBlock, v: Any? -> s.caption = v as? String })
+            }
+            data("DiagramBlock", implementation = DiagramBlock::class) {
+                supertypes("Block")
+                constructor_ { execution { DiagramBlock() } }
+                propertyOfWithBinding<DiagramBlock, Any?>(setOf(CMP, VAR, STR), "diagram", "Any", isNullable = true, accessor = { s: DiagramBlock -> s.diagram }, mutator = { s: DiagramBlock, v: Any? -> s.diagram = v.takeUnless { it == Unit } })
+                propertyOfWithBinding<DiagramBlock, Any?>(setOf(CMP, VAR, STR), "caption", "String", isNullable = true, accessor = { s: DiagramBlock -> s.caption }, mutator = { s: DiagramBlock, v: Any? -> s.caption = v as? String })
+            }
+            data("TableOfContents", implementation = TableOfContents::class) {
+                supertypes("Block")
+                constructor_ { execution { TableOfContents() } }
+            }
+            data("PageBreak", implementation = PageBreak::class) {
+                supertypes("Block")
+                constructor_ { execution { PageBreak() } }
             }
         }
     }

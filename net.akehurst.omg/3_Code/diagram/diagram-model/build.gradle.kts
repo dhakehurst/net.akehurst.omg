@@ -11,6 +11,7 @@ kotlin {
                 api(libs.nal.agl.processor)
                 api(libs.nak.compose.layout.graph)
                 api(libs.nak.compose.components)
+                api(libs.kotlinx.datetime)
                 implementation(compose.ui)
                 implementation(compose.foundation)
                 implementation(compose.material3)

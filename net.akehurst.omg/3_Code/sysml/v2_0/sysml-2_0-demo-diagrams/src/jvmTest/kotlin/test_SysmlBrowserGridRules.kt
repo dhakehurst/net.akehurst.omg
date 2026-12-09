@@ -55,7 +55,7 @@ class test_SysmlBrowserGridRules {
         assertEquals(1, res.tables.size)
         val t = res.tables[0]
         assertEquals("GridView", t.kind)
-        assertEquals(listOf("Owner", "Feature", "Kind", "Type", "Composite"), t.column)
+        assertEquals(listOf("Owner", "Feature", "Kind", "Type", "Composite"), t.column.map { it.name })
         val rows = t.row.map { it.cell.joinToString("|") }
         rows.forEach { println(it) }
         assertEquals(

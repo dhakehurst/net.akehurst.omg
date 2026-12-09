@@ -38,10 +38,16 @@ val state = diagram.toCompoundGraphState(UmlShapeRegistry)   // for layout-graph
 | `Ladder.toLadderLayoutState` | Converts a ladder for the `layout-graph` ladder view (`LadderLayoutView`), drawing rails, steps and fragments with a `LadderShapeRegistry` |
 | `Tree` / `TreeItem` | A tree, e.g. a model browser: top-level `item`s, each with nested `child` items |
 | `Tree.toTreeViewNodes` | Converts a tree to the nodes of the `components` `TreeView`; items are drawn with a `TreeShapeRegistry` (default: keywords and label; `IconTreeShapes` adds a small symbol, a `TreeIcon`, before each item, as `UmlTreeShapes` and `SysmlTreeShapes` do) |
-| `Table` / `TableRow` | A table: `column` headings and `row`s, each with one `cell` text per column |
-| `TableModelView` | Shows a table with the `components` `TableView`: a grey header row with a thick line under it, each column as wide as its widest text |
-| `DiagramTypesDomain` | The AGL types of these classes, so that an agl-m2m transform can create and fill a diagram |
-| `ModelToDiagram` | Runs an agl-m2m transform from a generated metamodel (its AGL types domain) to diagrams, ladders, trees and tables. Adds a computed `diagramId` property to the metamodel's root element type (from an `idOf` function, else generated); language subclasses add more computed text properties. Used by `UmlToDiagram` and `SysmlToDiagram` |
+| `Table` / `TableColumn` / `TableRow` | A typed table: `column`s (`name`, `kind`: `ColumnKind` TEXT, NUMBER, INTEGER, DATE, DATETIME or BOOLEAN, optional `unit`) and `row`s, each with one `cell` value per column, kept as the transform made it (String, Long, Double, Boolean, kotlinx-datetime `LocalDate` / `LocalDateTime` or `kotlin.time.Instant`, null for no value). A row's `id` links it back to what it shows |
+| `Table.text` / `TableCellFormat` | A cell as display text, formatted in one place (whole numbers without a decimal point, ISO dates, `yyyy-mm-dd hh:mm` date-times, empty for no value) |
+| `Table.check` | The cells whose value does not fit the column's kind (and rows with too many cells); `ModelToDiagram` reports them as warnings |
+| `Table.rowsSortedBy` | The rows ordered by the typed values of a column (no value first) |
+| `TableModelView` | Shows a table with the `components` `TableView`: a grey header row with a thick line under it, each column as wide as its widest text, NUMBER and INTEGER columns right aligned; click a heading to sort by its values; `onRowClick` gives the clicked row |
+| `Document` | A document made by a transform: `title`, `subtitle`, `property` (e.g. version, author) and `block`s. Holds only structure; `sectionNumbers()` and `sectionOutline()` give what the view needs for numbering and the table of contents |
+| `Block` | What document parts share (a `DiagramElement`, so `id` links a block back to what it is about): `Section` (`title`, `numbered`, nested `block`s), `Paragraph` (`run`s of `TextRun`: `text`, `style` set of `TextStyle` PLAIN/BOLD/ITALIC/CODE, `ref` = the id of the element the text is about, `href`), `ListBlock` (`ordered`, `item`s of `ListItem` holding blocks), `TableBlock` (`table`, `caption`), `ChartBlock` (another view of a `table`: `kind` BAR/STACKED_BAR/LINE/PIE, `categoryColumn`, `valueColumn`s, `caption`), `DiagramBlock` (`diagram`: any diagram model object, `caption`), `TableOfContents`, `PageBreak` |
+| `compose.DocumentModelView` | Shows a document with Compose only (no platform views, so the same content can be drawn off screen to an image, SVG or PDF): numbered headings, styled runs, lists, tables, a table of contents; diagrams through `DocumentDiagramRenderers` (`graph`, `ladder`, `tree`, or your own `DocumentDiagramRenderer`); charts through a `chart` renderer given by the caller (the module has no chart library); `onElementClick` gets the id of a clicked linked run or table row |
+| `DiagramTypesDomain` | The AGL types of these classes, so that an agl-m2m transform can create and fill a diagram, table or document (see below) |
+| `ModelToDiagram` | Runs an agl-m2m transform from a generated metamodel (its AGL types domain) to diagrams, ladders, trees, tables and documents (`transformName` picks one transform of several). Adds a computed `diagramId` property to the metamodel's root element type (from an `idOf` function, else generated); language subclasses add more computed text properties. Used by `UmlToDiagram` and `SysmlToDiagram` |
 | `compose` package | Shapes shared by the language shape registries: `DiagramStyle`, `DiagramText`, `DiagramEdgeSymbols` (arrow heads, triangles, diamonds), `PortSquare` (a port: a small square; its name is the port label, placed by the layout via `ShapeRegistry.portLabelContent`), `diagramNode`, `diagramEdge`, `diagramOutline`, `NameCompartment`, `ListCompartment`, `ChildrenCompartment`, `guillemets` |
 
 The classes are simple and mutable so that an agl-m2m transform can build them. The UML shapes are in
@@ -51,3 +57,47 @@ containment tree or a table of attributes.
 
 It uses `layout-graph` and `components` from [net.akehurst.kotlin.compose](https://github.com/dhakehurst/net.akehurst.kotlin.compose)
 and `agl-processor` from [net.akehurst.language](https://github.com/dhakehurst/net.akehurst.language).
+
+## Typed tables and documents in a transform
+
+In an agl-m2m transform a plain string is a TEXT column, a ListBlock item and a paragraph run; other columns, runs and
+dates are made with constructors. Enum values are given by name (or as `'INTEGER'.toEnum<ColumnKind>()`).
+
+```
+domain dgm t: Table {
+    name == p.name
+    column == List(
+        'Class',
+        TableColumn(name := 'Attributes', kind := 'INTEGER'.toEnum<ColumnKind>()) {},
+        TableColumn(name := 'Mass', kind := 'NUMBER'.toEnum<ColumnKind>(), unit := 'kg') {},
+        TableColumn(name := 'Due', kind := 'DATE'.toEnum<ColumnKind>()) {}
+    )
+    row == t_rows
+}
+...
+domain dgm r: TableRow { id == c.diagramId  cell == List(c.name, c.ownedAttribute.size, c.mass, LocalDate(iso := c.due) {}) }
+```
+
+```
+domain dgm d: Document {
+    title == n
+    property == Map(Pair('version', '1.0'))
+    block == [
+        TableOfContents { },
+        Section { title == 'Introduction'  numbered == false  block == [
+            Paragraph { run == List('Package ', TextRun(text := n) { ref := p.diagramId  style := Set('BOLD') }, '.') }
+        ] },
+        Section { title == 'Classes'  block == d_sections },
+        Section { title == 'Summary'  block == [
+            TableBlock { table == d_table  caption == 'Features' },
+            ChartBlock { table == d_table  kind == 'BAR'  categoryColumn == 0  valueColumn == List(1, 2) },
+            DiagramBlock { diagram == d_diagram }
+        ] }
+    ]
+}
+```
+
+Other constructors: `Paragraph(text := '...') {}`, `ListItem(text := '...') {}`, `TextRun(text := '...') {}`,
+`LocalDate(year := 2026, month := 12, day := 9) {}`, `LocalDateTime(year, month, day, hour, minute)` or `(iso := '...')`.
+A complete example, a UML package to a document with a class diagram, is `UmlDocumentRules` in
+[uml-2_5_1-diagrams](../../uml/v2_5_1/README.md), tested (and drawn to a PNG) in uml-2_5_1-demo-diagrams.

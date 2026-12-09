@@ -37,7 +37,7 @@ class test_UmlTreeTableRules {
         res.tables.forEach { t -> println("${t.name} (${t.kind}) ${t.column}"); t.row.forEach { println("  ${it.id}: ${it.cell}") } }
         assertEquals(1, res.tables.size)
         val t = res.tables[0]
-        assertEquals(listOf("Classifier", "Attribute", "Type", "Multiplicity", "Aggregation"), t.column)
+        assertEquals(listOf("Classifier", "Attribute", "Type", "Multiplicity", "Aggregation"), t.column.map { it.name })
         assertTrue(t.row.isNotEmpty())
         t.row.forEach { assertEquals(5, it.cell.size, "row ${it.id}") }
         assertEquals(listOf("Vehicle", "wheels", "Integer", "1..1", ""), t.row.first { it.id == "Vehicle.wheels" }.cell)
