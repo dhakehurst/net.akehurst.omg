@@ -25,7 +25,9 @@ object SysmlBrowserGridRules {
 
     /**
      * Browser View: the members of the package, and of each member that is a namespace, at any depth. Each item
-     * has the keyword of its metaclass (e.g. «part def») and, for a feature, its types in the label.
+     * has the keyword of its metaclass (e.g. «part def») and, for a feature, its types in the label. The item shape
+     * ('Package', 'Definition', 'Usage', 'Port', 'Attribute', 'Action', 'Relationship' or 'Element') picks its symbol
+     * in [net.akehurst.omg.sysml.v2_0.diagrams.compose.SysmlTreeShapes].
      */
     val browserView = """
         namespace net.akehurst.omg.sysml.trees
@@ -34,6 +36,10 @@ object SysmlBrowserGridRules {
             import-types KerML.Root.Namespaces
             import-types KerML.Core.Features
             import-types KerML.Kernel.Packages
+            import-types SysML.Systems.DefinitionAndUsage
+            import-types SysML.Systems.Attributes
+            import-types SysML.Systems.Ports
+            import-types SysML.Systems.Actions
             import-types net.akehurst.omg.diagram
 
             top relation PackageToTree {
@@ -53,7 +59,16 @@ object SysmlBrowserGridRules {
                         e is Feature -> e.name + e.typeText
                         else -> e.name
                     })
-                    shape == 'Element'
+                    shape == (when {
+                        e is Package -> 'Package'
+                        e is PortUsage -> 'Port'
+                        e is AttributeUsage -> 'Attribute'
+                        e is ActionUsage -> 'Action'
+                        e is Definition -> 'Definition'
+                        e is Usage -> 'Usage'
+                        e is Relationship -> 'Relationship'
+                        else -> 'Element'
+                    })
                     keyword == List(e.keywordText)
                     child == i_children
                 }

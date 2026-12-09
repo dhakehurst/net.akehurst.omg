@@ -65,6 +65,7 @@ import net.akehurst.omg.diagram.toTreeViewNodes
 import net.akehurst.omg.diagram.toLadderLayoutState
 import net.akehurst.omg.uml.v2_5_1.diagrams.compose.UmlLadderShapeRegistry
 import net.akehurst.omg.uml.v2_5_1.diagrams.compose.UmlShapeRegistry
+import net.akehurst.omg.uml.v2_5_1.diagrams.compose.UmlTreeShapes
 
 /**
  * Shows one diagram per UML diagram type, plus a tree and a table. Each is made from an example UML model (XMI)
@@ -189,7 +190,7 @@ class DemoDiagramView(
                     when (val t = res.trees.firstOrNull()) {
                         null -> DemoDiagramView(problems = read.issues + res.issues.errors.map { it.toString() })
                         else -> DemoDiagramView(tree = TreeViewStateHolder().also { h ->
-                            val nodes = t.toTreeViewNodes()
+                            val nodes = t.toTreeViewNodes(UmlTreeShapes)
                             nodes.forEach { expand(it) }
                             h.updateItems(nodes)
                         })

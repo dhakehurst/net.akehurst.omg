@@ -49,6 +49,7 @@ import net.akehurst.omg.sysml.v2_0.diagrams.SysmlGeneralViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlInterconnectionViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlToDiagram
 import net.akehurst.omg.sysml.v2_0.diagrams.compose.SysmlShapeRegistry
+import net.akehurst.omg.sysml.v2_0.diagrams.compose.SysmlTreeShapes
 
 /**
  * A view of an example: a graph for layout-graph's CompoundGraphLayoutView, a tree for the components TreeView or
@@ -79,7 +80,7 @@ class SysmlDemoView(
             return when (val t = res.trees.firstOrNull()) {
                 null -> SysmlDemoView("Browser View", problems = res.issues.errors.map { it.toString() })
                 else -> SysmlDemoView("Browser View", tree = TreeViewStateHolder().also { h ->
-                    val nodes = t.toTreeViewNodes()
+                    val nodes = t.toTreeViewNodes(SysmlTreeShapes)
                     nodes.forEach { expand(it) }
                     h.updateItems(nodes)
                 })

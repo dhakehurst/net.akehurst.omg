@@ -17,14 +17,23 @@
 
 package net.akehurst.omg.diagram
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,10 +41,27 @@ import androidx.compose.ui.unit.dp
 import net.akehurst.kotlin.compose.components.table.TableState
 import net.akehurst.kotlin.compose.components.table.TableView
 import net.akehurst.kotlin.compose.components.tree.TreeViewNode
+import net.akehurst.omg.diagram.compose.TreeIcon
+import net.akehurst.omg.diagram.compose.TreeIconView
 
 /** Draws the items of a [Tree] by their shape names. */
 fun interface TreeShapeRegistry {
     fun itemContent(item: TreeItem): @Composable () -> Unit
+}
+
+/**
+ * Shows each item as a small symbol, chosen by [iconOf], followed by its keywords and label, e.g. “▭ «Class» Car”.
+ * Language shape registries give [iconOf] a mapping from their item shapes to [TreeIcon]s.
+ */
+fun IconTreeShapes(iconOf: (TreeItem) -> TreeIcon) = TreeShapeRegistry { item ->
+    {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TreeIconView(iconOf(item))
+            Spacer(Modifier.width(4.dp))
+            val text = (item.keyword.map { "«$it»" } + item.label).joinToString(" ")
+            Text(text = text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
 }
 
 /** Shows each item as its keywords and label on one line, e.g. “«Class» Car”. */
@@ -70,7 +96,8 @@ fun Tree.toTreeViewNodes(shapes: TreeShapeRegistry = PlainTreeShapes): List<Tree
 }
 
 /**
- * Shows this table with the components TableView: a header row of the column headings, then one row per [TableRow].
+ * Shows this table with the components TableView: a header row of the column headings (grey, with a thick line
+ * under it), then one row per [TableRow]. Each column is as wide as its widest text.
  * [cell] draws one cell; by default its text.
  */
 @Composable
@@ -81,16 +108,38 @@ fun TableModelView(
 ) {
     val state = remember(table) { TableState() }
     val border = Color(0xFFD8D8D8)
-    val cellModifier = Modifier.border(1.dp, border).padding(horizontal = 6.dp, vertical = 2.dp)
+    val headerBackground = Color(0xFFE8E8E8)
+    val headerLine = Color(0xFF808080)
+    val cellPadding = 6.dp
+    val cellModifier = Modifier.border(1.dp, border).padding(horizontal = cellPadding, vertical = 2.dp)
+    // each column is as wide as its widest text (heading or cell), not an equal share of the width
+    val measurer = rememberTextMeasurer()
+    val headerStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+    val bodyStyle = LocalTextStyle.current
+    val density = LocalDensity.current
+    val columnWidths = remember(table, headerStyle, bodyStyle, density) {
+        table.column.indices.map { i ->
+            val texts = table.row.map { it.cell.getOrElse(i) { "" } }
+            val widest = maxOf(
+                measurer.measure(table.column[i], headerStyle).size.width,
+                texts.maxOfOrNull { measurer.measure(it, bodyStyle).size.width } ?: 0
+            )
+            with(density) { widest.toDp() } + cellPadding * 2 + 2.dp
+        }
+    }
     TableView(
         state,
-        tableModifier = modifier.fillMaxWidth(),
-        headerModifier = Modifier.fillMaxWidth(),
+        tableModifier = modifier,
+        headerModifier = Modifier.background(headerBackground).drawWithContent {
+            drawContent() // the line goes over the cell borders
+            val y = size.height - 1.dp.toPx()
+            drawLine(headerLine, Offset(0f, y), Offset(size.width, y), strokeWidth = 2.dp.toPx())
+        },
         headerContent = {
             tableHeader {
                 table.column.forEachIndexed { i, heading ->
-                    tableHeaderCell(i, boxModifier = cellModifier.weight(1f)) {
-                        Text(heading, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                    tableHeaderCell(i, boxModifier = cellModifier.width(columnWidths[i])) {
+                        Text(heading, style = headerStyle, maxLines = 1)
                     }
                 }
             }

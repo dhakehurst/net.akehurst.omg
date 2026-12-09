@@ -37,9 +37,9 @@ val state = diagram.toCompoundGraphState(UmlShapeRegistry)   // for layout-graph
 | `LadderBar` | A bar on rail `railId` from the row of step `startId` to the row of step `finishId` |
 | `Ladder.toLadderLayoutState` | Converts a ladder for the `layout-graph` ladder view (`LadderLayoutView`), drawing rails, steps and fragments with a `LadderShapeRegistry` |
 | `Tree` / `TreeItem` | A tree, e.g. a model browser: top-level `item`s, each with nested `child` items |
-| `Tree.toTreeViewNodes` | Converts a tree to the nodes of the `components` `TreeView`; items are drawn with a `TreeShapeRegistry` (default: keywords and label) |
+| `Tree.toTreeViewNodes` | Converts a tree to the nodes of the `components` `TreeView`; items are drawn with a `TreeShapeRegistry` (default: keywords and label; `IconTreeShapes` adds a small symbol, a `TreeIcon`, before each item, as `UmlTreeShapes` and `SysmlTreeShapes` do) |
 | `Table` / `TableRow` | A table: `column` headings and `row`s, each with one `cell` text per column |
-| `TableModelView` | Shows a table with the `components` `TableView` |
+| `TableModelView` | Shows a table with the `components` `TableView`: a grey header row with a thick line under it, each column as wide as its widest text |
 | `DiagramTypesDomain` | The AGL types of these classes, so that an agl-m2m transform can create and fill a diagram |
 | `ModelToDiagram` | Runs an agl-m2m transform from a generated metamodel (its AGL types domain) to diagrams, ladders, trees and tables. Adds a computed `diagramId` property to the metamodel's root element type (from an `idOf` function, else generated); language subclasses add more computed text properties. Used by `UmlToDiagram` and `SysmlToDiagram` |
 | `compose` package | Shapes shared by the language shape registries: `DiagramStyle`, `DiagramText`, `DiagramEdgeSymbols` (arrow heads, triangles, diamonds), `PortSquare` (a port: a small square; its name is the port label, placed by the layout via `ShapeRegistry.portLabelContent`), `diagramNode`, `diagramEdge`, `diagramOutline`, `NameCompartment`, `ListCompartment`, `ChildrenCompartment`, `guillemets` |
