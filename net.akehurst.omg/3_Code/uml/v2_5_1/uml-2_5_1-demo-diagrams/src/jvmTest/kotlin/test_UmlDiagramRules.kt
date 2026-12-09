@@ -128,6 +128,16 @@ class test_UmlDiagramRules {
     }
 
     @Test
+    fun interaction_overview_diagram() {
+        val d = run(DemoDiagrams.interactionOverviewDiagram)
+        assertEquals(listOf("Shopping"), d.node.map { it.id })
+        val act = d.node[0]
+        val uses = act.child.filter { it.shape == "InteractionUse" }
+        assertEquals(setOf("io.browse" to "Browse", "io.checkout" to "Checkout", "io.cancel" to "Cancel"), uses.map { it.id to it.label }.toSet())
+        assertEquals(7, d.edge.size)
+    }
+
+    @Test
     fun same_names_are_different_nodes() {
         // two classes named 'Item' in different packages, and a class 'Order' related to only one of them
         val example = DemoDiagrams.Example(

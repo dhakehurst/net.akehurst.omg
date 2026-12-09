@@ -55,7 +55,7 @@ object UmlShapeRegistry : ShapeRegistry {
         "Actor", "UseCase", "Subject",
         "StateMachine", "State", "Region", "FinalState", "Initial", "DeepHistory", "ShallowHistory", "Join", "Fork",
         "Junction", "Choice", "EntryPoint", "ExitPoint", "Terminate",
-        "Lifeline",
+        "Lifeline", "InteractionUse",
     )
 
     /** Edge shape names this registry knows. */
@@ -169,6 +169,7 @@ object UmlShapeRegistry : ShapeRegistry {
             "Terminate" -> { _ -> StateMachineDiagram.TerminateView() }
 
             "Lifeline" -> { _ -> CommunicationDiagram.LifelineView(label) }
+            "InteractionUse" -> { _ -> InteractionOverviewDiagram.InteractionUseView(label) }
 
             else -> { _ -> ClassDiagram.ClassifierView(label, comps, keywords = listOf("unknown shape '${node.shape}'") + kw) }
         }

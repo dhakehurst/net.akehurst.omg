@@ -412,6 +412,39 @@ $TAIL""")
   </uml:Model>
 $TAIL""")
 
+    /** An interaction overview diagram: an activity whose actions call interactions (drawn as 'ref' frames). */
+    val interactionOverviewDiagram = Example("Interaction overview", "shopFlow", """$HEAD
+  <uml:Model xmi:id="m" name="Demo">
+    <packagedElement xmi:type="uml:Package" xmi:id="interactions" name="Interactions">
+      <packagedElement xmi:type="uml:Interaction" xmi:id="Browse" name="Browse"/>
+      <packagedElement xmi:type="uml:Interaction" xmi:id="Checkout" name="Checkout"/>
+      <packagedElement xmi:type="uml:Interaction" xmi:id="Cancel" name="Cancel"/>
+    </packagedElement>
+    <packagedElement xmi:type="uml:Package" xmi:id="shopFlow" name="ShopFlow">
+      <packagedElement xmi:type="uml:Activity" xmi:id="Shopping" name="Shopping">
+        <node xmi:type="uml:InitialNode" xmi:id="io.start" name="start"/>
+        <node xmi:type="uml:CallBehaviorAction" xmi:id="io.browse" name="browse" behavior="Browse"/>
+        <node xmi:type="uml:DecisionNode" xmi:id="io.buy" name="buy?"/>
+        <node xmi:type="uml:CallBehaviorAction" xmi:id="io.checkout" name="checkout" behavior="Checkout"/>
+        <node xmi:type="uml:CallBehaviorAction" xmi:id="io.cancel" name="cancel" behavior="Cancel"/>
+        <node xmi:type="uml:MergeNode" xmi:id="io.merge" name="merge"/>
+        <node xmi:type="uml:ActivityFinalNode" xmi:id="io.done" name="done"/>
+        <edge xmi:type="uml:ControlFlow" xmi:id="io.f1" source="io.start" target="io.browse"/>
+        <edge xmi:type="uml:ControlFlow" xmi:id="io.f2" source="io.browse" target="io.buy"/>
+        <edge xmi:type="uml:ControlFlow" xmi:id="io.f3" source="io.buy" target="io.checkout">
+          <guard xmi:type="uml:LiteralString" xmi:id="io.f3.g" value="yes"/>
+        </edge>
+        <edge xmi:type="uml:ControlFlow" xmi:id="io.f4" source="io.buy" target="io.cancel">
+          <guard xmi:type="uml:LiteralString" xmi:id="io.f4.g" value="no"/>
+        </edge>
+        <edge xmi:type="uml:ControlFlow" xmi:id="io.f5" source="io.checkout" target="io.merge"/>
+        <edge xmi:type="uml:ControlFlow" xmi:id="io.f6" source="io.cancel" target="io.merge"/>
+        <edge xmi:type="uml:ControlFlow" xmi:id="io.f7" source="io.merge" target="io.done"/>
+      </packagedElement>
+    </packagedElement>
+  </uml:Model>
+$TAIL""")
+
     /** A sequence diagram, drawn as a ladder. */
     val sequenceDiagram = Example("Sequence", "checkout", view = View.LADDER, xmi = """$HEAD
   <uml:Model xmi:id="m" name="Demo">
@@ -485,7 +518,7 @@ $TAIL""")
 
     val examples = listOf(
         classDiagram, packageDiagram, objectDiagram, componentDiagram,
-        compositeStructureDiagram, deploymentDiagram, profileDiagram, activityDiagram, useCaseDiagram, stateMachineDiagram, sequenceDiagram, communicationDiagram,
+        compositeStructureDiagram, deploymentDiagram, profileDiagram, activityDiagram, useCaseDiagram, stateMachineDiagram, sequenceDiagram, communicationDiagram, interactionOverviewDiagram,
         containmentTree, attributeTable
     )
 

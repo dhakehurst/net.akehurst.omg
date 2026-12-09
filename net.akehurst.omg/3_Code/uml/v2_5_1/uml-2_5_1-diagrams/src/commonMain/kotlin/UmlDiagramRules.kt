@@ -44,6 +44,7 @@ object UmlDiagramRules {
             import-types UML.StructuredClassifiers
             import-types UML.UseCases
             import-types UML.StateMachines
+            import-types UML.Interactions
             import-types net.akehurst.omg.diagram
 
             top relation PackageToDiagram {
@@ -84,6 +85,7 @@ object UmlDiagramRules {
                         e is InstanceSpecification -> e.name + ' : ' + e.classifier.map({it -> it.name}).first
                         e is Pin -> e.name
                         e is ControlNode -> ''
+                        (when { e is CallBehaviorAction -> e.behavior is Interaction  else -> false }) -> e.behavior.name
                         e is FinalState -> ''
                         e is Pseudostate -> (when { e.pseudostateShape == 'EntryPoint' -> e.name  e.pseudostateShape == 'ExitPoint' -> e.name  else -> '' })
                         else -> e.name
@@ -125,6 +127,8 @@ object UmlDiagramRules {
                         e is MergeNode -> 'MergeNode'
                         e is ForkNode -> 'ForkNode'
                         e is JoinNode -> 'JoinNode'
+                        // an interaction overview: an action that calls an Interaction is an interaction use
+                        (when { e is CallBehaviorAction -> e.behavior is Interaction  else -> false }) -> 'InteractionUse'
                         e is CallBehaviorAction -> 'CallBehaviorAction'
                         e is SendSignalAction -> 'SendSignalAction'
                         e is AcceptEventAction -> 'AcceptEventAction'

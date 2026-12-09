@@ -161,7 +161,7 @@ untyped and its tags are the strings as written.
 ## Diagram demo
 
 `uml-2_5_1-demo-diagrams` shows a class, package, object, component, composite structure, deployment, profile,
-activity, use case, state machine, sequence and communication diagram, plus a containment tree and an attribute table. Each one is made from an example UML
+activity, use case, state machine, sequence, communication and interaction overview diagram, plus a containment tree and an attribute table. Each one is made from an example UML
 model in XMI (`DemoDiagrams`):
 
 1. the XMI is read with `UmlXmiReader`;
@@ -169,7 +169,8 @@ model in XMI (`DemoDiagrams`):
    - `UmlDiagramRules`: a package to a `Diagram` (a classifier that is the subject of use cases is drawn as the
      subject rectangle holding the use cases whose first subject it is; an Extend's condition is shown on its arrow,
      not in an attached comment; a state machine shows its states, the regions only when there are more than one,
-     entry and exit points as border ports, internal transitions in the state's internal compartment);
+     entry and exit points as border ports, internal transitions in the state's internal compartment; in an activity,
+     a CallBehaviorAction that calls an Interaction is drawn as a 'ref' frame, which makes an interaction overview);
    - `UmlSequenceRules`: an interaction to a `Ladder`;
    - `UmlCommunicationRules`: an interaction to a `Diagram` drawn as a communication diagram (lifelines as nodes;
      one line per sender/receiver direction, arrowhead and numbered messages at the receiver; self messages are in the
