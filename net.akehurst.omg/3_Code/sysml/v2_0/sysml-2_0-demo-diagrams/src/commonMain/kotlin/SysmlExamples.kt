@@ -434,6 +434,75 @@ object SysmlExamples {
         return Example("State Transition View", factory, p, subject)
     }
 
+    /**
+     * An example for the Sequence View. As in the textual notation:
+     * ```
+     * package Sequence {
+     *     part def Driver; part def Vehicle; part def Engine;
+     *     part def Driving {
+     *         part driver : Driver { event occurrence pushPedal; event occurrence seeSpeed; }
+     *         part vehicle : Vehicle { event occurrence receivePedal; event occurrence startEngine; event occurrence showSpeed; }
+     *         part engine : Engine { event occurrence start; }
+     *         message accelerate from driver.pushPedal to vehicle.receivePedal;
+     *         message ignite from vehicle.startEngine to engine.start;
+     *         message speed from vehicle.showSpeed to driver.seeSpeed;
+     *     }
+     * }
+     * ```
+     */
+    fun sequence(): Example {
+        val factory = SysML_ModelFactoryRam("sequence")
+        val d = "Driving"
+        val p = SysML_ModelBuilder.Package(factory, "Sequence") {
+            declaredName("Sequence")
+            ownedRelationshipOrderedSet {
+                listOf("Driver", "Vehicle", "Engine").forEach { t ->
+                    OwningMembership("m.$t") { ownedRelatedElementOrderedSet { PartDefinition(t) { declaredName(t) } } }
+                }
+                OwningMembership("m.$d") {
+                    ownedRelatedElementOrderedSet {
+                        PartDefinition(d) {
+                            declaredName(d)
+                            ownedRelationshipOrderedSet {
+                                part(d, "driver", "Driver") { event("$d::driver", "pushPedal"); event("$d::driver", "seeSpeed") }
+                                part(d, "vehicle", "Vehicle") { event("$d::vehicle", "receivePedal"); event("$d::vehicle", "startEngine"); event("$d::vehicle", "showSpeed") }
+                                part(d, "engine", "Engine") { event("$d::engine", "start") }
+                                listOf(
+                                    Triple("accelerate", "driver" to "pushPedal", "vehicle" to "receivePedal"),
+                                    Triple("ignite", "vehicle" to "startEngine", "engine" to "start"),
+                                    Triple("speed", "vehicle" to "showSpeed", "driver" to "seeSpeed"),
+                                ).forEach { (name, from, to) ->
+                                    val m = "$d::$name"
+                                    FeatureMembership("fm.$m") {
+                                        ownedRelatedElementOrderedSet {
+                                            FlowUsage(m) {
+                                                declaredName(name)
+                                                ownedRelationshipOrderedSet {
+                                                    end(m, 1, listOf("$d::${from.first}", "$d::${from.first}::${from.second}"))
+                                                    end(m, 2, listOf("$d::${to.first}", "$d::${to.first}::${to.second}"))
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        resolveReferences(p)
+        val subject = allElements(p).first { it._identity.toString() == d }
+        return Example("Sequence View", factory, p, subject)
+    }
+
+    /** an event occurrence usage '[owner]::[name]' */
+    private fun Relationship_ContentBuilder.event(owner: String, name: String) {
+        FeatureMembership("fm.$owner.$name") {
+            ownedRelatedElementOrderedSet { EventOccurrenceUsage("$owner::$name") { declaredName(name) } }
+        }
+    }
+
     /** a state usage '[owner]::[name]' and its owned relationships */
     private fun Relationship_ContentBuilder.state(owner: String, name: String, owned: Relationship_ContentBuilder.() -> Unit) {
         FeatureMembership("fm.$owner.$name") {
@@ -582,7 +651,7 @@ object SysmlExamples {
         }
     }
 
-    val examples: List<() -> Example> = listOf(::vehicles, ::interconnection, ::actionFlow, ::states)
+    val examples: List<() -> Example> = listOf(::vehicles, ::interconnection, ::actionFlow, ::states, ::sequence)
 
     /** all elements owned (through relationships) by [root], and [root] */
     fun allElements(root: Element): List<Element> {

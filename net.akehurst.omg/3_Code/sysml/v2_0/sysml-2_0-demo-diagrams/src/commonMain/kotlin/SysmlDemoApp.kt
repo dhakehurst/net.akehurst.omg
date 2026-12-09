@@ -42,6 +42,11 @@ import net.akehurst.omg.diagram.Table
 import net.akehurst.omg.diagram.TableModelView
 import net.akehurst.omg.diagram.toCompoundGraphState
 import net.akehurst.omg.diagram.toTreeViewNodes
+import net.akehurst.omg.diagram.toLadderLayoutState
+import net.akehurst.kotlin.compose.layout.ladder.LadderLayoutState
+import net.akehurst.kotlin.compose.layout.ladder.LadderLayoutView
+import net.akehurst.omg.sysml.v2_0.diagrams.SysmlSequenceViewRules
+import net.akehurst.omg.sysml.v2_0.diagrams.compose.SysmlLadderShapeRegistry
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlActionFlowViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlBrowserGridRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlStateTransitionViewRules
@@ -62,8 +67,9 @@ class SysmlDemoView(
     val problems: List<String> = emptyList(),
     val tree: TreeViewStateHolder? = null,
     val table: Table? = null,
+    val ladder: LadderLayoutState? = null,
 ) {
-    val isMade: Boolean get() = null != graph || null != tree || null != table
+    val isMade: Boolean get() = null != graph || null != tree || null != table || null != ladder
 
     companion object {
         /** the General View of the example's root package */
@@ -77,6 +83,15 @@ class SysmlDemoView(
 
         /** the State Transition View of the example's subject */
         fun stateTransitionView(example: SysmlExamples.Example) = view(example.title, example, SysmlStateTransitionViewRules.transform, example.subject)
+
+        /** the Sequence View of the example's subject */
+        fun sequenceView(example: SysmlExamples.Example): SysmlDemoView {
+            val res = SysmlToDiagram(example.factory).transform(SysmlSequenceViewRules.transform, listOf(example.subject), { (it as Element)._identity.toString() })
+            return when (val l = res.ladders.firstOrNull()) {
+                null -> SysmlDemoView(example.title, problems = res.issues.errors.map { it.toString() })
+                else -> SysmlDemoView(example.title, ladder = l.toLadderLayoutState(SysmlLadderShapeRegistry))
+            }
+        }
 
         /** the Browser View (membership tree) of the example's root package */
         fun browserView(example: SysmlExamples.Example): SysmlDemoView {
@@ -118,6 +133,7 @@ class SysmlDemoView(
             interconnectionView(SysmlExamples.interconnection()),
             actionFlowView(SysmlExamples.actionFlow()),
             stateTransitionView(SysmlExamples.states()),
+            sequenceView(SysmlExamples.sequence()),
             browserView(SysmlExamples.vehicles()),
             gridView(SysmlExamples.vehicles()),
         )
@@ -142,6 +158,12 @@ fun SysmlDemoApp() {
         when {
             null != view.tree -> TreeView(stateHolder = view.tree, modifier = Modifier.fillMaxSize())
             null != view.table -> TableModelView(table = view.table, modifier = Modifier.fillMaxSize())
+            null != view.ladder -> LadderLayoutView(
+                state = view.ladder,
+                viewState = viewState,
+                updateView = { offset: Offset, zoom: Float -> viewState = GraphLayoutViewState(zoom = zoom, offset = offset) },
+                modifier = Modifier.fillMaxSize()
+            )
             null == g -> view.problems.forEach { Text(it) }
             else -> CompoundGraphLayoutView(
                 state = g,

@@ -34,6 +34,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 import net.akehurst.kotlin.compose.components.tree.TreeView
 import net.akehurst.omg.diagram.TableModelView
+import net.akehurst.kotlin.compose.layout.ladder.LadderLayoutView
 
 /** Writes each example view as a PNG to `<java.io.tmpdir>/sysml-demo-diagrams`. */
 class render_SysmlDemoDiagrams {
@@ -51,6 +52,9 @@ class render_SysmlDemoDiagrams {
     fun render_state_transition_view() = render(SysmlDemoView.stateTransitionView(SysmlExamples.states()))
 
     @Test
+    fun render_sequence_view() = render(SysmlDemoView.sequenceView(SysmlExamples.sequence()))
+
+    @Test
     fun render_browser_view() = render(SysmlDemoView.browserView(SysmlExamples.vehicles()))
 
     @Test
@@ -64,6 +68,7 @@ class render_SysmlDemoDiagrams {
                 view.graph?.let { CompoundGraphLayoutView(state = it, viewState = GraphLayoutViewState(), updateView = { _, _ -> }) }
                 view.tree?.let { TreeView(stateHolder = it) }
                 view.table?.let { TableModelView(table = it) }
+                view.ladder?.let { LadderLayoutView(state = it, viewState = GraphLayoutViewState(), updateView = { _, _ -> }) }
             }
         } }.use { scene ->
             var img = scene.render(0)

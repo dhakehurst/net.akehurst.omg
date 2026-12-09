@@ -36,6 +36,8 @@ import net.akehurst.omg.sysml.v2_0.api.SysML_ModelFactory
  * - `typeNames` on Feature: the names of its types, separated by ', ', or '' if it has none;
  * - `directionText` on Feature: 'in', 'out' or 'inout', or '' if it has no direction (e.g. not a parameter);
  * - `subactionKind` on Element: 'entry', 'do' or 'exit' for the action of a state's subaction membership, else '';
+ * - `lifelineId` on Feature: for a message end, the diagram id of the lifeline it is on: the first feature of a feature
+ *   chain (e.g. `driver` in `driver.pushPedal`), else the type that owns the feature;
  * - `transitionText` on TransitionUsage: its trigger, guard and effect as in a transition label, e.g. 'switchOn / beep'.
  */
 class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
@@ -50,6 +52,11 @@ class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
             ((e as Element).owningMembership as? StateSubactionMembership)?.kind?.name?.removeSuffix("_") ?: ""
         }
         addTextProperty("SysML.Systems.States", "TransitionUsage", "transitionText", "trigger [guard] / effect") { e -> transitionText(e as TransitionUsage) }
+        addTextProperty("KerML.Core.Features", "Feature", "lifelineId", "the diagram id of the lifeline a message end is on") { e ->
+            val f = e as Feature
+            val head = f.chainingFeatureList.firstOrNull() ?: f.owningType
+            if (null == head) "" else diagramIdOf(head)
+        }
         addTextProperty("KerML.Core.Features", "Feature", "directionText", "the feature's direction: 'in', 'out', 'inout' or ''") { e -> (e as Feature).direction?.name?.removeSuffix("_") ?: "" }
     }
 

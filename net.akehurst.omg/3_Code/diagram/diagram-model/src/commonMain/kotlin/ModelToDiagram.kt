@@ -77,6 +77,9 @@ open class ModelToDiagram(
     /**
      * Adds a String property, computed by [accessor], to a type of the source model, for the transforms to use.
      */
+    /** The diagram id of [element] in the current [transform] (as its `diagramId` property gives it). */
+    protected fun diagramIdOf(element: Any): String = ids[element]
+
     protected fun addTextProperty(namespace: String, type: String, property: String, description: String, accessor: (Any) -> String) {
         val ns = sourceTypes.namespace.firstOrNull { it.qualifiedName.value == namespace } ?: error("No namespace '$namespace' in the source types")
         val t = ns.findOwnedTypeNamed(SimpleName(type)) as? StructuredType ?: error("No structured type '$type' in '$namespace'")

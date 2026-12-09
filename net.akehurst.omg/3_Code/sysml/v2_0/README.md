@@ -16,8 +16,8 @@ All modules have the group `net.akehurst.omg`. The Kotlin package is `net.akehur
 | `sysml-2_0-api` | Generated: one interface per metaclass, in `api.KerML.<Package>` and `api.SysML.<Package>` (e.g. `api.SysML.Systems.Parts.PartDefinition`), `SysML_ModelFactory`, `SysML_ModelBuilder`, `SysML_ModelResolver`, `SysML_ModelAsString`, `SysML_ModelReflective` (by-name API, see the [UML README](../../uml/v2_5_1/README.md#building-a-model-by-name)), and the derivations of derived properties |
 | `sysml-2_0-ram` | Generated: in-memory classes that implement the api, created by `SysML_ModelFactoryRam` |
 | `sysml-2_0-agl-types` | Generated: `SysMLTypesDomain`, the AGL types of SysML (KerML included), bound to the ram classes, so that AGL expressions and agl-m2m transforms can read, create and set SysML objects. Package `agl.types` |
-| `sysml-2_0-diagrams` | SysML v2 diagrams: the agl-m2m transform from SysML to the generic [diagram model](../../diagram/diagram-model/README.md) (`SysmlToDiagram`, `SysmlGeneralViewRules`, `SysmlInterconnectionViewRules`, `SysmlActionFlowViewRules`, `SysmlStateTransitionViewRules`, `SysmlBrowserGridRules`; package `net.akehurst.omg.sysml.v2_0.diagrams`) and the Compose shapes that draw them (`SysmlShapeRegistry`; package `...diagrams.compose`). So far the General (gv), Interconnection (iv), Action Flow (afv), State Transition (stv), Browser (bv) and Grid (grv) Views; also `SysmlTreeShapes` (tree symbols) |
-| `sysml-2_0-demo-diagrams` | Demo (not published): examples built in code (`SysmlExamples`): vehicles shown as a General View, a vehicle's parts, ports and connectors shown as an Interconnection View, an action with parameters, a fork, successions and flows shown as an Action Flow View, lamp states with a nested state shown as a State Transition View, and the vehicles package as a Browser View (tree) and a Grid View (table) (`SysmlDemoApp`, JVM `main`) |
+| `sysml-2_0-diagrams` | SysML v2 diagrams: the agl-m2m transform from SysML to the generic [diagram model](../../diagram/diagram-model/README.md) (`SysmlToDiagram`, `SysmlGeneralViewRules`, `SysmlInterconnectionViewRules`, `SysmlActionFlowViewRules`, `SysmlStateTransitionViewRules`, `SysmlSequenceViewRules`, `SysmlBrowserGridRules`; package `net.akehurst.omg.sysml.v2_0.diagrams`) and the Compose shapes that draw them (`SysmlShapeRegistry`; package `...diagrams.compose`). So far the General (gv), Interconnection (iv), Action Flow (afv), State Transition (stv), Sequence (sv), Browser (bv) and Grid (grv) Views, i.e. all standard views except Geometry; also `SysmlTreeShapes` (tree symbols) and `SysmlLadderShapeRegistry` (sequence) |
+| `sysml-2_0-demo-diagrams` | Demo (not published): examples built in code (`SysmlExamples`): vehicles shown as a General View, a vehicle's parts, ports and connectors shown as an Interconnection View, an action with parameters, a fork, successions and flows shown as an Action Flow View, lamp states with a nested state shown as a State Transition View, three parts exchanging messages shown as a Sequence View, and the vehicles package as a Browser View (tree) and a Grid View (table) (`SysmlDemoApp`, JVM `main`) |
 
 The builder and `asString` have root functions for `Package` and `LibraryPackage`.
 
@@ -91,6 +91,11 @@ The State Transition View (`SysmlStateTransitionViewRules`, given a state defini
 container holding the states it owns, at any depth. Each entry action (`entry; then off;`) is an initial node (a
 filled circle). Transitions go from source to target with the label `trigger [guard] / effect`; triggers, guards and
 effects are shown by name (a trigger without a name by its payload types).
+
+The Sequence View (`SysmlSequenceViewRules`, given e.g. a part definition) makes a ladder: the parts it owns are
+lifelines, and the flows (messages) it owns are steps from the lifeline of the source end to that of the target end
+(the first feature of the end's chain, e.g. `driver` in `driver.pushPedal`). Messages are ordered as owned; the
+successions between event occurrences are not used yet.
 
 The Browser View (`SysmlBrowserGridRules.browserView`) makes a tree of a package's members, and of the members of
 each member that is a namespace, each with its keyword. The Grid View (`SysmlBrowserGridRules.gridView`) makes a
