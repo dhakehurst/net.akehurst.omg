@@ -74,7 +74,7 @@ class test_UML_OppositePairs {
     private fun valuesOf(obj: Any, feature: String): List<Any?>? {
         // a Kotlin keyword (e.g. 'class') is generated with a trailing '_'
         val names = listOf(feature + "_", feature).map { it.replaceFirstChar { c -> c.uppercase() } }
-        val m = names.flatMap { n -> listOf("", "Set", "OrderedSet", "List", "Collection").map { s -> "get$n$s" } }
+        val m = names.flatMap { n -> listOf("", "Set", "OrderedSet", "List", "Bag").map { s -> "get$n$s" } }
             .firstNotNullOfOrNull { g -> obj.javaClass.methods.firstOrNull { it.name == g && it.parameterCount == 0 } }
             ?: return null
         return when (val v = m.invoke(obj)) {

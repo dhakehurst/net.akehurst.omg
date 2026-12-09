@@ -755,7 +755,7 @@ class MofProperty(
         when {
             (1 == upperBound) -> name
             else -> when {
-                (false == isUnique) and (false == isOrdered) -> name + "Collection"
+                (false == isUnique) and (false == isOrdered) -> name + "Bag"
                 (true == isUnique) and (false == isOrdered) -> name + "Set"
                 (false == isUnique) and (true == isOrdered) -> name + "List"
                 (true == isUnique) and (true == isOrdered) -> name + "OrderedSet"

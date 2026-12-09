@@ -78,10 +78,10 @@ It covers externally visible types, accessors, mutator surface, invariants, and 
   - [REQ-2.5.1.6] Failures under [REQ-2.5.1.4] SHALL include a diagnostic identifying the colliding source properties and owning classifiers.
   - [REQ-2.5.1.7] Collision detection SHALL include conflicts with:
     - [REQ-2.5.1.7.1] Reference holder generated names (e.g., if property `P` generates `${P}Reference`, collision with any other property or holder named `${P}Reference`).
-    - [REQ-2.5.1.7.2] Collection suffix names (e.g., `${name}List`, `${name}Set`, `${name}OrderedSet` colliding with direct property names or other suffixed names).
+    - [REQ-2.5.1.7.2] Collection suffix names (e.g., `${name}Bag`, `${name}List`, `${name}Set`, `${name}OrderedSet` colliding with direct property names or other suffixed names).
     - [REQ-2.5.1.7.3] Derived holder generated names (`${P}Derived`, see REQ-2.11.2).
 - [REQ-2.5.2] API collection attribute names SHALL append collection suffixes.
-  - [REQ-2.5.2.1] non-unique/non-ordered -> `${name}Collection`
+  - [REQ-2.5.2.1] non-unique/non-ordered -> `${name}Bag`
   - [REQ-2.5.2.2] unique/non-ordered -> `${name}Set`
   - [REQ-2.5.2.3] non-unique/ordered -> `${name}List`
   - [REQ-2.5.2.4] unique/ordered -> `${name}OrderedSet`
