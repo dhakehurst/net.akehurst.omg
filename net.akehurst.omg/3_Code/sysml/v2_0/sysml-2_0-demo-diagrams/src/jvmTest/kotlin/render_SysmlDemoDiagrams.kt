@@ -26,7 +26,9 @@ import net.akehurst.kotlin.compose.layout.graph.GraphLayoutViewState
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.test.Test
-import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import net.akehurst.kotlin.compose.components.tree.TreeView
+import net.akehurst.omg.diagram.TableModelView
 
 /** Writes each example view as a PNG to `<java.io.tmpdir>/sysml-demo-diagrams`. */
 class render_SysmlDemoDiagrams {
@@ -37,11 +39,21 @@ class render_SysmlDemoDiagrams {
     @Test
     fun render_interconnection_view() = render(SysmlDemoView.interconnectionView(SysmlExamples.interconnection()))
 
+    @Test
+    fun render_browser_view() = render(SysmlDemoView.browserView(SysmlExamples.vehicles()))
+
+    @Test
+    fun render_grid_view() = render(SysmlDemoView.gridView(SysmlExamples.vehicles()))
+
     private fun render(view: SysmlDemoView) {
         val out = File(System.getProperty("java.io.tmpdir"), "sysml-demo-diagrams").also { it.mkdirs() }
-        val graph = assertNotNull(view.graph, view.problems.joinToString())
+        assertTrue(view.isMade, view.problems.joinToString())
         ImageComposeScene(3200, 1400, Density(1f)) {
-            MaterialTheme { CompoundGraphLayoutView(state = graph, viewState = GraphLayoutViewState(), updateView = { _, _ -> }) }
+            MaterialTheme {
+                view.graph?.let { CompoundGraphLayoutView(state = it, viewState = GraphLayoutViewState(), updateView = { _, _ -> }) }
+                view.tree?.let { TreeView(stateHolder = it) }
+                view.table?.let { TableModelView(table = it) }
+            }
         }.use { scene ->
             var img = scene.render(0)
             for (i in 1..10) { Thread.sleep(100); img = scene.render(i * 100_000_000L) } // the graph layout runs off the UI thread

@@ -35,15 +35,33 @@ import androidx.compose.ui.unit.dp
 import net.akehurst.kotlin.compose.layout.graph.CompoundGraphLayoutView
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutCompoundGraphState
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutViewState
+import net.akehurst.kotlin.compose.components.tree.TreeView
+import net.akehurst.kotlin.compose.components.tree.TreeViewNode
+import net.akehurst.kotlin.compose.components.tree.TreeViewStateHolder
+import net.akehurst.omg.diagram.Table
+import net.akehurst.omg.diagram.TableModelView
 import net.akehurst.omg.diagram.toCompoundGraphState
+import net.akehurst.omg.diagram.toTreeViewNodes
+import net.akehurst.omg.sysml.v2_0.diagrams.SysmlBrowserGridRules
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlGeneralViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlInterconnectionViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlToDiagram
 import net.akehurst.omg.sysml.v2_0.diagrams.compose.SysmlShapeRegistry
 
-/** A view of an example, for layout-graph's CompoundGraphLayoutView, or the problems that stopped it being made. */
-class SysmlDemoView(val title: String, val graph: GraphLayoutCompoundGraphState?, val problems: List<String>) {
+/**
+ * A view of an example: a graph for layout-graph's CompoundGraphLayoutView, a tree for the components TreeView or
+ * a table for TableModelView; or the problems that stopped it being made.
+ */
+class SysmlDemoView(
+    val title: String,
+    val graph: GraphLayoutCompoundGraphState? = null,
+    val problems: List<String> = emptyList(),
+    val tree: TreeViewStateHolder? = null,
+    val table: Table? = null,
+) {
+    val isMade: Boolean get() = null != graph || null != tree || null != table
+
     companion object {
         /** the General View of the example's root package */
         fun generalView(example: SysmlExamples.Example) = view(example.title, example, SysmlGeneralViewRules.transform, example.root)
@@ -51,16 +69,46 @@ class SysmlDemoView(val title: String, val graph: GraphLayoutCompoundGraphState?
         /** the Interconnection View of the example's subject */
         fun interconnectionView(example: SysmlExamples.Example) = view(example.title, example, SysmlInterconnectionViewRules.transform, example.subject)
 
+        /** the Browser View (membership tree) of the example's root package */
+        fun browserView(example: SysmlExamples.Example): SysmlDemoView {
+            val res = SysmlToDiagram(example.factory).transform(SysmlBrowserGridRules.browserView, listOf(example.root), { (it as Element)._identity.toString() })
+            return when (val t = res.trees.firstOrNull()) {
+                null -> SysmlDemoView("Browser View", problems = res.issues.errors.map { it.toString() })
+                else -> SysmlDemoView("Browser View", tree = TreeViewStateHolder().also { h ->
+                    val nodes = t.toTreeViewNodes()
+                    nodes.forEach { expand(it) }
+                    h.updateItems(nodes)
+                })
+            }
+        }
+
+        /** the Grid View (table of features) of the example's root package */
+        fun gridView(example: SysmlExamples.Example): SysmlDemoView {
+            val res = SysmlToDiagram(example.factory).transform(SysmlBrowserGridRules.gridView, listOf(example.root), { (it as Element)._identity.toString() })
+            return when (val t = res.tables.firstOrNull()) {
+                null -> SysmlDemoView("Grid View", problems = res.issues.errors.map { it.toString() })
+                else -> SysmlDemoView("Grid View", table = t)
+            }
+        }
+
+        /** the demo tree starts fully open */
+        private fun expand(node: TreeViewNode) {
+            node.expanded = node.hasChildren
+            node.children.value.forEach { expand(it) }
+        }
+
         private fun view(title: String, example: SysmlExamples.Example, transform: String, source: Element): SysmlDemoView {
             val res = SysmlToDiagram(example.factory).transform(transform, listOf(source), { (it as Element)._identity.toString() })
             val d = res.diagrams.firstOrNull()
-            return SysmlDemoView(title, d?.toCompoundGraphState(SysmlShapeRegistry), res.issues.errors.map { it.toString() })
+            return SysmlDemoView(title, graph = d?.toCompoundGraphState(SysmlShapeRegistry), problems = res.issues.errors.map { it.toString() })
         }
 
         /** a view of each example */
         fun all(): List<SysmlDemoView> = listOf(
             generalView(SysmlExamples.vehicles()),
             interconnectionView(SysmlExamples.interconnection()),
+            browserView(SysmlExamples.vehicles()),
+            gridView(SysmlExamples.vehicles()),
         )
     }
 }
@@ -79,8 +127,11 @@ fun SysmlDemoApp() {
                 }
             }
         }
-        when (val g = view.graph) {
-            null -> view.problems.forEach { Text(it) }
+        val g = view.graph
+        when {
+            null != view.tree -> TreeView(stateHolder = view.tree, modifier = Modifier.fillMaxSize())
+            null != view.table -> TableModelView(table = view.table, modifier = Modifier.fillMaxSize())
+            null == g -> view.problems.forEach { Text(it) }
             else -> CompoundGraphLayoutView(
                 state = g,
                 viewState = viewState,

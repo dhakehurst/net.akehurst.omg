@@ -29,7 +29,8 @@ import net.akehurst.omg.sysml.v2_0.api.SysML_ModelFactory
  * Besides `diagramId`, the SysML types get these properties for the transforms to use:
  * - `keywordText` on Element: the keyword of its metaclass as in the textual notation, e.g. 'part def', 'part',
  *   'attribute', 'port def', 'enum def';
- * - `typeText` on Feature: ' : ' followed by the names of its types, or '' if it has none.
+ * - `typeText` on Feature: ' : ' followed by the names of its types, or '' if it has none;
+ * - `typeNames` on Feature: the names of its types, separated by ', ', or '' if it has none.
  */
 class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
     SysMLTypesDomain(factory).types, listOf("KerML", "SysML"), "KerML.Root.Elements" to "Element", "sysml"
@@ -38,6 +39,7 @@ class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
     init {
         addTextProperty("KerML.Root.Elements", "Element", "keywordText", "the keyword of the element's metaclass") { e -> keywordOf(e) }
         addTextProperty("KerML.Core.Features", "Feature", "typeText", "' : ' and the names of the feature's types") { e -> typeText(e as Feature) }
+        addTextProperty("KerML.Core.Features", "Feature", "typeNames", "the names of the feature's types") { e -> typeNames(e as Feature) }
     }
 
     companion object {
@@ -55,8 +57,10 @@ class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
         }
 
         fun typeText(feature: Feature): String {
-            val types = feature.typeOrderedSet.mapNotNull { it.name }
-            return if (types.isEmpty()) "" else " : " + types.joinToString(", ")
+            val types = typeNames(feature)
+            return if (types.isEmpty()) "" else " : $types"
         }
+
+        fun typeNames(feature: Feature): String = feature.typeOrderedSet.mapNotNull { it.name }.joinToString(", ")
     }
 }
