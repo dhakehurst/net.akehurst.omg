@@ -19,6 +19,7 @@ package net.akehurst.omg.uml.v2_5_1.demo
 
 
 import net.akehurst.omg.uml.v2_5_1.diagrams.UmlToDiagram
+import net.akehurst.omg.uml.v2_5_1.diagrams.UmlCommunicationRules
 import net.akehurst.omg.uml.v2_5_1.diagrams.UmlDiagramRules
 import net.akehurst.omg.uml.v2_5_1.diagrams.UmlSequenceRules
 import net.akehurst.omg.uml.v2_5_1.diagrams.UmlTreeTableRules
@@ -69,7 +70,7 @@ import net.akehurst.omg.uml.v2_5_1.diagrams.compose.UmlTreeShapes
 
 /**
  * Shows one diagram per UML diagram type, plus a tree and a table. Each is made from an example UML model (XMI)
- * by an agl-m2m transform: [UmlDiagramRules], [UmlSequenceRules] for the sequence diagram, or [UmlTreeTableRules] for the tree and the table.
+ * by an agl-m2m transform: [UmlDiagramRules], [UmlSequenceRules] for the sequence diagram, [UmlCommunicationRules] for the communication diagram, or [UmlTreeTableRules] for the tree and the table.
  * Diagrams are drawn with the shapes of [UmlShapeRegistry], the tree with the components TreeView and the table with its TableView.
  */
 @Composable
@@ -206,7 +207,8 @@ class DemoDiagramView(
                 }
 
                 else -> {
-                    val res = umlToDiagram.transform(UmlDiagramRules.transform, listOf(read.element), read.idOf)
+                    val rules = if (example.view == DemoDiagrams.View.COMMUNICATION) UmlCommunicationRules.transform else UmlDiagramRules.transform
+                    val res = umlToDiagram.transform(rules, listOf(read.element), read.idOf)
                     when (val d = res.diagrams.firstOrNull()) {
                         null -> DemoDiagramView(problems = read.issues + res.issues.errors.map { it.toString() })
                         else -> DemoDiagramView(graph = d.toCompoundGraphState(UmlShapeRegistry))

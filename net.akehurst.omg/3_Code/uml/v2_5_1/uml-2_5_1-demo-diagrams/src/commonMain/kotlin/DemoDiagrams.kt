@@ -32,8 +32,8 @@ object DemoDiagrams {
     /** an example model; [elementId] is the xmi:id of the element the diagram shows (a Package, or an Interaction) */
     class Example(val title: String, val elementId: String, val xmi: String, val view: View = View.GRAPH)
 
-    /** how an example is shown: as a node/edge graph, a ladder (sequence diagram), a tree or a table */
-    enum class View { GRAPH, LADDER, TREE, TABLE }
+    /** how an example is shown: as a node/edge graph, a ladder (sequence diagram), a communication diagram, a tree or a table */
+    enum class View { GRAPH, LADDER, COMMUNICATION, TREE, TABLE }
 
     internal const val HEAD = """<?xml version="1.0" encoding="UTF-8"?>
 <xmi:XMI xmlns:xmi="http://www.omg.org/spec/XMI/20131001" xmlns:uml="http://www.omg.org/spec/UML/20161101">"""
@@ -475,6 +475,9 @@ $TAIL""")
 $TAIL""")
 
     /** the class diagram's model, shown as its containment tree ([UmlTreeTableRules.containmentTree]) */
+    /** The sequence diagram's interaction, drawn as a communication diagram. */
+    val communicationDiagram = Example("Communication", sequenceDiagram.elementId, sequenceDiagram.xmi, View.COMMUNICATION)
+
     val containmentTree = Example("Containment tree", classDiagram.elementId, classDiagram.xmi, View.TREE)
 
     /** the class diagram's model, shown as a table of attributes ([UmlTreeTableRules.attributeTable]) */
@@ -482,7 +485,7 @@ $TAIL""")
 
     val examples = listOf(
         classDiagram, packageDiagram, objectDiagram, componentDiagram,
-        compositeStructureDiagram, deploymentDiagram, profileDiagram, activityDiagram, useCaseDiagram, stateMachineDiagram, sequenceDiagram,
+        compositeStructureDiagram, deploymentDiagram, profileDiagram, activityDiagram, useCaseDiagram, stateMachineDiagram, sequenceDiagram, communicationDiagram,
         containmentTree, attributeTable
     )
 

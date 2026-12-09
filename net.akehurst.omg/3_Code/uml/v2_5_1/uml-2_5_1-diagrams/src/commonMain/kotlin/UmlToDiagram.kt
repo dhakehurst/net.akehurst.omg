@@ -32,6 +32,11 @@ import net.akehurst.omg.uml.v2_5_1.api.UML.CommonBehavior.SignalEvent
 import net.akehurst.omg.uml.v2_5_1.api.UML.CommonBehavior.TimeEvent
 import net.akehurst.omg.uml.v2_5_1.api.UML.CommonBehavior.Trigger
 import net.akehurst.omg.uml.v2_5_1.api.UML.CommonStructure.Constraint
+import net.akehurst.omg.uml.v2_5_1.api.UML.Interactions.CombinedFragment
+import net.akehurst.omg.uml.v2_5_1.api.UML.Interactions.InteractionFragment
+import net.akehurst.omg.uml.v2_5_1.api.UML.Interactions.Lifeline
+import net.akehurst.omg.uml.v2_5_1.api.UML.Interactions.Message
+import net.akehurst.omg.uml.v2_5_1.api.UML.Interactions.MessageOccurrenceSpecification
 import net.akehurst.omg.uml.v2_5_1.api.UML.StateMachines.Pseudostate
 import net.akehurst.omg.uml.v2_5_1.api.UML.StateMachines.PseudostateKind
 import net.akehurst.omg.uml.v2_5_1.api.UML.StateMachines.State
@@ -59,6 +64,8 @@ import net.akehurst.omg.uml.v2_5_1.api.UML_ModelFactory
  * - `signatureText` on Operation: '(name : Type, ...)' followed by ' : ReturnType' if there is one;
  * - `pseudostateShape` on Pseudostate: the shape name for its kind, e.g. 'Initial', 'Choice', 'ShallowHistory';
  * - `transitionText` on Transition: 'trigger, ... [guard] / effect' (UML 14.2.4.9), and `kindText`: its kind;
+ * - `communicationText` on Message: for the first message from one lifeline to another (in the order the messages are
+ *   sent), the numbered messages between the two lifelines in that direction, one per line ('1: name'); '' for the others;
  * - `internalText` on State (a list): 'entry / b', 'do / b', 'exit / b', the internal transitions and the deferred triggers.
  */
 class UmlToDiagram(factory: UML_ModelFactory) : ModelToDiagram(
@@ -72,7 +79,33 @@ class UmlToDiagram(factory: UML_ModelFactory) : ModelToDiagram(
         addTextProperty("UML.StateMachines", "Pseudostate", "pseudostateShape", "the shape name for the kind of pseudostate") { e -> pseudostateShape(e as Pseudostate) }
         addTextProperty("UML.StateMachines", "Transition", "transitionText", "the triggers, guard and effect as text") { e -> transitionText(e as Transition) }
         addTextProperty("UML.StateMachines", "Transition", "kindText", "the kind: 'external', 'internal' or 'local'") { e -> (e as Transition).kind?.name ?: "external" }
+        addTextProperty("UML.Interactions", "Message", "communicationText", "the numbered messages from its sender to its receiver lifeline, on the first of them") { e -> communicationText(e as Message) }
         addTextListProperty("UML.StateMachines", "State", "internalText", "the entry, do and exit behaviors, internal transitions and deferred triggers") { e -> internalText(e as State) }
+    }
+
+    /** the lifeline that sends ([send] true) or receives a message, if that end is on a lifeline */
+    private fun lifelineOf(m: Message, send: Boolean): Lifeline? =
+        ((if (send) m.sendEvent else m.receiveEvent) as? MessageOccurrenceSpecification)?.coveredSet?.firstOrNull()
+
+    /** the messages of an interaction in the order they are sent (the order of their send events, operands included) */
+    private fun messagesInOrder(m: Message): List<Message> {
+        val interaction = m.interaction ?: return listOf(m)
+        fun walk(fragments: Collection<InteractionFragment>): List<Message> = fragments.flatMap { f ->
+            when (f) {
+                is CombinedFragment -> walk(f.operandOrderedSet.flatMap { it.fragmentOrderedSet })
+                is MessageOccurrenceSpecification -> f.message?.takeIf { it.sendEvent === f }?.let { listOf(it) } ?: emptyList()
+                else -> emptyList()
+            }
+        }
+        return walk(interaction.fragmentOrderedSet)
+    }
+
+    private fun communicationText(m: Message): String {
+        val from = lifelineOf(m, true) ?: return ""
+        val to = lifelineOf(m, false) ?: return ""
+        val ordered = messagesInOrder(m)
+        val same = ordered.withIndex().filter { (_, x) -> lifelineOf(x, true) === from && lifelineOf(x, false) === to }
+        return if (same.firstOrNull()?.value === m) same.joinToString("\n") { (i, x) -> "${i + 1}: ${x.name.orEmpty()}" } else ""
     }
 
     private fun pseudostateShape(p: Pseudostate): String = when (p.kind) {

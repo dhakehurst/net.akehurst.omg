@@ -161,7 +161,7 @@ untyped and its tags are the strings as written.
 ## Diagram demo
 
 `uml-2_5_1-demo-diagrams` shows a class, package, object, component, composite structure, deployment, profile,
-activity, use case, state machine and sequence diagram, plus a containment tree and an attribute table. Each one is made from an example UML
+activity, use case, state machine, sequence and communication diagram, plus a containment tree and an attribute table. Each one is made from an example UML
 model in XMI (`DemoDiagrams`):
 
 1. the XMI is read with `UmlXmiReader`;
@@ -171,6 +171,9 @@ model in XMI (`DemoDiagrams`):
      not in an attached comment; a state machine shows its states, the regions only when there are more than one,
      entry and exit points as border ports, internal transitions in the state's internal compartment);
    - `UmlSequenceRules`: an interaction to a `Ladder`;
+   - `UmlCommunicationRules`: an interaction to a `Diagram` drawn as a communication diagram (lifelines as nodes;
+     one line per sender/receiver direction, arrowhead and numbered messages at the receiver; self messages are in the
+     model but layout-graph does not draw them here yet);
    - `UmlTreeTableRules.containmentTree`: a package to a `Tree` of everything it owns;
    - `UmlTreeTableRules.attributeTable`: a package to a `Table` of the attributes of its classifiers;
 3. the result is shown from [net.akehurst.kotlin.compose](https://github.com/dhakehurst/net.akehurst.kotlin.compose):

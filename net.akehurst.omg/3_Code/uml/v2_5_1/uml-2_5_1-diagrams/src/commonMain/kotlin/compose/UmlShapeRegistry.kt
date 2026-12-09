@@ -54,6 +54,7 @@ object UmlShapeRegistry : ShapeRegistry {
         "Actor", "UseCase", "Subject",
         "StateMachine", "State", "Region", "FinalState", "Initial", "DeepHistory", "ShallowHistory", "Join", "Fork",
         "Junction", "Choice", "EntryPoint", "ExitPoint", "Terminate",
+        "Lifeline",
     )
 
     /** Edge shape names this registry knows. */
@@ -69,6 +70,7 @@ object UmlShapeRegistry : ShapeRegistry {
         "ControlFlow", "ObjectFlow", "ExceptionHandler",
         "Include", "Extend",
         "Transition",
+        "MessageLink",
     )
 
     override fun portLabelContent(port: Node): (@Composable () -> Unit)? {
@@ -165,6 +167,8 @@ object UmlShapeRegistry : ShapeRegistry {
             "ExitPoint" -> { _ -> StateMachineDiagram.ExitPointView() }
             "Terminate" -> { _ -> StateMachineDiagram.TerminateView() }
 
+            "Lifeline" -> { _ -> CommunicationDiagram.LifelineView(label) }
+
             else -> { _ -> ClassDiagram.ClassifierView(label, comps, keywords = listOf("unknown shape '${node.shape}'") + kw) }
         }
     }
@@ -217,6 +221,8 @@ object UmlShapeRegistry : ShapeRegistry {
             "Extend" -> UseCaseDiagram.ExtendEdge(condition = kw ?: "")
 
             "Transition" -> StateMachineDiagram.TransitionEdge(label)
+
+            "MessageLink" -> CommunicationDiagram.MessageLinkEdge(label)
 
             else -> diagramEdge(
                 start = decorationSymbol(edge.sourceEnd.decoration),
