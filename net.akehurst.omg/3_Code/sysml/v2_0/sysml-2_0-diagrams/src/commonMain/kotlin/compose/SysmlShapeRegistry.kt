@@ -18,6 +18,7 @@
 package net.akehurst.omg.sysml.v2_0.diagrams.compose
 
 import androidx.compose.foundation.background
+import net.akehurst.kotlin.compose.layout.graph.FlowSide
 import androidx.compose.foundation.border
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Box
@@ -82,6 +83,11 @@ object SysmlShapeRegistry : ShapeRegistry {
             else -> { _ -> DefinitionView(node.label, listOf("unknown shape '${node.shape}'") + node.keyword, comps, false) }
         }
     }
+
+    /** A fork/join bar lies across the flow: edges enter on its upstream long side and leave from its downstream one. */
+    override fun incomingSides(node: Node): Set<FlowSide>? = if (node.shape == "ForkJoin") setOf(FlowSide.UPSTREAM) else null
+
+    override fun outgoingSides(node: Node): Set<FlowSide>? = if (node.shape == "ForkJoin") setOf(FlowSide.DOWNSTREAM) else null
 
     override fun edgeContent(edge: Edge): GraphLayoutEdgeContent = when (edge.shape) {
         "Subclassification" -> diagramEdge(end = DiagramEdgeSymbols.hollowTriangle())

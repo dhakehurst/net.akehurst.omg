@@ -20,6 +20,7 @@ package net.akehurst.omg.diagram
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextAlign
 import net.akehurst.omg.diagram.compose.DiagramText
+import net.akehurst.kotlin.compose.layout.graph.FlowSide
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutCompoundEdge
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutCompoundGraph
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutCompoundGraphState
@@ -47,6 +48,15 @@ interface ShapeRegistry {
      */
     fun portLabelContent(port: Node): (@Composable () -> Unit)? =
         if (port.label.isEmpty()) null else { -> DiagramText(port.label, textAlign = TextAlign.Start) }
+
+    /**
+     * The sides of a node where the ends of edges that enter it may attach, relative to the layout's flow
+     * (e.g. only [FlowSide.UPSTREAM] for the long side of a fork bar); null (the default) for any side.
+     */
+    fun incomingSides(node: Node): Set<FlowSide>? = null
+
+    /** As [incomingSides], for the ends of edges that leave the node. */
+    fun outgoingSides(node: Node): Set<FlowSide>? = null
 }
 
 /**
@@ -64,7 +74,12 @@ fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name):
     fun addNode(owner: GraphLayoutCompoundGraph, node: Node) {
         checkUnique(node.id)
         node.port.flatMap { it.allNode }.forEach { checkUnique(it.id) }
-        owner.nodes[node.id] = GraphLayoutCompoundNode(id = node.id, ports = node.port.map { it.toPort() })
+        owner.nodes[node.id] = GraphLayoutCompoundNode(
+            id = node.id,
+            ports = node.port.map { it.toPort() },
+            incomingSides = shapes.incomingSides(node),
+            outgoingSides = shapes.outgoingSides(node),
+        )
         graphOfNode[node.id] = owner.id
         node.port.flatMap { it.allNode }.forEach { graphOfNode[it.id] = owner.id }
         if (node.child.isNotEmpty()) {
