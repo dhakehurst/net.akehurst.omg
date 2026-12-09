@@ -21,6 +21,7 @@ import net.akehurst.omg.diagram.compose.*
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextAlign
+import net.akehurst.kotlin.compose.layout.graph.FlowSide
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeContent
 import net.akehurst.omg.diagram.Edge
 import net.akehurst.omg.diagram.EdgeEnd
@@ -171,6 +172,24 @@ object UmlShapeRegistry : ShapeRegistry {
 
             else -> { _ -> ClassDiagram.ClassifierView(label, comps, keywords = listOf("unknown shape '${node.shape}'") + kw) }
         }
+    }
+
+    private val barShapes = setOf("ForkNode", "JoinNode", "Fork", "Join")
+
+    /**
+     * Fork and join bars only take edges on their long sides: a horizontal bar (the default) on its upstream side
+     * for incoming edges and its downstream side for outgoing ones; a 'vertical' bar on the sides across the flow.
+     */
+    override fun incomingSides(node: Node): Set<FlowSide>? = when {
+        node.shape !in barShapes -> null
+        "vertical" in node.option -> setOf(FlowSide.LEFT_OF_FLOW)
+        else -> setOf(FlowSide.UPSTREAM)
+    }
+
+    override fun outgoingSides(node: Node): Set<FlowSide>? = when {
+        node.shape !in barShapes -> null
+        "vertical" in node.option -> setOf(FlowSide.RIGHT_OF_FLOW)
+        else -> setOf(FlowSide.DOWNSTREAM)
     }
 
     override fun edgeContent(edge: Edge): GraphLayoutEdgeContent {
