@@ -98,14 +98,9 @@ object CompositeStructureDiagram : StructureDiagram {
         isBehavior: Boolean = false,
         stroke: Color = DiagramStyle.stroke,
         fill: Color = DiagramStyle.fill,
-    ) = Box(
-        modifier = Modifier
-            .diagramOutline(RectangleShape, stroke, fill)
-            .padding(horizontal = 3.dp, vertical = 2.dp),
-        contentAlignment = Alignment.Center
     ) {
         val label = listOf(name, type).filter { it.isNotEmpty() }.joinToString(" : ")
-        DiagramText(if (isBehavior) "$label ${guillemets("behavior")}".trim() else label.ifEmpty { " " }, stroke = stroke)
+        PortSquare(if (isBehavior) "$label ${guillemets("behavior")}".trim() else label, stroke = stroke, fill = fill)
     }
 
     /** A Connector is a solid line between connectable elements (parts or ports), with optional name and end labels. */

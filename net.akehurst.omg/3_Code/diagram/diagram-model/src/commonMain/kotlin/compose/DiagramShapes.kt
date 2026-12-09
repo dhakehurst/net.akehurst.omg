@@ -32,7 +32,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -52,6 +55,9 @@ object DiagramStyle {
     val fill = Color.White
     val strokeWidth: Dp = 1.5.dp
     val padding: Dp = 4.dp
+
+    /** Side of the square drawn for a port. */
+    val portSize: Dp = 12.dp
 
     /** Edge line dash pattern for dashed lines (e.g. dependencies), in dp. */
     val dashed = listOf(6f, 4f)
@@ -132,6 +138,27 @@ fun ColumnScope.ChildrenCompartment(children: @Composable () -> Unit) = Box(
     children()
 }
 
+/**
+ * A port: a small square of side [size] (outline [shape]), as placed on the border of its owner. The [label] is drawn beside it,
+ * above and to the right, outside the square's bounds, so that the layout sees only the square and the label does
+ * not cover the owner's name.
+ */
+@Composable
+fun PortSquare(label: String, size: Dp = DiagramStyle.portSize, shape: Shape = RectangleShape, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = Layout(
+    content = {
+        Box(Modifier.diagramOutline(shape, stroke, fill))
+        DiagramText(label, stroke = stroke, textAlign = TextAlign.Start)
+    }
+) { measurables, _ ->
+    val side = size.roundToPx()
+    val square = measurables[0].measure(Constraints.fixed(side, side))
+    val text = measurables[1].measure(Constraints())
+    layout(side, side) {
+        square.place(0, 0)
+        text.place(side + 2.dp.roundToPx(), -text.height)
+    }
+}
+
 /** A shape outline filled with [fill] and stroked with [stroke]. */
 fun Modifier.diagramOutline(shape: Shape, stroke: Color, fill: Color) =
     this.background(fill, shape).border(DiagramStyle.strokeWidth, stroke, shape)
@@ -164,6 +191,20 @@ object DiagramEdgeSymbols {
     /** Hollow triangle: generalization, realization. */
     fun hollowTriangle(stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = GraphLayoutEdgeSymbol(
         pathPoints = listOf(Offset(0f, 0f), Offset(-14f, 8f), Offset(-14f, -8f)),
+        fillColor = fill,
+        strokeColor = stroke,
+    )
+
+    /**
+     * Hollow triangle with a bar across the line behind it: SysML v2 redefinition. Drawn as one path: the bar and
+     * the short stretch of line to it have no area, so only the triangle is filled.
+     */
+    fun hollowTriangleWithBar(stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = GraphLayoutEdgeSymbol(
+        pathPoints = listOf(
+            Offset(0f, 0f), Offset(-14f, 8f), Offset(-14f, 0f),
+            Offset(-18f, 0f), Offset(-18f, 8f), Offset(-18f, -8f), Offset(-18f, 0f),
+            Offset(-14f, 0f), Offset(-14f, -8f)
+        ),
         fillColor = fill,
         strokeColor = stroke,
     )

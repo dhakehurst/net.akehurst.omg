@@ -72,8 +72,8 @@ The General View shows the definitions, usages and packages owned by the given p
 owner), with specialization, subsetting, redefinition, composite and reference features, and dependencies as edges.
 Each element's keyword comes from its metaclass (`part def`, `part`, `attribute def`, ...) and a feature's label adds
 its types (`engine : Engine`). The diagram ids come from `idOf` when given (e.g. an element id), else they are
-generated. The subsetting and redefinition edges are drawn as an open arrow with the text `subsets` or `redefines`,
-an approximation of the standard notation.
+generated. Subsetting is drawn with a hollow triangle (as subclassification) and redefinition with a hollow triangle
+and a bar, as in SysML 2.0 Part 1, 8.2.3. Ports are small rounded squares with their name outside.
 
 The Interconnection View (`SysmlInterconnectionViewRules`, given a definition or usage) draws the subject as a
 container holding the parts and items it owns, at any depth, with their ports on their borders. Connections,

@@ -39,11 +39,11 @@ import net.akehurst.omg.diagram.compose.*
 /**
  * Shapes for SysML v2 General and Interconnection Views (SysML 2.0, 8.2.3).
  *
- * Node shapes: 'Definition' (a rectangle), 'Usage' (a rectangle with rounded corners), 'Port' (a small square on
- * the border of its owner), 'Package' (a tabbed folder, holding its members when it has any). A definition or usage
+ * Node shapes: 'Definition' (a rectangle), 'Usage' (a rectangle with rounded corners), 'Port' (a small rounded
+ * square on the border of its owner, its name beside it, outside), 'Package' (a tabbed folder, holding its members when it has any). A definition or usage
  * with child nodes draws them inside, below its name.
- * Edge shapes: 'Subclassification' (hollow triangle), 'Subsetting' and 'Redefinition' (open arrow, with the
- * text 'subsets' or 'redefines'), 'Composition' (filled diamond at the owner), 'Reference' (open arrow at the
+ * Edge shapes: 'Subclassification' (hollow triangle), 'Subsetting' (hollow triangle, as subclassification),
+ * 'Redefinition' (hollow triangle with a bar across the line), 'Composition' (filled diamond at the owner), 'Reference' (open arrow at the
  * referenced feature), 'Dependency' (dashed, open arrow), 'Connection', 'Interface' and 'Connector' (a plain line
  * with the connector's name), 'Binding' (a plain line with '='), 'Flow' (a filled arrow at the target, with the name).
  */
@@ -67,8 +67,8 @@ object SysmlShapeRegistry : ShapeRegistry {
 
     override fun edgeContent(edge: Edge): GraphLayoutEdgeContent = when (edge.shape) {
         "Subclassification" -> diagramEdge(end = DiagramEdgeSymbols.hollowTriangle())
-        "Subsetting" -> diagramEdge(end = DiagramEdgeSymbols.openArrow(), middleText = listOf("subsets"))
-        "Redefinition" -> diagramEdge(end = DiagramEdgeSymbols.openArrow(), middleText = listOf("redefines"))
+        "Subsetting" -> diagramEdge(end = DiagramEdgeSymbols.hollowTriangle())
+        "Redefinition" -> diagramEdge(end = DiagramEdgeSymbols.hollowTriangleWithBar())
         "Composition" -> diagramEdge(start = DiagramEdgeSymbols.filledDiamond())
         "Reference" -> diagramEdge(end = DiagramEdgeSymbols.openArrow())
         "Dependency" -> diagramEdge(end = DiagramEdgeSymbols.openArrow(), dashed = true, middleText = listOf(edge.label).filter { it.isNotEmpty() })
@@ -96,12 +96,9 @@ object SysmlShapeRegistry : ShapeRegistry {
             if (children != null) ChildrenCompartment(children)
         }
 
-    /** A port: a small square with the port's name and type. */
+    /** A port: a small rounded square on its owner's border, with the port's name and type beside it, outside. */
     @Composable
-    fun PortView(label: String, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
-        Box(modifier = Modifier.diagramOutline(RectangleShape, stroke, fill).padding(horizontal = 3.dp, vertical = 2.dp), contentAlignment = Alignment.Center) {
-            DiagramText(label.ifEmpty { " " }, stroke = stroke)
-        }
+    fun PortView(label: String, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = PortSquare(label, shape = RoundedCornerShape(3.dp), stroke = stroke, fill = fill)
 
     /** A package: a tab above a rectangle; the name is in the tab when the package shows its members. */
     @Composable
