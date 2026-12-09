@@ -89,19 +89,14 @@ object CompositeStructureDiagram : StructureDiagram {
 
     /**
      * A Port is shown as a small square, normally placed on the border of its classifier or part.
-     * Its name and type are shown next to it. A behavior port is shown with [isBehavior].
+     * Its name and type are shown next to it, as the port's label (see [portLabel]).
      */
     @Composable
-    fun PortView(
-        name: String = "",
-        type: String = "",
-        isBehavior: Boolean = false,
-        stroke: Color = DiagramStyle.stroke,
-        fill: Color = DiagramStyle.fill,
-    ) {
-        val label = listOf(name, type).filter { it.isNotEmpty() }.joinToString(" : ")
-        PortSquare(if (isBehavior) "$label ${guillemets("behavior")}".trim() else label, stroke = stroke, fill = fill)
-    }
+    fun PortView(stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = PortSquare(stroke = stroke, fill = fill)
+
+    /** The label of a port: 'name : type', followed by «behavior» for a behavior port. */
+    fun portLabel(nameAndType: String, isBehavior: Boolean = false) =
+        if (isBehavior) "$nameAndType ${guillemets("behavior")}".trim() else nameAndType
 
     /** A Connector is a solid line between connectable elements (parts or ports), with optional name and end labels. */
     fun ConnectorEdge(

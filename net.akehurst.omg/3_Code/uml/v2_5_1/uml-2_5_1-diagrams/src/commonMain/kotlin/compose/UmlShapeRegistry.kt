@@ -20,6 +20,7 @@ package net.akehurst.omg.uml.v2_5_1.diagrams.compose
 import net.akehurst.omg.diagram.compose.*
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextAlign
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeContent
 import net.akehurst.omg.diagram.Edge
 import net.akehurst.omg.diagram.EdgeEnd
@@ -65,6 +66,11 @@ object UmlShapeRegistry : ShapeRegistry {
         "ControlFlow", "ObjectFlow", "ExceptionHandler",
     )
 
+    override fun portLabelContent(port: Node): (@Composable () -> Unit)? {
+        val text = CompositeStructureDiagram.portLabel(port.label, isBehavior = "behavior" in port.option)
+        return if (text.isEmpty()) null else { -> DiagramText(text, textAlign = TextAlign.Start) }
+    }
+
     override fun nodeContent(node: Node): @Composable (children: @Composable () -> Unit) -> Unit {
         val label = node.label
         val kw = node.keyword
@@ -102,7 +108,7 @@ object UmlShapeRegistry : ShapeRegistry {
 
             "StructuredClassifier" -> { children -> CompositeStructureDiagram.StructuredClassifierView(label, kw, children = children) }
             "Part" -> { children -> CompositeStructureDiagram.PartView(label, isComposite = !has("reference"), children = if (hasChildren) children else null) }
-            "Port" -> { _ -> CompositeStructureDiagram.PortView(label, isBehavior = has("behavior")) }
+            "Port" -> { _ -> CompositeStructureDiagram.PortView() }
             "Collaboration" -> { children -> CompositeStructureDiagram.CollaborationView(label, children = if (hasChildren) children else null) }
             "CollaborationUse" -> { _ -> CompositeStructureDiagram.CollaborationUseView(label, kw.firstOrNull() ?: "") }
 

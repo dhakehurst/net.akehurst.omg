@@ -59,7 +59,7 @@ object SysmlShapeRegistry : ShapeRegistry {
         return when (node.shape) {
             "Definition" -> { children -> DefinitionView(node.label, node.keyword, comps, isAbstract, if (hasChildren) children else null) }
             "Usage" -> { children -> UsageView(node.label, node.keyword, comps, isAbstract, if (hasChildren) children else null) }
-            "Port" -> { _ -> PortView(node.label) }
+            "Port" -> { _ -> PortView() }
             "Package" -> { children -> PackageView(node.label, if (hasChildren) children else null) }
             else -> { _ -> DefinitionView(node.label, listOf("unknown shape '${node.shape}'") + node.keyword, comps, false) }
         }
@@ -96,9 +96,9 @@ object SysmlShapeRegistry : ShapeRegistry {
             if (children != null) ChildrenCompartment(children)
         }
 
-    /** A port: a small rounded square on its owner's border, with the port's name and type beside it, outside. */
+    /** A port: a small rounded square on its owner's border. Its name and type are its label, beside it, outside. */
     @Composable
-    fun PortView(label: String, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = PortSquare(label, shape = RoundedCornerShape(3.dp), stroke = stroke, fill = fill)
+    fun PortView(stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = PortSquare(shape = RoundedCornerShape(3.dp), stroke = stroke, fill = fill)
 
     /** A package: a tab above a rectangle; the name is in the tab when the package shows its members. */
     @Composable

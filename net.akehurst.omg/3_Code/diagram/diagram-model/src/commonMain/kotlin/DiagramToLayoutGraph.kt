@@ -18,6 +18,8 @@
 package net.akehurst.omg.diagram
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextAlign
+import net.akehurst.omg.diagram.compose.DiagramText
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutCompoundEdge
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutCompoundGraph
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutCompoundGraphState
@@ -38,11 +40,19 @@ interface ShapeRegistry {
 
     /** The line style, end symbols and texts of an edge. */
     fun edgeContent(edge: Edge): GraphLayoutEdgeContent
+
+    /**
+     * The label of a port, or null for none. The layout places it beside the port, outside the port's owner,
+     * keeps room for it and routes edges around it. The default shows [Node.label] when it is not empty.
+     */
+    fun portLabelContent(port: Node): (@Composable () -> Unit)? =
+        if (port.label.isEmpty()) null else { -> DiagramText(port.label, textAlign = TextAlign.Start) }
 }
 
 /**
  * Converts a [Diagram] into the state shown by layout-graph's CompoundGraphLayoutView.
- * Nodes with children become nested graphs; ports become border nodes;
+ * Nodes with children become nested graphs; ports become border nodes, with their labels from
+ * [ShapeRegistry.portLabelContent];
  * each edge is placed in the innermost graph that contains both of its ends.
  */
 fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name): GraphLayoutCompoundGraphState {
@@ -83,6 +93,7 @@ fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name):
     return GraphLayoutCompoundGraphState(id = stateId, root = root).also { state ->
         allNode.forEach { n -> state.addNodeContent(n.id, shapes.nodeContent(n)) }
         edge.forEach { e -> state.addEdgeContent(e.id, shapes.edgeContent(e)) }
+        allNode.flatMap { it.port }.forEach { p -> shapes.portLabelContent(p)?.let { state.addPortLabelContent(p.id, it) } }
     }
 }
 

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,8 +35,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -139,25 +138,12 @@ fun ColumnScope.ChildrenCompartment(children: @Composable () -> Unit) = Box(
 }
 
 /**
- * A port: a small square of side [size] (outline [shape]), as placed on the border of its owner. The [label] is drawn beside it,
- * above and to the right, outside the square's bounds, so that the layout sees only the square and the label does
- * not cover the owner's name.
+ * A port: a small square of side [size] (outline [shape]). Its name is not drawn here: it is the port's label,
+ * placed by the layout beside the port (see `ShapeRegistry.portLabelContent`).
  */
 @Composable
-fun PortSquare(label: String, size: Dp = DiagramStyle.portSize, shape: Shape = RectangleShape, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = Layout(
-    content = {
-        Box(Modifier.diagramOutline(shape, stroke, fill))
-        DiagramText(label, stroke = stroke, textAlign = TextAlign.Start)
-    }
-) { measurables, _ ->
-    val side = size.roundToPx()
-    val square = measurables[0].measure(Constraints.fixed(side, side))
-    val text = measurables[1].measure(Constraints())
-    layout(side, side) {
-        square.place(0, 0)
-        text.place(side + 2.dp.roundToPx(), -text.height)
-    }
-}
+fun PortSquare(size: Dp = DiagramStyle.portSize, shape: Shape = RectangleShape, stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) =
+    Box(Modifier.requiredSize(size).diagramOutline(shape, stroke, fill))
 
 /** A shape outline filled with [fill] and stroked with [stroke]. */
 fun Modifier.diagramOutline(shape: Shape, stroke: Color, fill: Color) =
