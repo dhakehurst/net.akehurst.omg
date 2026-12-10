@@ -1,0 +1,164 @@
+/**
+ * Copyright (C) 2026 Dr. David H. Akehurst (http://dr.david.h.akehurst.net)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *         http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package net.akehurst.omg.sysml.v2_0.agl.types
+
+import net.akehurst.language.agl.Agl
+import net.akehurst.language.agl.processor.ProcessResultDefault
+import net.akehurst.language.agl.processor.contextFromGrammarAndTypesDomain
+import net.akehurst.language.agl.simple.SyntaxAnalyserSimple
+import net.akehurst.language.api.processor.AsmTransformString
+import net.akehurst.language.asmTransform.asm.AsmTransformDomainDefault
+import net.akehurst.language.expressions.processor.reflection
+import net.akehurst.language.issues.api.LanguageProcessorPhase
+import net.akehurst.language.issues.ram.IssueHolder
+import net.akehurst.language.objectgraph.api.ObjectMappingPolicy
+import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
+import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Namespaces.Namespace
+import net.akehurst.omg.sysml.v2_0.ram.SysML_ModelFactoryRam
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * SysML v2 text, parsed with AGL's 'SysML/v2.0_2026-04 agl-metamodel' variant (grammar and asm-transform copied into the
+ * test resources), gives omg SysML objects: the asm-transform creates them through the bound types of [SysMLTypesDomain],
+ * read back by reflection (ObjectMappingPolicy.reflection).
+ */
+class test_SysMLText_toOmgObjects {
+
+    private companion object {
+        fun resource(name: String) = test_SysMLText_toOmgObjects::class.java.getResource("/agl-metamodel/$name")!!.readText()
+        val grammarStr by lazy { resource("grammar.agl-grm") }
+        val transformStr by lazy { resource("transform.agl-trf") }
+    }
+
+    /** the issues of the syntax analysis (the object graph's own issue holder) */
+    private val saIssues = IssueHolder(LanguageProcessorPhase.SYNTAX_ANALYSIS)
+
+    /** one processor for all the texts of a test (building it is slow); its objects are made by one factory */
+    private val processor by lazy { processor() }
+
+    private fun processor(): net.akehurst.language.api.processor.LanguageProcessor<net.akehurst.language.asm.api.Asm, net.akehurst.language.api.semanticAnalyser.SentenceContext> {
+        val factory = SysML_ModelFactoryRam("m")
+        val types = SysMLTypesDomain(factory).types
+        val config = Agl.configuration(Agl.configurationSimple()) {
+            typesResolver { ProcessResultDefault(types) }
+            transformResolver { p ->
+                AsmTransformDomainDefault.fromString(contextFromGrammarAndTypesDomain(p.grammarDomain!!, p.baseTypesDomain), AsmTransformString(transformStr))
+            }
+            // build Kotlin objects: the analyser's default is AsmStructures only
+            syntaxAnalyserResolver { p ->
+                val tg = p.targetGrammar!!
+                val trs = p.transformDomain.findNamespaceOrNull(tg.namespace.qualifiedName)!!.findOwnedDefinitionOrNull(tg.name)!!
+                ProcessResultDefault(SyntaxAnalyserSimple(p.typesDomain, p.transformDomain, trs.qualifiedName, ObjectMappingPolicy.reflection(p.typesDomain, saIssues)))
+            }
+        }
+        val pres = Agl.processorFromString(grammarStr, config)
+        assertTrue(pres.issues.errors.isEmpty(), pres.issues.toString())
+        return pres.processor!!
+    }
+
+    private fun process(text: String): Pair<List<Any>, String> {
+        saIssues.clear()
+        val result = processor.process(text, Agl.options { semanticAnalysis { enabled(false) } })
+        return Pair(result.asm?.root ?: emptyList(), (result.allIssues.all + saIssues.all).joinToString("\n"))
+    }
+
+    private fun Element.tree(indent: String = ""): String {
+        val self = "$indent${this::class.simpleName} ${declaredName ?: ""}${refs(this)}\n"
+        return self + ownedRelationshipOrderedSet.joinToString("") { r ->
+            "$indent  -${r::class.simpleName}${refs(r)}\n" + r.ownedRelatedElementOrderedSet.joinToString("") { e -> e.tree("$indent    ") }
+        }
+    }
+
+    /** the single-valued references set on [obj]: name = key (resolved or not) */
+    private fun refs(obj: Any): String = obj::class.java.methods
+        .filter { it.parameterCount == 0 && it.name.startsWith("get") && it.name.endsWith("Reference") && net.akehurst.kotlinx.utils.Reference::class.java.isAssignableFrom(it.returnType) }
+        .mapNotNull { m ->
+            val r = runCatching { m.invoke(obj) as net.akehurst.kotlinx.utils.Reference<*, *> }.getOrNull()
+            r?.reference?.let { k -> "${m.name.removePrefix("get").removeSuffix("Reference").replaceFirstChar { it.lowercase() }}=$k${if (null == r.resolved) "?" else ""}" }
+        }.joinToString(prefix = " ", separator = " ").trimEnd()
+
+    @Test
+    fun vehicles() {
+        val text = """
+            package Vehicles {
+                part def Engine { port fuelIn; }
+                part def Tank { port fuelOut; }
+                part def Vehicle {
+                    part engine : Engine;
+                    part tank : Tank;
+                    connect tank.fuelOut to engine.fuelIn;
+                }
+            }
+        """.trimIndent()
+        val (roots, issues) = process(text)
+        println(issues)
+        assertEquals(1, roots.size, issues)
+        val root = roots[0] as Namespace
+        println(root.tree())
+
+        fun Element.owned() = ownedRelationshipOrderedSet.flatMap { it.ownedRelatedElementOrderedSet }
+        val vehicles = root.owned().single()
+        assertEquals("Vehicles", vehicles.declaredName)
+        val defs = vehicles.owned()
+        assertEquals(listOf("Engine", "Tank", "Vehicle"), defs.map { it.declaredName })
+        assertTrue(defs.all { it is net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Parts.PartDefinition })
+        assertEquals(listOf("fuelIn"), defs[0].owned().map { it.declaredName })
+        assertEquals(listOf("fuelOut"), defs[1].owned().map { it.declaredName })
+        val vehicleFeatures = defs[2].owned()
+        assertEquals(listOf("engine", "tank", null), vehicleFeatures.map { it.declaredName })
+        // the type of a part is a name, kept as an unresolved reference (no references are resolved yet)
+        val engineTyping = vehicleFeatures[0].ownedRelationshipOrderedSet.single() as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureTyping
+        assertEquals(listOf("Engine"), engineTyping.typeReference.reference)
+        val connection = vehicleFeatures[2] as net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Connections.ConnectionUsage
+        // TODO: 2 ends; the transform gives both ends (and both chainings of a chain) the same identity ('$path'), so one is lost
+        assertTrue(connection.ownedRelationshipOrderedSet.isNotEmpty())
+    }
+
+    /**
+     * Every valid SysML file of AGL's language repository (directory given by system property 'sysml.valid.dir', else skipped):
+     * counts the files that throw, and the issues.
+     */
+    @Test
+    fun valid_files() {
+        val dir = System.getProperty("sysml.valid.dir")?.let { java.io.File(it) } ?: return
+        val files = dir.walk().filter { it.isFile && it.extension == "sysml" }.sortedBy { it.path }.toList()
+        val thrown = mutableMapOf<String, String>()
+        val issueCounts = mutableMapOf<String, Int>()
+        val examples = mutableMapOf<String, String>()
+        var ok = 0
+        for (f in files) {
+            try {
+                val (roots, issues) = process(f.readText())
+                if (roots.size == 1) ok++
+                issues.lines().filter { it.contains("ERROR") || it.contains("WARNING") }.forEach { l ->
+                    val key = l.substringAfter("message=").replace(Regex("'[^']*'"), "'_'").take(110)
+                    issueCounts[key] = (issueCounts[key] ?: 0) + 1
+                    examples.getOrPut(key) { "${f.relativeTo(dir)}: ${l.substringAfter("message=").take(300)}" }
+                }
+            } catch (t: Throwable) {
+                val at = t.stackTrace.firstOrNull { it.fileName == "SysMLTypesDomain.kt" }?.let { "SysMLTypesDomain.kt:${it.lineNumber}" }
+                    ?: t.stackTrace.take(3).joinToString(" < ") { "${it.fileName}:${it.lineNumber}" }
+                thrown[f.relativeTo(dir).path] = "${t::class.simpleName}: ${t.message?.substringBefore(" (")?.take(160)} AT $at"
+            }
+        }
+        println("files: ${files.size}, one root: $ok, thrown: ${thrown.size}")
+        thrown.entries.groupBy { it.value }.entries.sortedByDescending { it.value.size }.forEach { (k, v) -> println("THROWN ${v.size}x $k   e.g. ${v.first().key}") }
+        issueCounts.entries.sortedByDescending { it.value }.take(40).forEach { (k, n) -> println("ISSUE ${n}x $k\n      e.g. ${examples[k]}") }
+    }
+}

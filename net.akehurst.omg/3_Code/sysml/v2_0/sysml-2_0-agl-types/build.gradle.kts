@@ -40,3 +40,11 @@ tasks.named<generator.GenerateTask>("generate") {
         "https://www.omg.org/spec/UML/20161101/PrimitiveTypes.xmi#UnlimitedNatural" to "Long"
     )
 }
+
+// test_SysMLText_toOmgObjects.valid_files runs over the SysML files of a directory, if given: -Psysml.valid.dir=<AGL language-repository>/languages/SysML/v2.0_2026-04/valid
+tasks.named<Test>("jvmTest") {
+    (project.findProperty("sysml.valid.dir") as String?)?.let {
+        systemProperty("sysml.valid.dir", it)
+        maxHeapSize = "4g"
+    }
+}

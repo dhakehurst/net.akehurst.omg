@@ -63,6 +63,18 @@ format PropertyMutator {
     }
 }
 
+// a single stored reference is read from its Reference, so that it is null (\$nothing) while unset or unresolved (the Kotlin property throws if it is not optional)
+format PropertyAccessor {
+    MofProperty -> {
+        owner := parentType.validName
+        when {
+            isComputed -> "{ s: $owner -> s.$validName }"
+            isComposite -> "{ s: $owner -> s.$validName }"
+            else -> "{ s: $owner -> s.${validName}Reference.resolved }"
+        }
+    }
+}
+
 format Property {
     MofProperty -> {
         owner := parentType.validName
@@ -71,7 +83,7 @@ format Property {
         when {
             isSingle -> "
                 propertyOfWithBinding<$owner, Any?>(${$self via PropertyChr}, \"$nameInXmi\", \"$tName\", $nullable,
-                    accessor = { s: $owner -> s.$validName }, mutator = ${$self via PropertyMutator})
+                    accessor = ${$self via PropertyAccessor}, mutator = ${$self via PropertyMutator})
             "
             else -> "
                 propertyOfWithBinding<$owner, Any?>(${$self via PropertyChr}, \"$nameInXmi\", \"$colTypeName\", false,
