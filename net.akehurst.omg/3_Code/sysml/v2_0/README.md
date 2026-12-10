@@ -110,4 +110,11 @@ composite. As for any tree or table, the transform decides what is shown; these 
 ```
 
 The SysML modules are the largest; `--max-workers=1` keeps the Kotlin daemon from running out of memory.
+`test_SysMLText_toOmgObjects` (JVM, `sysml-2_0-agl-types`) parses SysML v2 text with AGL's `SysML/v2.0_2026-04`
+`agl-metamodel` grammar and asm-transform (copied into `src/jvmTest/resources/agl-metamodel`, from AGL
+4.2.4.10-inwork 88852a63) into SysML objects, through `SysMLTypesDomain` and `ObjectMappingPolicy.reflection` (the
+syntax analyser's default makes AsmStructures). References are not resolved: a name is kept as an unresolved reference.
+With `-Psysml.valid.dir=<AGL>/language-repository/languages/SysML/v2.0_2026-04/valid` it also runs every file there
+and prints what fails.
+
 `test_SysML_NoDerivationCycles` (JVM) reads every property of every class, and fails if a derivation calls itself without end (for example a derivation that uses the property it redefines).
