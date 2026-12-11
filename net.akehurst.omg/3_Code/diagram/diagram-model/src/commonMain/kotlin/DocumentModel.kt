@@ -135,13 +135,23 @@ class TableBlock : Block() {
     var caption: String? = null
 }
 
-/** The kinds of chart a [ChartBlock] can be drawn as. */
-enum class ChartKind { BAR, STACKED_BAR, LINE, PIE }
+/**
+ * The kinds of chart a [ChartBlock] can be drawn as.
+ * [BAR], [STACKED_BAR], [LINE] and [PIE] plot values against categories; [XY] is an x-y (scatter) chart that plots
+ * values against a numeric or time x axis.
+ */
+enum class ChartKind { BAR, STACKED_BAR, LINE, PIE, XY }
 
 /**
- * A chart of a [table]: the model holds no chart data of its own. Column [categoryColumn] gives the categories
- * (x axis, or pie slices); each column in [valueColumn] is a series of values. Drawn by a chart renderer that the
- * caller of the view gives.
+ * A chart of a [table]: the model holds no chart data of its own. Each column in [valueColumn] is a series of values
+ * (NUMBER or INTEGER columns). Drawn by a chart renderer that the caller of the view gives.
+ *
+ * For [ChartKind.BAR], [ChartKind.STACKED_BAR], [ChartKind.LINE] and [ChartKind.PIE], column [categoryColumn] gives
+ * the categories (x axis, or pie slices), one per row.
+ *
+ * For [ChartKind.XY], column [categoryColumn] is the x axis and must be a [ColumnKind.NUMBER], [ColumnKind.INTEGER],
+ * [ColumnKind.DATE] or [ColumnKind.DATETIME] column (see [isCategoryColumnValid]); each row is one point, at x = its value in
+ * [categoryColumn], with one y value per series.
  */
 class ChartBlock : Block() {
     var table: Table = Table()
@@ -149,6 +159,19 @@ class ChartBlock : Block() {
     var categoryColumn: Int = 0
     var valueColumn: List<Int> = emptyList()
     var caption: String? = null
+
+    companion object {
+        /** The [ColumnKind]s that the x column ([categoryColumn]) of an [ChartKind.XY] chart may have. */
+        val XY_X_COLUMN_KINDS: Set<ColumnKind> = setOf(ColumnKind.NUMBER, ColumnKind.INTEGER, ColumnKind.DATE, ColumnKind.DATETIME)
+    }
+
+    /**
+     * Whether [categoryColumn] fits [kind]: it must be a column of [table], and for [ChartKind.XY] one of
+     * [XY_X_COLUMN_KINDS].
+     */
+    val isCategoryColumnValid: Boolean
+        get() = categoryColumn in table.column.indices &&
+                (kind != ChartKind.XY || table.column[categoryColumn].kind in XY_X_COLUMN_KINDS)
 }
 
 /**

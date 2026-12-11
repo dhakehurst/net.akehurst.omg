@@ -152,7 +152,7 @@ private fun DiagramCanvas(title: String, shown: DemoDiagramView, collapseVersion
 
             null != shown.tree -> TreeView(stateHolder = shown.tree, modifier = Modifier.weight(1f).fillMaxSize())
 
-            null != shown.table -> TableModelView(table = shown.table, modifier = Modifier.weight(1f))
+            null != shown.table -> TableModelView(table = shown.table, modifier = Modifier.weight(1f), lazy = true)
 
             else -> {
                 Text("The diagram could not be made:", style = MaterialTheme.typography.bodyMedium)
