@@ -141,6 +141,20 @@ format ApiPackageFile {
             private val imports = listOf(StdLibDefault.qualifiedName.value) + listOf(
                 $[packageList.filter({it -> false == it.isEmpty}).filter({it -> false == EXCLUDE_PACKAGE.contains(it.qualifiedName)}) sep $EOL via NamespaceName]
             )
+            /** the number of objects of each type (qualified name) given each identity, see [uniqueIdentity] */
+            private val _identityCount = mutableMapOf<Pair<String, Any>, Int>()
+
+            /**
+             * [identity], or, if an object of the same type was already made with it, '<identity>#_genN':
+             * objects are equal by identity, so two objects of one type with one identity (e.g. made by one asm-transform rule with '\$path') would be one.
+             */
+            private fun uniqueIdentity(typeName: String, identity: Any): Any {
+                val key = Pair(typeName, identity)
+                val n = _identityCount[key] ?: 0
+                _identityCount[key] = n + 1
+                return if (0 == n) identity else \"\$identity#_gen\$n\"
+            }
+
             val types = typesDomain(\"${name}\", true) {
                 $[packageList.filter({it -> false == it.isEmpty}).filter({it -> false == EXCLUDE_PACKAGE.contains(it.qualifiedName)}) sep $EOL]
             }
@@ -224,7 +238,7 @@ format ApiPackageFile {
             $[superTypes sep $EOL via Supertype]
             constructor_ {
               parameter(setOf(REF, VAL), \"_identity\", \"Any\", false, accessor = ${validName}::_identity)
-              execution { args -> factory.${parentPackage.qualifiedName}.${validName}_construct(args[0] ?: error(\"${name} needs an identity\")) }
+              execution { args -> factory.${parentPackage.qualifiedName}.${validName}_construct(uniqueIdentity(\"${parentPackage.qualifiedName}.${name}\", args[0] ?: error(\"${name} needs an identity\"))) }
             }
             $[ownedAttribute sep $EOL via Property]
           }

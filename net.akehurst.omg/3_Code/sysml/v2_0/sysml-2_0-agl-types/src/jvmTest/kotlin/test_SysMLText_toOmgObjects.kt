@@ -126,8 +126,13 @@ class test_SysMLText_toOmgObjects {
         val engineTyping = vehicleFeatures[0].ownedRelationshipOrderedSet.single() as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureTyping
         assertEquals(listOf("Engine"), engineTyping.typeReference.reference)
         val connection = vehicleFeatures[2] as net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Connections.ConnectionUsage
-        // TODO: 2 ends; the transform gives both ends (and both chainings of a chain) the same identity ('$path'), so one is lost
-        assertTrue(connection.ownedRelationshipOrderedSet.isNotEmpty())
+        // the transform gives both ends (and the chainings of a chain) the same identity ('$path'); SysMLTypesDomain makes them unique
+        val ends = connection.ownedRelationshipOrderedSet.flatMap { it.ownedRelatedElementOrderedSet }
+        assertEquals(2, ends.size)
+        fun chainOf(end: Element) = end.ownedRelationshipOrderedSet.single().ownedRelatedElementOrderedSet.single()
+            .ownedRelationshipOrderedSet.map { (it as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureChaining).chainingFeatureReference.reference }
+        assertEquals(listOf(listOf("tank"), listOf("fuelOut")), chainOf(ends[0]))
+        assertEquals(listOf(listOf("engine"), listOf("fuelIn")), chainOf(ends[1]))
     }
 
     /**
