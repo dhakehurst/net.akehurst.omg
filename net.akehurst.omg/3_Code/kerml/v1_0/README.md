@@ -20,6 +20,11 @@ The builder and `asString` have root functions for `Package` and `LibraryPackage
 In KerML, ownership is held by relationships, and names are set as `declaredName`. `owner`, `ownedElement`,
 `ownedMember` and `name` are derived from those, and are computed when they are read.
 
+The specific end of an owned specialization need not be set: a `FeatureTyping`, `Subclassification`, `Subsetting` or
+`Redefinition` (also `Conjugation`, `Disjoining`, `FeatureInverting`, `TypeFeaturing`) in the `ownedRelationship` of a
+type, with no `typedFeature`, `subclassifier`, `subsettingFeature`, `redefiningFeature` (`specific`, ...) set, has
+that type as its specific end, as in the textual notation (`part engine : Engine;`). A value that is set is kept.
+
 ```kotlin
 val factory = KerML_ModelFactoryRam("myModel")
 val root = KerML_ModelBuilder.Package(factory, "RootPackage") {

@@ -991,6 +991,53 @@ class MofProperty(
     /** the opposite end holds stored values, so it must be kept in step */
     val hasStoredOpposite: Boolean get() = opposite?.isComputed == false
 
+    /** the properties that this property subsets, directly or through the properties it subsets or redefines (itself not included) */
+    val allSubsettedProperty: Set<MofProperty> by lazy {
+        val result = linkedSetOf<MofProperty>()
+        val queue = (subsettedProperty + redefinedProperty).toMutableList()
+        while (queue.isNotEmpty()) {
+            val p = queue.removeAt(0)
+            if (result.add(p)) queue.addAll(p.subsettedProperty + p.redefinedProperty)
+        }
+        result
+    }
+
+    /**
+     * For a stored single reference: the derived properties, of the class that owns this property, that give its value
+     * from the owner of the object while it is not set.
+     * They are the single derived properties (with a translated derivation) that subset this property (or a property it
+     * redefines) and also subset another property, the end that holds the owner of the object (the opposite of a composite end),
+     * and whose derivation does not read this property.
+     * E.g. KerML Specialization.owningType subsets Specialization.specific and Relationship.owningRelatedElement,
+     * so 'specific' (and 'typedFeature', 'subclassifier', ... that redefine it) is the owning Type when not set.
+     */
+    val impliedByOwner: List<MofProperty> by lazy {
+        val pt = parentType as? MofAbstractType
+        when {
+            null == pt || isComputed || isSingle.not() || isReference.not() -> emptyList()
+            else -> {
+                val targets = setOf(this) + allRedefinedProperty
+                pt.allNormalisedAttributeFlat.filter { d ->
+                    d != this && d.isDerivedOnly && d.isSingle && null != d.derivationKotlin &&
+                            d.allSubsettedProperty.any { it in targets } &&
+                            d.allSubsettedProperty.any { it !in targets && it.opposite?.isComposite == true } &&
+                            // a derivation that reads this property (e.g. Annotation.owningAnnotatedElement reads annotatedElement) would call itself
+                            targets.none { t -> Regex("\\b${Regex.escape(t.nameInXmi)}\\b").containsMatchIn(d.derivationOcl ?: "") }
+                }.sortedByDescending { if (it.type.isSubtypeOf(this.type)) 1 else 0 }
+            }
+        }
+    }
+    val isImpliedByOwner: Boolean get() = impliedByOwner.isNotEmpty()
+
+    /** Kotlin expression (in the ram class) for the value implied by the owner, see [impliedByOwner]; null if none */
+    val impliedByOwnerCode: String
+        get() = impliedByOwner.joinToString(" ?: ") { d ->
+            when {
+                d.type.isSubtypeOf(this.type) -> d.validName
+                else -> "(${d.validName} as? ${type.validName}_NN)"
+            }
+        }
+
     val isSubsetting get() = subsettedPropertyRef.isNotEmpty()
 
     /** properties that this property subsets */

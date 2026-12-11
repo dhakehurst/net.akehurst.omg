@@ -398,13 +398,15 @@ format PropertyGetterSglRef {
         typeName := type.isPrimitive ? type.validName : type.validName+'_NN'
         nullable := isOptional ? '?' : ''
         // the holder is created on first use; reading the value does not create it
-        accessor := "override val ${validName}: ${typeName}${nullable} get() = _${validName}Reference?.resolved$opt"
+        // (unless the value is implied by the owner of the object and not set: then it is set from the owner on first read, see impliedByOwner)
+        accessor := isImpliedByOwner ? "override val ${validName}: ${typeName}${nullable} get() = (_${validName}Reference?.resolved ?: ${validName}Reference.resolved)$opt" : "override val ${validName}: ${typeName}${nullable} get() = _${validName}Reference?.resolved$opt"
+        implied := isImpliedByOwner ? ".also { r -> if (null == r.reference) (${impliedByOwnerCode})?.let { o -> r.mutable.set(o._identity, o) } }" : ''
         mutable := "
             private var _${validName}Reference: Reference<Any, ${typeName}>? = null
-            override val ${validName}Reference: Reference<Any, ${typeName}> get() = _${validName}Reference ?: ManagedReference<Any, ${typeName}>(
+            override val ${validName}Reference: Reference<Any, ${typeName}> get() = (_${validName}Reference ?: ManagedReference<Any, ${typeName}>(
                 null, \"${parentType.validName}.${validName}\", _k_${validName},
                 $onChanged
-            ).also { _${validName}Reference = it }
+            ).also { _${validName}Reference = it })$implied
         "
         "
             $mutable
