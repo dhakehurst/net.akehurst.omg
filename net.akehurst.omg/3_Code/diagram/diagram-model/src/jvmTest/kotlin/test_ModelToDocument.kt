@@ -239,4 +239,76 @@ class test_ModelToDocument {
         val diagram = d.allBlock.filterIsInstance<DiagramBlock>().single().diagram as Diagram
         assertEquals(listOf("Kotlin", "Models", "Parsing"), diagram.node.map { it.id })
     }
+
+    private val xyChartTransform = """
+        namespace test.documents
+        transform LibraryToXyChart(src: Lib, dgm: Diagram) {
+            import-types test.lib
+            import-types net.akehurst.omg.diagram
+
+            top relation LibraryToDocument {
+                pivot n: String
+                domain src l: Library { name == n }
+                domain dgm d: Document {
+                    title == n
+                    block == [ ChartBlock { table == tb  kind == 'XY'  categoryColumn == 1  valueColumn == List(2, 3)  caption == 'Pages and weight by date' } ]
+                }
+                where {
+                    relate LibraryToTable { src := l  dgm := tb }
+                }
+            }
+
+            relation LibraryToTable {
+                domain src l: Library { book == l_books }
+                domain dgm t: Table {
+                    name == l.name
+                    column == List(
+                        'Title',
+                        TableColumn(name := 'Published', kind := 'DATE'.toEnum<ColumnKind>()) {},
+                        TableColumn(name := 'Pages', kind := 'INTEGER'.toEnum<ColumnKind>()) {},
+                        TableColumn(name := 'Weight', kind := 'NUMBER'.toEnum<ColumnKind>(), unit := 'kg') {}
+                    )
+                    row == t_rows
+                }
+                where {
+                    relate all BookToRow { src := l_books  dgm := t_rows }
+                }
+            }
+
+            relation BookToRow {
+                domain src b: Book { }
+                domain dgm r: TableRow { id == b.diagramId  cell == List(b.name, LocalDate(iso := b.published) {}, b.pages, b.weight) }
+            }
+        }
+    """.trimIndent()
+
+    @Test
+    fun a_transform_makes_an_xy_chart() {
+        val res = m2d().transform(xyChartTransform, listOf(library), idOf)
+        println("xy chart m2m issues: ${res.issues}")
+        assertEquals(1, res.documents.size, res.issues.toString())
+        val chart = res.documents[0].allBlock.filterIsInstance<ChartBlock>().single()
+        assertEquals(ChartKind.XY, chart.kind)
+        assertEquals(1, chart.categoryColumn)
+        assertEquals(listOf(2, 3), chart.valueColumn)
+        assertEquals(ColumnKind.DATE, chart.table.column[chart.categoryColumn].kind)
+        assertTrue(chart.isCategoryColumnValid)
+        // each row is one point: x = the date, one y value per series
+        assertEquals(LocalDate(2019, 11, 20), chart.table.value(chart.table.row.first { it.id == "Models" }, 1))
+        assertEquals(emptyList(), chart.table.check())
+    }
+
+    @Test
+    fun the_x_column_of_an_xy_chart_must_be_numeric_or_a_date() {
+        val t = Table().also {
+            it.column = ColumnKind.entries.map { k -> TableColumn().also { c -> c.name = k.name; c.kind = k } }
+        }
+        val valid = ColumnKind.entries.filter { k ->
+            ChartBlock().also { c -> c.table = t; c.kind = ChartKind.XY; c.categoryColumn = k.ordinal }.isCategoryColumnValid
+        }
+        assertEquals(listOf(ColumnKind.NUMBER, ColumnKind.INTEGER, ColumnKind.DATE, ColumnKind.DATETIME), valid)
+        // other kinds take any column as categories
+        assertTrue(ChartBlock().also { c -> c.table = t; c.kind = ChartKind.BAR; c.categoryColumn = ColumnKind.TEXT.ordinal }.isCategoryColumnValid)
+        assertTrue(!ChartBlock().also { c -> c.table = t; c.kind = ChartKind.BAR; c.categoryColumn = t.column.size }.isCategoryColumnValid)
+    }
 }

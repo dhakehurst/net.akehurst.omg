@@ -105,6 +105,8 @@ It covers externally visible types, accessors, mutator surface, invariants, and 
     - [REQ-2.6.6.3.1] UML 2.5.1 (9.5.3) and MOF 2.5.1 (15.3.2) state only the invariant; the cascade follows Eclipse UML2 (`SubsetSupersetEObjectEList.subsetRemove`).
     - [REQ-2.6.6.3.2] The cascade applies transitively: a value removed from `p` is removed from the subsets of `p`.
   - [REQ-2.6.6.4] An operation that cannot keep the invariant SHALL throw `IllegalStateException`.
+  - [REQ-2.6.6.5] A stored single reference `q` that is not set SHALL take its value from a derived single property `p` that subsets `q` (or a property `q` redefines) and also subsets the end holding the owner of the object (the opposite of a composite end), when `p` has a value and its derivation does not read `q`. The value is set in `q` the first time `q` (or its reference) is read while it is unset.
+    - [REQ-2.6.6.5.1] E.g. KerML `Specialization.owningType` subsets `specific` and `Relationship.owningRelatedElement`, so an owned `FeatureTyping`, `Subclassification`, `Subsetting` or `Redefinition` with no `typedFeature`, `subclassifier`, `subsettingFeature` or `redefiningFeature` has its owning type as that end (as the textual notation implies). A value that is set is kept.
 
 ### 2.7 Composite/Reference contracts (API)
 - [REQ-2.7.1] For stored (not derived) reference attributes of type `T`, two API properties SHALL be generated.

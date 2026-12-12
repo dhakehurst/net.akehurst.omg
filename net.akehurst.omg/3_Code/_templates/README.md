@@ -28,7 +28,7 @@ Package `<TARGET_PACKAGE>.ram`. The in-memory realisation of the api.
 
 | Template | Generates |
 |---|---|
-| `ClassesRam.agl-fmt` | `ram/<path>/<Class>_Ram.kt` per class. Stored values are created on first use; until then a single-valued attribute with a `defaultValue` in the metamodel (e.g. `false`, `0`, an enumeration literal) has that value; derived values and derived unions are computed when read; subsets, supersets and opposite ends are kept consistent. A subset, superset or opposite that a subclass computes by redefinition is left as it is (`addIfStored`/`removeIfStored` in the factory) |
+| `ClassesRam.agl-fmt` | `ram/<path>/<Class>_Ram.kt` per class. Stored values are created on first use; until then a single-valued attribute with a `defaultValue` in the metamodel (e.g. `false`, `0`, an enumeration literal) has that value; derived values and derived unions are computed when read; subsets, supersets and opposite ends are kept consistent. A stored single reference that is not set takes its value from a derived property that subsets it and the owner end (e.g. KerML `typedFeature` from `owningFeature`, see `MofProperty.impliedByOwner`, REQ-2.6.6.5). A subset, superset or opposite that a subclass computes by redefinition is left as it is (`addIfStored`/`removeIfStored` in the factory) |
 | `FactoryRam.agl-fmt` | `<Package>_FactoryRam` per package and `<Model>_ModelFactoryRam` |
 | `InterfaceNonNavigable.agl-fmt` | `ram/<path>/<Package>_TypesNonNavigable.kt`: internal interfaces with the association ends that are not navigable from the class |
 

@@ -665,7 +665,11 @@ object SysmlExamples {
         return result
     }
 
-    /** sets the references of the specializations from their ids, see [SysmlExamples] */
+    /**
+     * sets the references of the specializations from their ids, see [SysmlExamples].
+     * Only the general ends are set: the specific end of an owned specialization (subclassifier, typedFeature,
+     * subsettingFeature, redefiningFeature) is its owning type when not set.
+     */
     fun resolveReferences(root: Element) {
         val all = allElements(root)
         val byId = all.associateBy { it._identity.toString() }
@@ -678,8 +682,7 @@ object SysmlExamples {
             }
             when (r) {
                 is Subclassification -> {
-                    val (sub, sup) = id.split(":>")
-                    r.subclassifierReference.mutable.set(sub, el(sub) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Classifiers.Classifier)
+                    val (_, sup) = id.split(":>")
                     r.superclassifierReference.mutable.set(sup, el(sup) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Classifiers.Classifier)
                 }
 
@@ -694,22 +697,17 @@ object SysmlExamples {
                 }
 
                 is Redefinition -> {
-                    val (f, g) = id.split(":>>")
-                    r.redefiningFeatureReference.mutable.set(f, el(f) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Feature)
+                    val (_, g) = id.split(":>>")
                     r.redefinedFeatureReference.mutable.set(g, el(g) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Feature)
                 }
 
                 is Subsetting -> {
-                    val (f, g) = id.split(":>")
-                    r.subsettingFeatureReference.mutable.set(f, el(f) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Feature)
+                    val (_, g) = id.split(":>")
                     r.subsettedFeatureReference.mutable.set(g, el(g) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Feature)
                 }
 
                 is FeatureTyping -> {
-                    val i = id.lastIndexOf(':')
-                    val f = id.substring(0, i)
-                    val t = id.substring(i + 1)
-                    r.typedFeatureReference.mutable.set(f, el(f) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Feature)
+                    val t = id.substring(id.lastIndexOf(':') + 1)
                     r.typeReference.mutable.set(t, el(t) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Types.Type)
                 }
             }

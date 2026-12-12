@@ -17,5 +17,11 @@ kotlin {
                 implementation(compose.material3)
             }
         }
+        jvmTest {
+            dependencies {
+                // off screen rendering (ImageComposeScene) of the Compose views in tests
+                implementation(compose.desktop.currentOs)
+            }
+        }
     }
 }

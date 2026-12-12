@@ -50,4 +50,23 @@ class test_SysMLTypesDomain {
         declaredName.mutator!!.invoke(obj, "engine")
         assertEquals("engine", declaredName.accessor!!.invoke(obj))
     }
+    private fun construct(name: String, id: String): Any {
+        val dt = defs.first { it.name.value == name } as DataType
+        return dt.constructors.first { it.parameters.size == 1 }.execution!!.invoke(listOf(id))!!
+    }
+
+    private fun property(name: String, prop: String) =
+        defs.first { it.name.value == name }.type().allResolvedProperty.entries.first { it.key.value == prop }.value.original
+
+    // as the asm-transform does: the FeatureTyping is put in ownedRelationship of the feature, only its type is set
+    @Test
+    fun owned_featureTyping_typedFeature_is_the_owning_feature() {
+        val engineDef = construct("PartDefinition", "Engine")
+        val engine = construct("PartUsage", "engine")
+        val typing = construct("FeatureTyping", "engine:Engine")
+        property("FeatureTyping", "type").mutator!!.invoke(typing, engineDef)
+        property("PartUsage", "ownedRelationship").mutator!!.invoke(engine, listOf(typing))
+        assertEquals(engine, property("FeatureTyping", "typedFeature").accessor!!.invoke(typing))
+        assertEquals(engine, (typing as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureTyping).specific)
+    }
 }

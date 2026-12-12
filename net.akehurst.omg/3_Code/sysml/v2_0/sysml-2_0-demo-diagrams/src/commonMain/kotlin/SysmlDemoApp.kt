@@ -157,7 +157,7 @@ fun SysmlDemoApp() {
         val g = view.graph
         when {
             null != view.tree -> TreeView(stateHolder = view.tree, modifier = Modifier.fillMaxSize())
-            null != view.table -> TableModelView(table = view.table, modifier = Modifier.fillMaxSize())
+            null != view.table -> TableModelView(table = view.table, modifier = Modifier.fillMaxSize(), lazy = true)
             null != view.ladder -> LadderLayoutView(
                 state = view.ladder,
                 viewState = viewState,
