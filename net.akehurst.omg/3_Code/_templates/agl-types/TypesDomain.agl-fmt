@@ -155,6 +155,14 @@ format ApiPackageFile {
                 return if (0 == n) identity else \"\$identity#_gen\$n\"
             }
 
+            /** the number of identities made by [generatedIdentity] */
+            private var _generatedCount = 0
+
+            /**
+             * a new identity '_genN' for an object made without one (an asm-transform gives no '_identity', the consumer gives each element its id)
+             */
+            private fun generatedIdentity(): Any = \"_gen\${_generatedCount++}\"
+
             val types = typesDomain(\"${name}\", true) {
                 $[packageList.filter({it -> false == it.isEmpty}).filter({it -> false == EXCLUDE_PACKAGE.contains(it.qualifiedName)}) sep $EOL]
             }
@@ -223,7 +231,8 @@ format ApiPackageFile {
     "
 
     MofEnum -> "
-      enum(\"$name\", listOf($[literals.map({it -> "\"${it.name}\""}) sep ', ']), implementation = ${validName}::class)
+      enum(\"$name\", listOf($[literals.map({it -> "\"${it.name}\""}) sep ', ']), implementation = ${validName}::class,
+          literalImplementation = mapOf($[literals.filter({it -> it.name != it.validName}).map({it -> "\"${it.name}\" to \"${it.validName}\""}) sep ', ']))
     "
 
     MofClass -> when {
@@ -239,6 +248,9 @@ format ApiPackageFile {
             constructor_ {
               parameter(setOf(REF, VAL), \"_identity\", \"Any\", false, accessor = ${validName}::_identity)
               execution { args -> factory.${parentPackage.qualifiedName}.${validName}_construct(uniqueIdentity(\"${parentPackage.qualifiedName}.${name}\", args[0] ?: error(\"${name} needs an identity\"))) }
+            }
+            constructor_ {
+              execution { _ -> factory.${parentPackage.qualifiedName}.${validName}_construct(generatedIdentity()) }
             }
             $[ownedAttribute sep $EOL via Property]
           }

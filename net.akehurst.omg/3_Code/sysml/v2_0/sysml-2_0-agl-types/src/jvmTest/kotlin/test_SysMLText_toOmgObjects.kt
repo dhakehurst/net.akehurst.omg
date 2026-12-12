@@ -126,7 +126,7 @@ class test_SysMLText_toOmgObjects {
         val engineTyping = vehicleFeatures[0].ownedRelationshipOrderedSet.single() as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureTyping
         assertEquals(listOf("Engine"), engineTyping.typeReference.reference)
         val connection = vehicleFeatures[2] as net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Connections.ConnectionUsage
-        // the transform gives both ends (and the chainings of a chain) the same identity ('$path'); SysMLTypesDomain makes them unique
+        // the transform gives no identity ('_identity'), SysMLTypesDomain gives each object a new one ('_genN')
         val ends = connection.ownedRelationshipOrderedSet.flatMap { it.ownedRelatedElementOrderedSet }
         assertEquals(2, ends.size)
         fun chainOf(end: Element) = end.ownedRelationshipOrderedSet.single().ownedRelatedElementOrderedSet.single()

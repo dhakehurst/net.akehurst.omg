@@ -210,7 +210,7 @@ object SimpleMof {
                     parameter(setOf(REF, VAL), "memberEnds", "List", accessor = MofAssociation::memberEnds) { typeArgument("MofProperty") }
                 }
             }
-            enum("MofAggregationKind", listOf("NONE", "SHARED", "COMPOSITE"), implementation = MofAggregationKind::class)
+            enum("MofAggregationKind", listOf("NONE", "SHARED", "COMPOSITE"), implementation = MofAggregationKind::class, literalImplementation = mapOf("SHARED" to "reference", "COMPOSITE" to "composite"))
         }
     }
 
