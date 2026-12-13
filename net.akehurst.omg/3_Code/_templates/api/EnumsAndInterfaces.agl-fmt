@@ -18,11 +18,11 @@ namespace net.akehurst.omg.mof.gen.template
 
 import net.akehurst.omg.mof.gen.simple
 
-format PackageImport {
+format PackageImport(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "import ${TARGET_PACKAGE}.api.${qualifiedName}.*"
 }
 
-format UmlPropertySyntax {
+format UmlPropertySyntax(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
         agg := isComposite ? 'composite ' : 'reference '
         cons := when {
@@ -39,7 +39,7 @@ format UmlPropertySyntax {
     }
 }
 
-format PropertyAccessors {
+format PropertyAccessors(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     // Always use 'val' for properties so that subclasses can override with a subtype
     MofProperty -> {
         ovr := isOverride ? 'override ' : ''
@@ -66,7 +66,7 @@ format PropertyAccessors {
     }
 }
 
-format OperationDecl {
+format OperationDecl(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     // a default method: the body is translated from the OCL, so it is the same for every implementation
     MofOperation -> {
         ovr := isOverride ? 'override ' : ''
@@ -80,7 +80,7 @@ format OperationDecl {
     }
 }
 
-format ApiPackageFile {
+format ApiPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofPackage -> "api/$qualifiedPath/${name}_Types.kt"'
 
     MofModel -> "${packageList.filter({it -> false == it.isEmpty})}"

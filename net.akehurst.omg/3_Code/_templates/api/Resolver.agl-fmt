@@ -16,14 +16,14 @@
 
 namespace net.akehurst.omg.mof.gen.template
 
-format ResolvePropertyReference {
+format ResolvePropertyReference(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> when {
         isSingle -> "store.rootReferenceStore.resolve(obj.${validName}Reference)"
         else -> "obj.${validName}Reference.forEach { store.rootReferenceStore.resolve(it) }"
     }
 }
 
-format ResolvePropertyComposite {
+format ResolvePropertyComposite(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> when {
         type.isPrimitive -> '// ${validName}: ${validTypeName} is primitive'
         type.isExternal -> '// ${validName}: ${validTypeName} is not a type of this model'
@@ -35,11 +35,11 @@ format ResolvePropertyComposite {
     }
 }
 
-format CallSubtypeResolve {
+format CallSubtypeResolve(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "is ${validName} -> rootResolver.${parentPackage.qualifiedName}.${validName}_resolve(obj)"
 }
 
-format ResolveFun {
+format ResolveFun(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> when {
         isAbstract -> "
              fun ${validName}_resolve(obj: $validName){
@@ -72,19 +72,19 @@ format ResolveFun {
 
 }
 
-format ResolverImport {
+format ResolverImport(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "import ${TARGET_PACKAGE}.api.${qualifiedName}.${validName}_PackageResolver"
 }
 
-format PackageImport {
+format PackageImport(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "import ${TARGET_PACKAGE}.api.${qualifiedName}.*"
 }
 
-format SubPackage {
+format SubPackage(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "val $validName = ${validName}_PackageResolver(this, \"$validName\", store.${validName})"
 }
 
-format ApiPackageResolverFile {
+format ApiPackageResolverFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofPackage -> "api/$qualifiedPath/${name}_PackageResolver.kt"'
 
     MofPackage -> when {
@@ -119,7 +119,7 @@ format ApiPackageResolverFile {
     }
 }
 
-format ApiModelResolverFile {
+format ApiModelResolverFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofModel -> "api/${name}_ModelResolver.kt"'
 
     MofModel -> "

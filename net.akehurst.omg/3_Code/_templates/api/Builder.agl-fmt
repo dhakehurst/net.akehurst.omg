@@ -18,14 +18,14 @@ namespace net.akehurst.omg.mof.gen.template
 
 import net.akehurst.omg.mof.gen.simple
 
-format RootImport {
+format RootImport(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "
         import ${TARGET_PACKAGE}.api.${qualifiedName}
         import ${TARGET_PACKAGE}.api.${qualifiedName}_Builder
     "
 }
 
-format RootBuilderFunction {
+format RootBuilderFunction(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
    MofClass -> {
      "
        fun ${validName}(factory:${model.validName}_ModelFactory, id:Any, init:${validName}_Builder.()->Unit): ${validName} =
@@ -37,7 +37,7 @@ format RootBuilderFunction {
    }
 }
 
-format BuilderClassAssignment {
+format BuilderClassAssignment(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
    MofProperty -> when {
        isSingle -> when {
          isComposite -> "_${validName}?.let{ self.${validName}Value.mutable.set(it) }"
@@ -54,7 +54,7 @@ format BuilderClassAssignment {
    }
 }
 
-format BuilderClass {
+format BuilderClass(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
    MofClass -> {
      "
         @${model.name}DslMarker
@@ -106,7 +106,7 @@ format BuilderClass {
     }
 }
 
-format ContentBuilderFunction {
+format ContentBuilderFunction(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
    MofClass -> {
      "
         fun ${validName}(identity_:Any, init:${validName}_Builder.()->Unit): ${validName} =
@@ -115,7 +115,7 @@ format ContentBuilderFunction {
    }
 }
 
-format ContentBuilderClass {
+format ContentBuilderClass(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
    MofClass -> {
      "
         @${model.name}DslMarker
@@ -132,11 +132,11 @@ format ContentBuilderClass {
    }
 }
 
-format PackageImport {
+format PackageImport(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "import ${TARGET_PACKAGE}.api.${qualifiedName}.*"
 }
 
-format ApiPackageBuilderFile {
+format ApiPackageBuilderFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofPackage -> "api/$qualifiedPath/${name}_PackageBuilder.kt"'
 
     MofPackage -> when {
@@ -170,7 +170,7 @@ format ApiPackageBuilderFile {
     }
 }
 
-format ApiModelBuilderFile {
+format ApiModelBuilderFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofModel -> "api/${name}_ModelBuilder.kt"'
 
     MofModel -> "

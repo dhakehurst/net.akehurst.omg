@@ -18,7 +18,7 @@ namespace net.akehurst.omg.mof.gen.template
 
 import net.akehurst.omg.mof.gen.simple
 
-format UmlPropertySyntax {
+format UmlPropertySyntax(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
         agg := isComposite ? 'composite ' : 'reference '
         cons := when {
@@ -35,7 +35,7 @@ format UmlPropertySyntax {
     }
 }
 
-format PropertyAccessors {
+format PropertyAccessors(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     // Always use 'val' for properties so that subclasses can override with a subtype
     MofProperty -> {
         ovr := isOverride ? 'override ': ''
@@ -65,11 +65,11 @@ format PropertyAccessors {
     }
 }
 
-format PackageImport {
+format PackageImport(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "import ${TARGET_PACKAGE}.api.${qualifiedName}.*"
 }
 
-format InterfaceNonNavigablePackage {
+format InterfaceNonNavigablePackage(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofPackage -> "ram/$qualifiedPath/${name}_TypesNonNavigable.kt"'
 
     MofModel -> "

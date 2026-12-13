@@ -18,12 +18,12 @@ namespace net.akehurst.omg.mof.gen.template
 
 import net.akehurst.omg.mof.gen.simple
 
-format PackageImport {
+format PackageImport(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "import ${TARGET_PACKAGE}.api.${qualifiedName}.*"
 }
 
 // the name of the AGL type of a property's (element) type
-format AglTypeName {
+format AglTypeName(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> when {
         type is MofEnum -> "${type.parentPackage.qualifiedName}.${type.name}"
         type.isPrimitive -> when {
@@ -38,7 +38,7 @@ format AglTypeName {
     }
 }
 
-format PropertyChr {
+format PropertyChr(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> when {
         isComputed -> 'setOf(DER)'
         isComposite -> 'setOf(CMP, VAR, STR)'
@@ -47,7 +47,7 @@ format PropertyChr {
 }
 
 // the mutator sets the value; for a collection it sets the whole content (see ${model.name}TypesMutation)
-format PropertyMutator {
+format PropertyMutator(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
         owner := parentType.validName
         tn := type.validName
@@ -64,7 +64,7 @@ format PropertyMutator {
 }
 
 // a single stored reference is read from its Reference, so that it is null (\$nothing) while unset or unresolved (the Kotlin property throws if it is not optional)
-format PropertyAccessor {
+format PropertyAccessor(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
         owner := parentType.validName
         when {
@@ -75,7 +75,7 @@ format PropertyAccessor {
     }
 }
 
-format Property {
+format Property(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
         owner := parentType.validName
         nullable := isOptional ? 'true' : 'false'
@@ -93,25 +93,25 @@ format Property {
     }
 }
 
-format NamespaceName {
+format NamespaceName(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "\"${qualifiedName}\","
 }
 
-format Supertype {
+format Supertype(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofType -> "supertype(\"${parentPackage.qualifiedName}.${name}\")"
 }
 
-format IdentityCase {
+format IdentityCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "is ${validName} -> obj._identity"
 }
 
-format EnumFromLiteral {
+format EnumFromLiteral(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofEnum -> "
         \"${parentPackage.qualifiedName}.${name}\" -> when (literal) { $[literals.map({it -> "\"${it.name}\" -> ${validName}.${it.validName}"}) sep '; '] ; else -> null }
     "
 }
 
-format ApiPackageFile {
+format ApiPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofModel -> "agl/${name}TypesDomain.kt"'
 
     MofModel -> "

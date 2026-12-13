@@ -22,54 +22,54 @@ namespace net.akehurst.omg.mof.gen.template
 
 import net.akehurst.omg.mof.gen.simple
 
-format PackageImport {
+format PackageImport(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "import ${TARGET_PACKAGE}.api.${qualifiedName}.*"
 }
 
 // --- model level ---
 
-format ChainConstruct {
+format ChainConstruct(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "${TARGET_PACKAGE}.api.${qualifiedName}.${name}_PackageReflective.construct(factory, metaclass, identity) ?:"
 }
-format ChainSuperclasses {
+format ChainSuperclasses(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "${TARGET_PACKAGE}.api.${qualifiedName}.${name}_PackageReflective.superclasses(metaclass) ?:"
 }
-format EnumLiteralOfCase {
+format EnumLiteralOfCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofEnum -> "\"${name}\" -> ${model.name}_ReflectiveSupport.${validName}_fromValue(literal).takeIf { it !== ${model.name}_ReflectiveSupport.NO }"
 }
-format ChainIsAbstract {
+format ChainIsAbstract(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "${TARGET_PACKAGE}.api.${qualifiedName}.${name}_PackageReflective.isAbstract(metaclass) ?:"
 }
-format IsAbstractCase {
+format IsAbstractCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> {
         abs := isAbstract ? 'true' : 'false'
         "\"${name}\" -> $abs"
     }
 }
-format ChainFeature {
+format ChainFeature(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "${TARGET_PACKAGE}.api.${qualifiedName}.${name}_PackageReflective.featureKind(metaclass, feature) ?:"
 }
-format ChainSetValue {
+format ChainSetValue(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "${TARGET_PACKAGE}.api.${qualifiedName}.${name}_PackageReflective.setValue(mc, obj, feature, value) ?:"
 }
-format ChainAddValue {
+format ChainAddValue(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "${TARGET_PACKAGE}.api.${qualifiedName}.${name}_PackageReflective.addValue(mc, obj, feature, value) ?:"
 }
-format ChainAddContained {
+format ChainAddContained(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "${TARGET_PACKAGE}.api.${qualifiedName}.${name}_PackageReflective.addContained(mc, obj, feature, child) ?:"
 }
-format ChainSetReference {
+format ChainSetReference(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "${TARGET_PACKAGE}.api.${qualifiedName}.${name}_PackageReflective.setReference(mc, obj, feature, identity, resolved) ?:"
 }
-format ChainAddReference {
+format ChainAddReference(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "${TARGET_PACKAGE}.api.${qualifiedName}.${name}_PackageReflective.addReference(mc, obj, feature, identity, resolved) ?:"
 }
 
-format MetaclassOfCase {
+format MetaclassOfCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "is ${validName} -> \"${name}\""
 }
 
-format EnumFromValue {
+format EnumFromValue(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofEnum -> "
         /** a value of ${name}: the enum value itself, or the name of a literal as in the metamodel */
         fun ${validName}_fromValue(v: Any?): Any? = when (v) {
@@ -87,7 +87,7 @@ format EnumFromValue {
 // --- package level ---
 
 // the name of the converter function for the value of a VALUE feature
-format ValueConverter {
+format ValueConverter(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> when {
         type is MofEnum -> "S.${type.validName}_fromValue"
         isUnlimitedNatural -> 'S.unlimited'
@@ -99,7 +99,7 @@ format ValueConverter {
     }
 }
 
-format FeatureKindName {
+format FeatureKindName(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> when {
         type.isPrimitive -> 'ReflectiveFeatureKind.VALUE'
         isComposite -> 'ReflectiveFeatureKind.CONTAINED'
@@ -108,7 +108,7 @@ format FeatureKindName {
 }
 
 // one constant per property, in the package of the class that owns it
-format FeatureConstant {
+format FeatureConstant(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
         vMany := isSingle ? 'false' : 'true'
         vDer := isComputed ? 'true' : 'false'
@@ -119,18 +119,18 @@ format FeatureConstant {
     }
 }
 
-format FeatureConstants {
+format FeatureConstants(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "
         // ${name}
         $[ownedAttribute sep $EOL via FeatureConstant]
     "
 }
 
-format FeatureCase {
+format FeatureCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofReflectiveFeature -> "\"${name}\" -> ${TARGET_PACKAGE}.api.${property.parentType.parentPackage.qualifiedName}.${property.parentType.parentPackage.name}_PackageReflective.${property.parentType.validName}_${property.validName}"
 }
 
-format SetValueCase {
+format SetValueCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofReflectiveFeature -> {
         p := property
         conv := "${p via ValueConverter}"
@@ -141,7 +141,7 @@ format SetValueCase {
     }
 }
 
-format AddValueCase {
+format AddValueCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofReflectiveFeature -> {
         p := property
         conv := "${p via ValueConverter}"
@@ -149,7 +149,7 @@ format AddValueCase {
     }
 }
 
-format AddContainedCase {
+format AddContainedCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofReflectiveFeature -> {
         p := property
         when {
@@ -159,7 +159,7 @@ format AddContainedCase {
     }
 }
 
-format SetReferenceCase {
+format SetReferenceCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofReflectiveFeature -> {
         p := property
         tn := p.type.validName
@@ -167,7 +167,7 @@ format SetReferenceCase {
     }
 }
 
-format AddReferenceCase {
+format AddReferenceCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofReflectiveFeature -> {
         p := property
         tn := p.type.validName
@@ -175,19 +175,19 @@ format AddReferenceCase {
     }
 }
 
-format ConstructCase {
+format ConstructCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "\"${name}\" -> factory.${parentPackage.qualifiedName}.${validName}_construct(identity)"
 }
 
-format SuperclassesCase {
+format SuperclassesCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "\"${name}\" -> listOf($[allSuperTypesMostSpecificFirst.map({it -> "\"${it.name}\""}) sep ', '])"
 }
 
-format FeatureOfCase {
+format FeatureOfCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "\"${name}\" -> ${validName}_featureKind(feature)"
 }
 
-format FeatureOfFun {
+format FeatureOfFun(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "
         private fun ${validName}_featureKind(feature: String): ReflectiveFeature? = when (feature) {
             $[reflectiveFeatures sep $EOL via FeatureCase]
@@ -196,23 +196,23 @@ format FeatureOfFun {
     "
 }
 
-format SetValueOfCase {
+format SetValueOfCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "\"${name}\" -> ${validName}_setValue(obj as ${validName}, feature, value)"
 }
-format AddValueOfCase {
+format AddValueOfCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "\"${name}\" -> ${validName}_addValue(obj as ${validName}, feature, value)"
 }
-format AddContainedOfCase {
+format AddContainedOfCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "\"${name}\" -> ${validName}_addContained(obj as ${validName}, feature, child)"
 }
-format SetReferenceOfCase {
+format SetReferenceOfCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "\"${name}\" -> ${validName}_setReference(obj as ${validName}, feature, identity, resolved)"
 }
-format AddReferenceOfCase {
+format AddReferenceOfCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "\"${name}\" -> ${validName}_addReference(obj as ${validName}, feature, identity, resolved)"
 }
 
-format ConcreteClassFuns {
+format ConcreteClassFuns(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> {
         settable := reflectiveFeatures.filter({it -> false == it.property.isComputed}).filter({it -> false == it.property.isReadOnly})
         values := settable.filter({it -> it.property.type.isPrimitive})
@@ -250,7 +250,7 @@ format ConcreteClassFuns {
     }
 }
 
-format PackageReflectiveFile {
+format PackageReflectiveFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofPackage -> "api/$qualifiedPath/${name}_PackageReflective.kt"'
 
     MofPackage -> {
@@ -333,7 +333,7 @@ format PackageReflectiveFile {
 
 // --- model level file (the last format set formats the model) ---
 
-format ModelReflectiveFile {
+format ModelReflectiveFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofModel -> "api/${name}_ModelReflective.kt"'
 
     MofModel -> {

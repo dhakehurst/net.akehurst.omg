@@ -18,11 +18,11 @@ namespace net.akehurst.omg.mof.gen.template
 
 import net.akehurst.omg.mof.gen.simple
 
-format PackageImport {
+format PackageImport(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "import ${TARGET_PACKAGE}.api.${qualifiedName}.*"
 }
 
-format DerivationFun {
+format DerivationFun(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
         body := $nothing == derivationKotlin ? "TODO(\"Derivation of '${qualifiedName}' is not implemented\")" : derivationKotlin
         "
@@ -35,11 +35,11 @@ format DerivationFun {
     }
 }
 
-format DerivationsOfClass {
+format DerivationsOfClass(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "$[attribute.filter({it -> it.isDerivedOnly}) sep $EOL via DerivationFun]"
 }
 
-format ApiPackageDerivationsFile {
+format ApiPackageDerivationsFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofPackage -> "api/$qualifiedPath/${name}_Derivations.kt"'
 
     MofModel -> "${packageList.filter({it -> false == it.isEmpty})}"

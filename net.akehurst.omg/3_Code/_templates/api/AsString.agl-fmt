@@ -18,11 +18,11 @@ namespace net.akehurst.omg.mof.gen.template
 
 import net.akehurst.omg.mof.gen.simple
 
-format AbstractAsStringFunOption {
+format AbstractAsStringFunOption(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
   MofClass -> "is ${validName} -> rootAsString.${parentPackage.qualifiedName}.${validName}_asString(self,indent)"
 }
 
-format AbstractAsStringFun {
+format AbstractAsStringFun(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
   MofType -> "
      fun ${validName}_asString(self: ${validName}, indent:Indent = Indent()): String = when(self) {
         $[concreteSubclasses sep $EOL via AbstractAsStringFunOption]
@@ -31,7 +31,7 @@ format AbstractAsStringFun {
   "
 }
 
-format AppendPropertyComposite {
+format AppendPropertyComposite(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
   MofProperty -> {
       asStr := when {
         type.parentPackage == parentType.parentPackage -> 'this'
@@ -68,7 +68,7 @@ format AppendPropertyComposite {
   }
 }
 
-format AppendPropertyReference {
+format AppendPropertyReference(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
   MofProperty -> when {
     (type.isPrimitive or isSingle) -> "self.${validName}?.let{ sb.appendLine(\"\${indentInc}${validName} \$it\") }"
     isCollection -> "self.${validName}.forEach{ sb.appendLine(\"\${indentInc}${validName} \$it\") }"
@@ -76,19 +76,19 @@ format AppendPropertyReference {
   }
 }
 
-format AsStringImport {
+format AsStringImport(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "import ${TARGET_PACKAGE}.api.${qualifiedName}.${validName}_PackageAsString"
 }
 
-format PackageImport {
+format PackageImport(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "import ${TARGET_PACKAGE}.api.${qualifiedName}.*"
 }
 
-format SubPackage {
+format SubPackage(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "val $validName = ${validName}_PackageAsString(this, \"${validName}\")"
 }
 
-format ContentAsString {
+format ContentAsString(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
   MofClass -> "
         fun ${validName}_Content_asString(self: Collection<${validName}>, indent: Indent): String = when {
             0 == self.size -> \"[]\"
@@ -104,7 +104,7 @@ format ContentAsString {
   "
 }
 
-format ApiPackageAsStringFile {
+format ApiPackageAsStringFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofPackage -> "api/$qualifiedPath/${name}_PackageAsString.kt"'
 
     MofPackage -> when {
@@ -154,11 +154,11 @@ format ApiPackageAsStringFile {
     "
 }
 
-format RootImport {
+format RootImport(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> "import ${TARGET_PACKAGE}.api.${qualifiedName}"
 }
 
-format ApiModelAsStringFile {
+format ApiModelAsStringFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofModel -> "api/${name}_ModelAsString.kt"'
 
     MofModel -> "

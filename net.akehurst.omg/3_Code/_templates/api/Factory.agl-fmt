@@ -18,15 +18,15 @@ namespace net.akehurst.omg.mof.gen.template
 
 import net.akehurst.omg.mof.gen.simple
 
-format SubPackageImport {
+format SubPackageImport(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "import ${TARGET_PACKAGE}.api.${qualifiedName}.${name}_PackageFactory"
 }
 
-format SubPackage {
+format SubPackage(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "val $validName : ${name}_PackageFactory"
 }
 
-format PackageFactoryFile {
+format PackageFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofPackage -> "api/$qualifiedPath/${name}_PackageFactory.kt"'
 
     MofPackage -> when {
@@ -61,7 +61,7 @@ format PackageFactoryFile {
     "
 }
 
-format ModelFactoryFile {
+format ModelFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofModel -> "api/${name}_ModelFactory.kt"'
     MofModel -> "
         $COPYRIGHT

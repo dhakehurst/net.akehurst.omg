@@ -18,7 +18,7 @@ namespace net.akehurst.omg.mof.gen.template
 
 import net.akehurst.omg.mof.gen.simple
 
-format UmlPropertySyntax {
+format UmlPropertySyntax(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
         agg := isComposite ? 'composite ' : 'reference '
         cons := when {
@@ -35,7 +35,7 @@ format UmlPropertySyntax {
     }
 }
 
-format BridgeImplOrgSglCmp {
+format BridgeImplOrgSglCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofAttributeBridging ->  when {
         1 == redefinedBy.size -> when {
             redefinedBy.first.isSingle -> when {
@@ -51,7 +51,7 @@ format BridgeImplOrgSglCmp {
     }
 }
 
-format BridgeImplOrgSglRef {
+format BridgeImplOrgSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofAttributeBridging -> when {
         1 == redefinedBy.size -> when {
             redefinedBy.first.isSingle -> when {
@@ -67,7 +67,7 @@ format BridgeImplOrgSglRef {
     }
 }
 
-format BridgeImplOrgColCmp {
+format BridgeImplOrgColCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofAttributeBridging -> when {
         1 == redefinedBy.size -> when {
             redefinedBy.first.isSingle -> when {
@@ -87,7 +87,7 @@ format BridgeImplOrgColCmp {
 }
 
 
-format BridgeImplOrgColRef {
+format BridgeImplOrgColRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofAttributeBridging -> when {
         0 == redefinedBy.size -> 'ERROR'
         else -> {
@@ -113,7 +113,7 @@ format BridgeImplOrgColRef {
     }
 }
 
-format PropertyBridgeOrgSglCmp {
+format PropertyBridgeOrgSglCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     // (redefining/new/to, redefined/original)
     MofAttributeBridging -> {
         typeName := original.type.isPrimitive ? original.type.validName : original.type.validName+'_NN'
@@ -128,7 +128,7 @@ format PropertyBridgeOrgSglCmp {
     }
 }
 
-format PropertyBridgeOrgSglRef {
+format PropertyBridgeOrgSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     // (redefining/new/to, redefined/original)
     MofAttributeBridging -> {
         typeName := original.type.isPrimitive ? original.type.validName : original.type.validName+'_NN'
@@ -143,7 +143,7 @@ format PropertyBridgeOrgSglRef {
     }
 }
 
-format PropertyBridgeOrgColCmp {
+format PropertyBridgeOrgColCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     // (redefining/new/to, redefined/original)
     MofAttributeBridging -> {
         nullable := original.isOptional ? '?' : ''
@@ -157,7 +157,7 @@ format PropertyBridgeOrgColCmp {
     }
 }
 
-format PropertyBridgeOrgColRef {
+format PropertyBridgeOrgColRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofAttributeBridging -> {
         typeName := original.type.isPrimitive ? original.type.validName : original.type.validName+'_NN'
         mutable := "override val ${original.validName}Reference: ${original.colTypeName}<Reference<Any,${typeName}>> get() = ${$self via BridgeImplOrgColRef}"
@@ -171,7 +171,7 @@ format PropertyBridgeOrgColRef {
     }
 }
 
-format PropertyBridgeOrgDerived {
+format PropertyBridgeOrgDerived(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     // the original is derived (not union): it is computed from the redefining properties
     MofAttributeBridging -> {
         typeName := original.type.isPrimitive ? original.type.validName : original.type.validName+'_NN'
@@ -196,7 +196,7 @@ format PropertyBridgeOrgDerived {
     }
 }
 
-format PropertyBridge {
+format PropertyBridge(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofAttributeBridging -> when {
         original.isComputed -> "${$self via PropertyBridgeOrgDerived}"
         (original.isSingle) -> when {
@@ -213,7 +213,7 @@ format PropertyBridge {
     }
 }
 
-format PropertyAccessorSglCmp {
+format PropertyAccessorSglCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
         opt := isOptional ? '' : " ?: error(\"Property ${validName} is not optional, therefore it must be set before is is accessed.\")"
         typeName := type.isPrimitive ? type.validName : type.validName+'_NN'
@@ -222,7 +222,7 @@ format PropertyAccessorSglCmp {
     }
 }
 
-format PropertyAccessorSglRef {
+format PropertyAccessorSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
         opt := isOptional ? '': " ?: error(\"Property ${validName} is not optional, therefore it must be set before is is accessed.\")"
         typeName := type.isPrimitive ? type.validName : type.validName+'_NN'
@@ -231,7 +231,7 @@ format PropertyAccessorSglRef {
     }
 }
 
-format PropertyGetterSglCmp {
+format PropertyGetterSglCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofRedefinedAttributeImplInfo -> "
         /*
          * xmi:id=\"${attribute.xmiId}\"
@@ -323,7 +323,7 @@ format PropertyGetterSglCmp {
     }
 }
 
-format PropertyGetterSglRef {
+format PropertyGetterSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofRedefinedAttributeImplInfo -> "
         /*
          * xmi:id=\"${attribute.xmiId}\"
@@ -416,7 +416,7 @@ format PropertyGetterSglRef {
 }
 
 
-format PropertyGetterColCmp {
+format PropertyGetterColCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofRedefinedAttributeImplInfo -> "
         /*
          * xmi:id=\"${attribute.xmiId}\"
@@ -557,7 +557,7 @@ format PropertyGetterColCmp {
      }
 }
 
-format PropertyGetterColRef {
+format PropertyGetterColRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofRedefinedAttributeImplInfo -> "
         /*
          * xmi:id=\"${attribute.xmiId}\"
@@ -698,7 +698,7 @@ format PropertyGetterColRef {
     }
 }
 
-format PropertyGetterDerived {
+format PropertyGetterDerived(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofRedefinedAttributeImplInfo -> "
         /*
          * xmi:id=\"${attribute.xmiId}\"
@@ -723,7 +723,7 @@ format PropertyGetterDerived {
     }
 }
 
-format PropertyUnion {
+format PropertyUnion(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     // a derived union is computed from the properties of this class that subset it
     MofUnionImpl -> {
         typeName := union.type.isPrimitive ? union.type.validName : union.type.validName+'_NN'
@@ -748,7 +748,7 @@ format PropertyUnion {
     }
 }
 
-format PropertyGetter {
+format PropertyGetter(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClassAttributeImplInfo -> {
         "
           // --- ${defClass.validName} ---
@@ -774,7 +774,7 @@ format PropertyGetter {
     }
 }
 
-format PropertyKClass {
+format PropertyKClass(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     // One KClass per property, at file level: on the JVM each 'X::class' allocates a new object,
     // so passing 'X::class' to the holder in every instance costs one object per property per instance.
     MofClassAttributeImplInfo -> "$[attributes sep $EOL]"
@@ -798,11 +798,11 @@ format PropertyKClass {
     }
 }
 
-format PackageImport {
+format PackageImport(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "import ${TARGET_PACKAGE}.api.${qualifiedName}.*"
 }
 
-format RamPackageFile {
+format RamPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofClass -> "ram/${parentPackage.qualifiedPath}/${validName}_Ram.kt"'
 
     MofModel -> "${packageList.filter({it -> false == it.isEmpty})}"

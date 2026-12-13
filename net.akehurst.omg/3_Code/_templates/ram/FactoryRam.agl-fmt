@@ -18,18 +18,18 @@ namespace net.akehurst.omg.mof.gen.template
 
 import net.akehurst.omg.mof.gen.simple
 
-format SubPackageImportApi {
+format SubPackageImportApi(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "import ${TARGET_PACKAGE}.api.${qualifiedName}.${name}_PackageFactory"
 }
-format SubPackageImportRam {
+format SubPackageImportRam(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "import ${TARGET_PACKAGE}.ram.${qualifiedName}.${name}_PackageFactoryRam"
 }
 
-format SubPackage {
+format SubPackage(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "override val $validName : ${name}_PackageFactory = ${name}_PackageFactoryRam(this, \"${validName}\")"
 }
 
-format PackageFactoryFile {
+format PackageFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofPackage -> "ram/${qualifiedPath}/${validName}_FactoryRam.kt"'
 
     MofPackage -> when {
@@ -89,7 +89,7 @@ format PackageFactoryFile {
     "
 }
 
-format ModelFactoryFile {
+format ModelFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     #output: 'MofModel -> "ram/${validName}_ModelFactoryRam.kt"'
 
     MofModel -> "
