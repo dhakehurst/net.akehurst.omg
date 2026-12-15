@@ -25,6 +25,7 @@ format PackageImport(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE:
 format DerivationFun(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
         body := $nothing == derivationKotlin ? "TODO(\"Derivation of '${qualifiedName}' is not implemented\")" : derivationKotlin
+        in
         "
           /**
            * Derivation of ${parentType.name}.${name}

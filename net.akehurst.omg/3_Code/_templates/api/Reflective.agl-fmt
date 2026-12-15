@@ -43,6 +43,7 @@ format ChainIsAbstract(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAG
 format IsAbstractCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofClass -> {
         abs := isAbstract ? 'true' : 'false'
+        in
         "\"${name}\" -> $abs"
     }
 }
@@ -115,6 +116,7 @@ format FeatureConstant(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAG
         vRo := isReadOnly ? 'true' : 'false'
         vOrd := isOrdered ? 'true' : 'false'
         vUnq := isUnique ? 'true' : 'false'
+        in
         "val ${parentType.validName}_${validName} = ReflectiveFeature(\"${name}\", \"${parentType.name}\", ${$self via FeatureKindName}, $vMany, \"${typeNameInXmi}\", $vDer, $vRo, $vOrd, $vUnq)"
     }
 }
@@ -134,6 +136,7 @@ format SetValueCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: 
     MofReflectiveFeature -> {
         p := property
         conv := "${p via ValueConverter}"
+        in
         when {
             p.isSingle -> "\"${name}\" -> S.setSingle(obj.${p.validName}Value, ${conv}(value))"
             else -> "\"${name}\" -> S.setMany(obj.${p.validName}, value) { ${conv}(it) }"
@@ -145,6 +148,7 @@ format AddValueCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: 
     MofReflectiveFeature -> {
         p := property
         conv := "${p via ValueConverter}"
+        in
         "\"${name}\" -> S.addMany(obj.${p.validName}, value) { ${conv}(it) }"
     }
 }
@@ -152,6 +156,7 @@ format AddValueCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: 
 format AddContainedCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofReflectiveFeature -> {
         p := property
+        in
         when {
             p.isSingle -> "\"${name}\" -> if (child is ${p.type.validName}) { obj.${p.validName}Value.mutable.set(child); true } else false"
             else -> "\"${name}\" -> if (child is ${p.type.validName}) { obj.${p.validName}.mutable.add(child); true } else false"
@@ -163,6 +168,7 @@ format SetReferenceCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
     MofReflectiveFeature -> {
         p := property
         tn := p.type.validName
+        in
         "\"${name}\" -> if (null == resolved || resolved is ${tn}) { obj.${p.validName}Reference.mutable.set(identity, resolved as ${tn}?); true } else false"
     }
 }
@@ -171,6 +177,7 @@ format AddReferenceCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
     MofReflectiveFeature -> {
         p := property
         tn := p.type.validName
+        in
         "\"${name}\" -> if (null == resolved || resolved is ${tn}) { obj.${p.validName}Reference.mutable.add(ResolvableReferenceDefault<Any, ${tn}>(identity, resolved as ${tn}?)); true } else false"
     }
 }
@@ -221,6 +228,7 @@ format ConcreteClassFuns(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACK
         singleRefs := refs.filter({it -> it.property.isSingle})
         manyRefs := refs.filter({it -> false == it.property.isSingle})
         manyValues := values.filter({it -> false == it.property.isSingle})
+        in
         "
         private fun ${validName}_setValue(obj: ${validName}, feature: String, value: Any?): Boolean = when (feature) {
             $[values sep $EOL via SetValueCase]
@@ -255,6 +263,7 @@ format PackageReflectiveFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_
 
     MofPackage -> {
         concrete := classes.filter({it -> false == it.isAbstract})
+        in
         "
         $COPYRIGHT
 
@@ -338,6 +347,7 @@ format ModelReflectiveFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PA
 
     MofModel -> {
         pkgs := packageList.filter({it -> false == it.isEmpty}).filter({it -> false == EXCLUDE_PACKAGE.contains(it.qualifiedName)})
+        in
         "
         $COPYRIGHT
 

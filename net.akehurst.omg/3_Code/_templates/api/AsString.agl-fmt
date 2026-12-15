@@ -39,6 +39,7 @@ format AppendPropertyComposite(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUD
       }
       // a value that is the property's default value (in the metamodel) is not shown
       notDefault := hasDefaultValue ? "?.takeIf { it != $defaultValueCode }" : ''
+      in
       when {
         (type.isPrimitive or type.isExternal) -> when {
             isSingle -> when {

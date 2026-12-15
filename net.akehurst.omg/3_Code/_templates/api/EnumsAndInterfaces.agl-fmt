@@ -35,6 +35,7 @@ format UmlPropertySyntax(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACK
         redef := isRedefining? ', redefines ' + redefinedProperty.map({it -> it.parentType.name +'.'+ it.name}).join : ''
         subs := isSubsetting ? ', subsets ' + subsettedProperty.map({it -> it.parentType.name +'.'+ it.name}).join : ''
         opp := $nothing == opposite ? '' : 'opposite '+ opposite.parentType.name+'.' + opposite.name
+        in
         "${parentType.name}.$name: ${type.name} [$lowerBound..${when{ (-1==upperBound) -> '*' else -> upperBound}}] {$agg$cons$redef$subs} $opp"
     }
 }
@@ -54,6 +55,7 @@ format PropertyAccessors(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACK
             isCollection -> isReference ? "${ovr}val ${validName}Reference: $colTypeName<Reference<Any,${type.validName}>>" : ''
             else -> 'ERROR'
         }
+        in
         "
           /**
            * xmi:id=\"$xmiId\"
@@ -70,6 +72,7 @@ format OperationDecl(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE:
     // a default method: the body is translated from the OCL, so it is the same for every implementation
     MofOperation -> {
         ovr := isOverride ? 'override ' : ''
+        in
         "
           /**
            * xmi:id=\"$xmiId\"
@@ -124,6 +127,7 @@ format ApiPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE
               val _factory: HierarchicalFactory
               val _identity: Any
           " : ''
+        in
         "
           /**
            * xmi:id=\"$xmiId\"
@@ -152,6 +156,7 @@ format ApiPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE
           isAbstract -> 'abstract'
           else -> ''
         }
+        in
         "
           /**
            * xmi:id=\"$xmiId\"
