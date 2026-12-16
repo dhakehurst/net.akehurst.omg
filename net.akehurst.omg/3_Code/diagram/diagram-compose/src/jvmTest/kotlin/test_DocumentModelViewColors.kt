@@ -78,7 +78,7 @@ class test_DocumentModelViewColors {
 
     /** The colours of the pixels of [content] drawn in a [scheme] Surface, at density 2 so glyphs have solid pixels. */
     private fun render(scheme: ColorScheme, name: String, content: @Composable () -> Unit): Set<Int> =
-        ImageComposeScene(500, 100, Density(2f)) {
+        ImageComposeScene(500, 300, Density(2f)) {
             MaterialTheme(colorScheme = scheme) { Surface(Modifier.fillMaxSize()) { content() } }
         }.use { scene ->
             val img = scene.render()
@@ -128,8 +128,9 @@ class test_DocumentModelViewColors {
     fun all_three_runs_in_one_dark_document() {
         val scheme = darkColorScheme()
         val colors = render(scheme, "dark-all") { DocumentModelView(document(refRun, hrefRun, codeRun)) }
-        assertTrue(colors.hasNear(scheme.primary))
-        assertTrue(scheme.surfaceVariant.toArgb() in colors)
+        assertTrue(colors.hasNear(scheme.primary), "the links are primary")
+        assertTrue(scheme.surfaceVariant.toArgb() in colors, "the code background is surfaceVariant")
+        assertFalse(Color(0xFFF0F0F0).toArgb() in colors, "no fixed light grey background")
     }
 
     @Test
@@ -139,8 +140,8 @@ class test_DocumentModelViewColors {
         val colors = render(darkColorScheme(), "given") {
             DocumentModelView(document(refRun, codeRun), colors = DocumentModelDefaults.colors(link = link, codeBackground = codeBg))
         }
-        assertTrue(colors.hasNear(link))
-        assertTrue(codeBg.toArgb() in colors)
+        assertTrue(colors.hasNear(link), "the given link colour")
+        assertTrue(codeBg.toArgb() in colors, "the given code background")
     }
 
     @Test
