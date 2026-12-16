@@ -94,14 +94,18 @@ class test_UmlDiagramRules {
         val d = run(DemoDiagrams.useCaseDiagram)
         assertEquals(setOf("Customer" to "Actor", "Bank" to "Actor", "ATM" to "Subject"), d.node.map { it.id to it.shape }.toSet())
         val atm = d.node.first { it.id == "ATM" }
-        assertEquals(setOf("Withdraw", "Balance", "Authenticate", "Receipt"), atm.child.map { it.id }.toSet())
-        assertTrue(atm.child.all { it.shape == "UseCase" })
+        assertEquals(
+            setOf("Withdraw" to "UseCase", "Balance" to "UseCase", "Authenticate" to "UseCase", "Receipt" to "UseCase", "Receipt.e.c" to "Comment"),
+            atm.child.map { it.id to it.shape }.toSet()
+        )
+        // the extend's condition is a note anchored on the extend arrow (an edge ending on an edge)
+        assertEquals("Condition: {receipt requested}\nextension point: receipt", atm.child.first { it.id == "Receipt.e.c" }.label)
         assertEquals(listOf("receipt"), atm.child.first { it.id == "Withdraw" }.compartment.first { it.name == "extension points" }.item)
-        assertEquals(listOf("Association", "Association", "Association", "Extend", "Include", "Include"), d.edge.map { it.shape }.sorted())
+        assertEquals(listOf("Annotation", "Association", "Association", "Association", "Extend", "Include", "Include"), d.edge.map { it.shape }.sorted())
         val edges = d.edge.associateBy { it.id }
         assertEquals("Withdraw" to "Authenticate", edges["Withdraw.i"]!!.let { it.sourceId to it.targetId })
         assertEquals("Receipt" to "Withdraw", edges["Receipt.e"]!!.let { it.sourceId to it.targetId })
-        assertEquals(listOf("receipt requested"), edges["Receipt.e"]!!.keyword)
+        assertEquals("Receipt.e.c" to "Receipt.e", edges["Receipt.e.c.anchor"]!!.let { it.sourceId to it.targetId })
     }
 
     @Test

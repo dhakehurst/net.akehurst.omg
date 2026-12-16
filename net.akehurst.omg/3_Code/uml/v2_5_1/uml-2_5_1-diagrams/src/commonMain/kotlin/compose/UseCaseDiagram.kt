@@ -119,8 +119,7 @@ object UseCaseDiagram : BehaviorDiagram {
 
     /**
      * An Extend is a dashed arrow with an open arrowhead from the extending UseCase to the extended one, keyword «extend».
-     * UML shows the condition in a Comment attached to the Extend; here it is shown below the keyword as `condition: {...}`.
+     * Its condition and extension point are shown in a Comment note anchored to the arrow (an edge ending on this edge).
      */
-    fun ExtendEdge(condition: String = "", stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent =
-        AnyDiagram.DependencyEdge("extend", if (condition.isEmpty()) "" else "condition: {$condition}", stroke)
+    fun ExtendEdge(stroke: Color = DiagramStyle.stroke): GraphLayoutEdgeContent = AnyDiagram.DependencyEdge("extend", stroke = stroke)
 }

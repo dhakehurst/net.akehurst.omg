@@ -55,9 +55,24 @@ class Diagram {
             }
         }
         node = keep(node)
-        val endIds = allNode.map { it.id }.toSet()
-        edge = edge.filter { it.sourceId in endIds && it.targetId in endIds }
+        edge = edgesWithEnds(allNode.map { it.id }.toSet()).first
         return this
+    }
+
+    /**
+     * Splits [edge] into the edges whose ends are all present and the others. An end is present when it is one of
+     * [nodeIds] (nodes and ports), or another present edge: an edge may end on an edge, e.g. a comment anchored to a
+     * relationship.
+     */
+    fun edgesWithEnds(nodeIds: Set<String>): Pair<List<Edge>, List<Edge>> {
+        val present = nodeIds.toMutableSet()
+        var shown = emptyList<Edge>()
+        do {
+            val before = shown.size
+            shown = edge.filter { it.sourceId in present && it.targetId in present }
+            present.addAll(shown.map { it.id })
+        } while (shown.size != before)
+        return shown to edge.filter { it !in shown }
     }
 }
 

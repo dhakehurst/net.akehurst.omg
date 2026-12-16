@@ -38,6 +38,7 @@ import net.akehurst.omg.uml.v2_5_1.api.UML.Interactions.Lifeline
 import net.akehurst.omg.uml.v2_5_1.api.UML.Interactions.Message
 import net.akehurst.omg.uml.v2_5_1.api.UML.Interactions.MessageOccurrenceSpecification
 import net.akehurst.omg.uml.v2_5_1.api.UML.StateMachines.Pseudostate
+import net.akehurst.omg.uml.v2_5_1.api.UML.UseCases.Extend
 import net.akehurst.omg.uml.v2_5_1.api.UML.StateMachines.PseudostateKind
 import net.akehurst.omg.uml.v2_5_1.api.UML.StateMachines.State
 import net.akehurst.omg.uml.v2_5_1.api.UML.StateMachines.Transition
@@ -66,6 +67,8 @@ import net.akehurst.omg.uml.v2_5_1.api.UML_ModelFactory
  * - `transitionText` on Transition: 'trigger, ... [guard] / effect' (UML 14.2.4.9), and `kindText`: its kind;
  * - `communicationText` on Message: for the first message from one lifeline to another (in the order the messages are
  *   sent), the numbered messages between the two lifelines in that direction, one per line ('1: name'); '' for the others;
+ * - `noteText` on Constraint: the text of its note; for the condition of an Extend 'Condition: {...}' and
+ *   'extension point: ...' on two lines (UML 18.1.4), else '{specification}';
  * - `internalText` on State (a list): 'entry / b', 'do / b', 'exit / b', the internal transitions and the deferred triggers.
  */
 class UmlToDiagram(factory: UML_ModelFactory) : ModelToDiagram(
@@ -80,6 +83,7 @@ class UmlToDiagram(factory: UML_ModelFactory) : ModelToDiagram(
         addTextProperty("UML.StateMachines", "Transition", "transitionText", "the triggers, guard and effect as text") { e -> transitionText(e as Transition) }
         addTextProperty("UML.StateMachines", "Transition", "kindText", "the kind: 'external', 'internal' or 'local'") { e -> (e as Transition).kind?.name ?: "external" }
         addTextProperty("UML.Interactions", "Message", "communicationText", "the numbered messages from its sender to its receiver lifeline, on the first of them") { e -> communicationText(e as Message) }
+        addTextProperty("UML.CommonStructure", "Constraint", "noteText", "the text of the constraint's note") { e -> noteText(e as Constraint) }
         addTextListProperty("UML.StateMachines", "State", "internalText", "the entry, do and exit behaviors, internal transitions and deferred triggers") { e -> internalText(e as State) }
     }
 
@@ -136,6 +140,12 @@ class UmlToDiagram(factory: UML_ModelFactory) : ModelToDiagram(
     }
 
     private fun constraintText(c: Constraint?): String = c?.let { valueText(it.specification).ifEmpty { it.name.orEmpty() } }.orEmpty()
+
+    private fun noteText(c: Constraint): String = when (val owner = c.owner) {
+        is Extend -> "Condition: {${constraintText(c)}}" +
+            owner.extensionLocationOrderedSet.mapNotNull { it.name }.takeIf { it.isNotEmpty() }?.let { "\nextension point: ${it.joinToString(", ")}" }.orEmpty()
+        else -> "{${constraintText(c)}}"
+    }
 
     private fun triggerText(t: Trigger): String = when (val ev = t.event) {
         is SignalEvent -> ev.signal?.name ?: t.name.orEmpty()

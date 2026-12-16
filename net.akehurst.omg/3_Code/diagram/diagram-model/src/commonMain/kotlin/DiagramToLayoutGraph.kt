@@ -107,15 +107,29 @@ fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name):
 
     edge.groupBy { it.id }.filter { it.value.size > 1 }.keys.firstOrNull()?.let { error("Diagram '$name': more than one edge with id '$it'") }
     val busGroups = edge.associate { it.id to shapes.busGroup(it) }
-    edge.forEach { e ->
-        val s = graphOfNode[e.sourceId] ?: error("Edge '${e.id}': no node with id '${e.sourceId}'")
-        val t = graphOfNode[e.targetId] ?: error("Edge '${e.id}': no node with id '${e.targetId}'")
+    // an end may be another edge (e.g. a comment anchored to a relationship): place edges after the edges they end on
+    val edgeIds = edge.map { it.id }.toSet()
+    val nodeIds = graphOfNode.keys.toSet()
+    val ordered = mutableListOf<Edge>()
+    var rest = edge
+    while (rest.isNotEmpty()) {
+        val placed = ordered.map { it.id }.toSet()
+        val (ready, waiting) = rest.partition { e -> listOf(e.sourceId, e.targetId).all { it !in edgeIds || it in placed } }
+        if (ready.isEmpty()) error("Diagram '$name': edges end on each other in a cycle: ${waiting.map { it.id }}")
+        ordered += ready
+        rest = waiting
+    }
+    ordered.forEach { e ->
+        val s = graphOfNode[e.sourceId] ?: error("Edge '${e.id}': no node or edge with id '${e.sourceId}'")
+        val t = graphOfNode[e.targetId] ?: error("Edge '${e.id}': no node or edge with id '${e.targetId}'")
         val owner = lowestCommonGraph(s, t, parentOfGraph, root.id)
         graphById.getValue(owner).edges[e.id] = GraphLayoutCompoundEdge(
             id = e.id, sourceId = e.sourceId, targetId = e.targetId,
             // edges without a group get one of their own, so that they share no bus (null would share with other nulls)
             busGroup = busGroups[e.id] ?: "edge:${e.id}"
         )
+        check(e.id !in nodeIds) { "Diagram '$name': id '${e.id}' is both a node and an edge" }
+        graphOfNode[e.id] = owner // an edge ending on this edge is placed in this edge's graph or above
     }
 
     val routing = if (busGroups.values.any { it != null }) EdgeRouting.BUS else EdgeRouting.RECTILINEAR

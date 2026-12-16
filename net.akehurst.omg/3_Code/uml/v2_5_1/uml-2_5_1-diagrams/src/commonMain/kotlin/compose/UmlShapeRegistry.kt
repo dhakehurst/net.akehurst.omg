@@ -245,7 +245,7 @@ object UmlShapeRegistry : ShapeRegistry {
             "ExceptionHandler" -> ActivityDiagram.ExceptionHandlerEdge(label)
 
             "Include" -> UseCaseDiagram.IncludeEdge()
-            "Extend" -> UseCaseDiagram.ExtendEdge(condition = kw ?: "")
+            "Extend" -> UseCaseDiagram.ExtendEdge()
 
             "Transition" -> StateMachineDiagram.TransitionEdge(label)
 
