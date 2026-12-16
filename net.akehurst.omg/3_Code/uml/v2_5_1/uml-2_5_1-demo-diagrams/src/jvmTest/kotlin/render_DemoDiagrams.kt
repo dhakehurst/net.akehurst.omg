@@ -10,6 +10,7 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.use
 import net.akehurst.kotlin.compose.components.tree.TreeView
+import net.akehurst.omg.diagram.compose.DiagramFrame
 import net.akehurst.kotlin.compose.layout.graph.CompoundGraphLayoutView
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutViewState
 import net.akehurst.kotlin.compose.layout.ladder.LadderLayoutView
@@ -32,8 +33,8 @@ class render_DemoDiagrams {
                 MaterialTheme { Box(Modifier.fillMaxSize().background(Color.White)) { // white, not transparent, so the PNG reads on dark viewers
                     shown.graph?.let { CompoundGraphLayoutView(state = it, viewState = GraphLayoutViewState(), updateView = { _, _ -> }) }
                     shown.ladder?.let { LadderLayoutView(state = it, viewState = GraphLayoutViewState(), updateView = { _, _ -> }) }
-                    shown.tree?.let { TreeView(stateHolder = it) }
-                    shown.table?.let { TableModelView(table = it) }
+                    shown.tree?.let { DiagramFrame(shown.heading) { TreeView(stateHolder = it) } }
+                    shown.table?.let { DiagramFrame(shown.heading) { TableModelView(table = it) } }
                 }
             } }.use { scene ->
                 // a few frames, so that measuring, layout and the drawing of the laid out graph all happen

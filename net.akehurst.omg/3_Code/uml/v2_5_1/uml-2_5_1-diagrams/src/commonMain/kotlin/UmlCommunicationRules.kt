@@ -40,7 +40,7 @@ object UmlCommunicationRules {
             top relation InteractionToDiagram {
                 pivot n: String
                 domain uml i: Interaction { name == n  lifeline == i_ls  message == i_ms }
-                domain dgm d: Diagram { name == n  kind == 'CommunicationDiagram'  node == d_nodes  edge == d_edges }
+                domain dgm d: Diagram { name == n  kind == 'CommunicationDiagram'  frameKind == 'sd'  frameName == n  node == d_nodes  edge == d_edges }
                 where {
                     relate all LifelineToNode { uml := i_ls.map({it -> it}) dgm := d_nodes }
                     relate all MessagesToEdge {

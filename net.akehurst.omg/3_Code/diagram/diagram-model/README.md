@@ -27,6 +27,7 @@ val diagram = Diagram().apply {
 
 | Type | Use |
 |---|---|
+| `Framed` | `Diagram`, `Ladder`, `Tree` and `Table` carry a frame heading: `frameKind` and `frameName` (UML 2.5.1 Annex A, e.g. "sd Checkout", "pkg Shopping"; SysML v2.0 view-frame, e.g. "«view» Vehicles : GeneralView"); `frameHeading` joins them; empty means no heading |
 | `Diagram` | `name`, `kind`, the top-level `node`s and all `edge`s |
 | `Node` | A box-like shape. `child` nodes make it a container; `port` nodes sit on its border; `compartment`s are named lists of texts |
 | `Edge` | A line from `sourceId` to `targetId` (node or port ids), with an `EdgeEnd` (`decoration`, `label`) at each end |

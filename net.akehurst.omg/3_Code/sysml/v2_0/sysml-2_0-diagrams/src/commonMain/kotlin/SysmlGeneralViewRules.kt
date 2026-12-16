@@ -50,7 +50,7 @@ object SysmlGeneralViewRules {
             top relation PackageToDiagram {
                 pivot n: String
                 domain sysml p: Package { name == n  ownedMember == p_els }
-                domain dgm d: Diagram { name == n  kind == 'GeneralView'  node == d_nodes  edge == d_edges }
+                domain dgm d: Diagram { name == n  kind == 'GeneralView'  frameKind == '«view»'  frameName == n + ' : GeneralView'  node == d_nodes  edge == d_edges }
                 where {
                     // the members, and the parts and items they own, at any depth
                     relate all ElementToNode {

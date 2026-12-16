@@ -42,7 +42,7 @@ object UmlSequenceRules {
             top relation InteractionToLadder {
                 pivot n: String
                 domain uml i: Interaction { name == n  lifeline == i_ls  fragment == i_fs }
-                domain dgm l: Ladder { name == n  kind == 'SequenceDiagram'  rail == l_rails  step == l_steps  bar == l_bars  gate == l_gates }
+                domain dgm l: Ladder { name == n  kind == 'SequenceDiagram'  frameKind == 'sd'  frameName == n  rail == l_rails  step == l_steps  bar == l_bars  gate == l_gates }
                 where {
                     relate all LifelineToRail { uml := i_ls.map({it -> it}) dgm := l_rails }
                     relate all FragmentToStep {

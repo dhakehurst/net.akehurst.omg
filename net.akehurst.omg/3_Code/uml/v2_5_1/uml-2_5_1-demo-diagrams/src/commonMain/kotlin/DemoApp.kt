@@ -50,6 +50,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import net.akehurst.kotlin.compose.components.tree.TreeView
+import net.akehurst.omg.diagram.compose.DiagramFrame
 import net.akehurst.kotlin.compose.components.tree.TreeViewNode
 import net.akehurst.kotlin.compose.components.tree.TreeViewStateHolder
 import net.akehurst.kotlin.compose.layout.graph.CompoundGraphLayoutView
@@ -150,9 +151,9 @@ private fun DiagramCanvas(title: String, shown: DemoDiagramView, collapseVersion
                 modifier = Modifier.weight(1f).fillMaxSize()
             )
 
-            null != shown.tree -> TreeView(stateHolder = shown.tree, modifier = Modifier.weight(1f).fillMaxSize())
+            null != shown.tree -> DiagramFrame(shown.heading, Modifier.weight(1f).fillMaxSize()) { TreeView(stateHolder = shown.tree, modifier = Modifier.fillMaxSize()) }
 
-            null != shown.table -> TableModelView(table = shown.table, modifier = Modifier.weight(1f), lazy = true)
+            null != shown.table -> DiagramFrame(shown.heading, Modifier.weight(1f)) { TableModelView(table = shown.table, lazy = true) }
 
             else -> {
                 Text("The diagram could not be made:", style = MaterialTheme.typography.bodyMedium)
@@ -169,6 +170,8 @@ class DemoDiagramView(
     val tree: TreeViewStateHolder? = null,
     val table: Table? = null,
     val problems: List<String> = emptyList(),
+    /** The frame heading of the diagram (e.g. "pkg Shopping"), drawn round trees and tables. */
+    val heading: String = "",
 ) {
     val isMade: Boolean get() = null != graph || null != ladder || null != tree || null != table
 
@@ -182,7 +185,7 @@ class DemoDiagramView(
                     val res = umlToDiagram.transform(UmlSequenceRules.transform, listOf(read.element), read.idOf)
                     when (val l = res.ladders.firstOrNull()) {
                         null -> DemoDiagramView(problems = read.issues + res.issues.errors.map { it.toString() })
-                        else -> DemoDiagramView(ladder = l.toLadderLayoutState(UmlLadderShapeRegistry))
+                        else -> DemoDiagramView(ladder = l.toLadderLayoutState(UmlLadderShapeRegistry), heading = l.frameHeading)
                     }
                 }
 
@@ -194,7 +197,7 @@ class DemoDiagramView(
                             val nodes = t.toTreeViewNodes(UmlTreeShapes)
                             nodes.forEach { expand(it) }
                             h.updateItems(nodes)
-                        })
+                        }, heading = t.frameHeading)
                     }
                 }
 
@@ -202,7 +205,7 @@ class DemoDiagramView(
                     val res = umlToDiagram.transform(UmlTreeTableRules.attributeTable, listOf(read.element), read.idOf)
                     when (val t = res.tables.firstOrNull()) {
                         null -> DemoDiagramView(problems = read.issues + res.issues.errors.map { it.toString() })
-                        else -> DemoDiagramView(table = t)
+                        else -> DemoDiagramView(table = t, heading = t.frameHeading)
                     }
                 }
 
@@ -211,7 +214,7 @@ class DemoDiagramView(
                     val res = umlToDiagram.transform(rules, listOf(read.element), read.idOf)
                     when (val d = res.diagrams.firstOrNull()) {
                         null -> DemoDiagramView(problems = read.issues + res.issues.errors.map { it.toString() })
-                        else -> DemoDiagramView(graph = d.toCompoundGraphState(UmlShapeRegistry))
+                        else -> DemoDiagramView(graph = d.toCompoundGraphState(UmlShapeRegistry), heading = d.frameHeading)
                     }
                 }
             }

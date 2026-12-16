@@ -37,6 +37,7 @@ class test_UmlSequenceRules {
         res.ladders.forEach { println(it.dump()) }
         assertEquals(1, res.ladders.size)
         val l = res.ladders[0]
+        assertEquals("sd Checkout", l.frameHeading)
         assertEquals(listOf("customer", "shop", "payment"), l.rail.map { it.id })
         assertEquals(listOf("customer : Customer", "shop : Shop", "payment : PaymentService"), l.rail.map { it.label })
         assertEquals(listOf("loop1", "placeOrder", "checkStock", "alt1", "confirm"), l.step.map { it.id })

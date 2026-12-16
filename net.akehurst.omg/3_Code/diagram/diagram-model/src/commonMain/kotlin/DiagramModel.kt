@@ -28,9 +28,29 @@ import kotlinx.serialization.Serializable
  * The classes are deliberately simple and mutable, so that an agl-m2m transform can create and fill them
  * through [DiagramTypesDomain].
  */
+/**
+ * A diagram, ladder, tree or table that may be drawn in a frame with a heading in a tab at its top left
+ * (UML 2.5.1 Annex A: `[<kind>]<name>[<parameters>]`, e.g. "sd Checkout" or "pkg Shopping";
+ * SysML v2.0 8.2.3.26 view-frame: "«view» Name : ViewDefinition").
+ * The heading is [frameKind] and [frameName]; both empty means no heading.
+ */
+interface Framed {
+    /** The heading's kind, e.g. 'sd', 'pkg', 'stm' or '«view»'. */
+    var frameKind: String
+
+    /** The heading's name (and parameters), e.g. 'Checkout' or 'vehicle : GeneralView'. */
+    var frameName: String
+
+    /** The heading text, e.g. "sd Checkout"; empty when there is none. */
+    val frameHeading: String get() = listOf(frameKind, frameName).filter { it.isNotEmpty() }.joinToString(" ")
+}
+
 @Serializable
 @SerialName("Diagram")
-class Diagram {
+class Diagram : Framed {
+
+    override var frameKind: String = ""
+    override var frameName: String = ""
     /** Shown as the diagram's title. */
     var name: String = ""
 

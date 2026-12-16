@@ -49,7 +49,7 @@ object SysmlActionFlowViewRules {
             top relation SubjectToDiagram {
                 pivot n: String
                 domain sysml s: Type { name == n }
-                domain dgm d: Diagram { name == n  kind == 'ActionFlowView'  node == d_nodes  edge == d_edges }
+                domain dgm d: Diagram { name == n  kind == 'ActionFlowView'  frameKind == '«view»'  frameName == n + ' : ActionFlowView'  node == d_nodes  edge == d_edges }
                 where {
                     relate all ActionToNode {
                         sysml := List(s)

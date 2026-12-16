@@ -50,7 +50,7 @@ object UmlDiagramRules {
             top relation PackageToDiagram {
                 pivot n: String
                 domain uml p: Package { name == n  packagedElement == p_els }
-                domain dgm d: Diagram { name == n  kind == 'UML'  node == d_nodes  edge == d_edges }
+                domain dgm d: Diagram { name == n  kind == 'UML'  frameKind == 'pkg'  frameName == n  node == d_nodes  edge == d_edges }
                 where {
                     // the packaged elements, and the metaclasses extended by stereotypes (found from the extensions)
                     relate all ElementToNode {

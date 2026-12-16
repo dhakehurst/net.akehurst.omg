@@ -45,7 +45,7 @@ object SysmlBrowserGridRules {
             top relation PackageToTree {
                 pivot n: String
                 domain sysml p: Package { name == n  ownedMember == p_els }
-                domain dgm t: Tree { name == n  kind == 'BrowserView'  item == t_items }
+                domain dgm t: Tree { name == n  kind == 'BrowserView'  frameKind == '«view»'  frameName == n + ' : BrowserView'  item == t_items }
                 where {
                     relate all ElementToItem { sysml := p_els.map({it -> it}) dgm := t_items }
                 }
@@ -105,6 +105,8 @@ object SysmlBrowserGridRules {
                 domain dgm t: Table {
                     name == n
                     kind == 'GridView'
+                    frameKind == '«view»'
+                    frameName == n + ' : GridView'
                     column == List('Owner', 'Feature', 'Kind', 'Type', 'Composite')
                     row == t_rows
                 }

@@ -26,7 +26,10 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 @SerialName("Ladder")
-class Ladder {
+class Ladder : Framed {
+
+    override var frameKind: String = ""
+    override var frameName: String = ""
     /** Shown as the diagram's title. */
     var name: String = ""
 

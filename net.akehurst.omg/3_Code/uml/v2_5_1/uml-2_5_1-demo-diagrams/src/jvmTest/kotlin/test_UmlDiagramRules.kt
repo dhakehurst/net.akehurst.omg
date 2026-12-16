@@ -40,6 +40,7 @@ class test_UmlDiagramRules {
     @Test
     fun package_diagram() {
         val d = run(DemoDiagrams.packageDiagram)
+        assertEquals("pkg ${d.name}", d.frameHeading)
         assertEquals(setOf("Catalog", "Orders", "Payments", "Offers"), d.node.map { it.label }.toSet())
         assertEquals(listOf("Dependency", "PackageImport", "PackageImport", "PackageMerge"), d.edge.map { it.shape }.sorted())
     }

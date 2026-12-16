@@ -25,7 +25,10 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 @SerialName("Tree")
-class Tree {
+class Tree : Framed {
+
+    override var frameKind: String = ""
+    override var frameName: String = ""
     var name: String = ""
     var kind: String = ""
 
@@ -53,7 +56,10 @@ class TreeItem : DiagramElement() {
  */
 @Serializable
 @SerialName("Table")
-class Table {
+class Table : Framed {
+
+    override var frameKind: String = ""
+    override var frameName: String = ""
     var name: String = ""
     var kind: String = ""
 

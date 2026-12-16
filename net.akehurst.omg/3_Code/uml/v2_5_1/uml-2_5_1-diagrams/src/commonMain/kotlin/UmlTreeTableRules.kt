@@ -62,7 +62,7 @@ object UmlTreeTableRules {
             top relation PackageToTree {
                 pivot n: String
                 domain uml p: Package { name == n  packagedElement == p_els }
-                domain dgm t: Tree { name == n  kind == 'Containment'  item == t_items }
+                domain dgm t: Tree { name == n  kind == 'Containment'  frameKind == 'pkg'  frameName == n  item == t_items }
                 where {
                     relate all ElementToItem { uml := p_els.map({it -> it}) dgm := t_items }
                 }
@@ -111,6 +111,8 @@ object UmlTreeTableRules {
                 domain dgm t: Table {
                     name == n
                     kind == 'Attributes'
+                    frameKind == 'pkg'
+                    frameName == n
                     column == List('Classifier', 'Attribute', 'Type', 'Multiplicity', 'Aggregation')
                     row == t_rows
                 }

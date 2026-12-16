@@ -70,6 +70,8 @@ object DiagramTypesDomain {
                 constructor_ { execution { Diagram() } }
                 propertyOfWithBinding<Diagram, Any?>(setOf(CMP, VAR, STR), "name", "String", accessor = { s: Diagram -> s.name }, mutator = { s: Diagram, v: Any? -> s.name = (v as? String) ?: "" })
                 propertyOfWithBinding<Diagram, Any?>(setOf(CMP, VAR, STR), "kind", "String", accessor = { s: Diagram -> s.kind }, mutator = { s: Diagram, v: Any? -> s.kind = (v as? String) ?: "" })
+                propertyOfWithBinding<Diagram, Any?>(setOf(CMP, VAR, STR), "frameKind", "String", accessor = { s: Diagram -> s.frameKind }, mutator = { s: Diagram, v: Any? -> s.frameKind = (v as? String) ?: "" })
+                propertyOfWithBinding<Diagram, Any?>(setOf(CMP, VAR, STR), "frameName", "String", accessor = { s: Diagram -> s.frameName }, mutator = { s: Diagram, v: Any? -> s.frameName = (v as? String) ?: "" })
                 propertyOfWithBinding<Diagram, Any?>(setOf(CMP, VAR, STR), "node", "List", accessor = { s: Diagram -> s.node }, mutator = { s: Diagram, v: Any? -> s.node = (v as? Collection<*>)?.filterIsInstance<Node>() ?: emptyList() }) { typeArgument("Node") }
                 propertyOfWithBinding<Diagram, Any?>(setOf(CMP, VAR, STR), "edge", "List", accessor = { s: Diagram -> s.edge }, mutator = { s: Diagram, v: Any? -> s.edge = (v as? Collection<*>)?.filterIsInstance<Edge>() ?: emptyList() }) { typeArgument("Edge") }
             }
@@ -109,6 +111,8 @@ object DiagramTypesDomain {
                 constructor_ { execution { Ladder() } }
                 propertyOfWithBinding<Ladder, Any?>(setOf(CMP, VAR, STR), "name", "String", accessor = { s: Ladder -> s.name }, mutator = { s: Ladder, v: Any? -> s.name = (v as? String) ?: "" })
                 propertyOfWithBinding<Ladder, Any?>(setOf(CMP, VAR, STR), "kind", "String", accessor = { s: Ladder -> s.kind }, mutator = { s: Ladder, v: Any? -> s.kind = (v as? String) ?: "" })
+                propertyOfWithBinding<Ladder, Any?>(setOf(CMP, VAR, STR), "frameKind", "String", accessor = { s: Ladder -> s.frameKind }, mutator = { s: Ladder, v: Any? -> s.frameKind = (v as? String) ?: "" })
+                propertyOfWithBinding<Ladder, Any?>(setOf(CMP, VAR, STR), "frameName", "String", accessor = { s: Ladder -> s.frameName }, mutator = { s: Ladder, v: Any? -> s.frameName = (v as? String) ?: "" })
                 propertyOfWithBinding<Ladder, Any?>(setOf(CMP, VAR, STR), "rail", "List", accessor = { s: Ladder -> s.rail }, mutator = { s: Ladder, v: Any? -> s.rail = (v as? Collection<*>)?.filterIsInstance<Rail>() ?: emptyList() }) { typeArgument("Rail") }
                 propertyOfWithBinding<Ladder, Any?>(setOf(CMP, VAR, STR), "step", "List", accessor = { s: Ladder -> s.step }, mutator = { s: Ladder, v: Any? -> s.step = (v as? Collection<*>)?.filterIsInstance<Step>() ?: emptyList() }) { typeArgument("Step") }
                 propertyOfWithBinding<Ladder, Any?>(setOf(CMP, VAR, STR), "bar", "List", accessor = { s: Ladder -> s.bar }, mutator = { s: Ladder, v: Any? -> s.bar = (v as? Collection<*>)?.filterIsInstance<LadderBar>() ?: emptyList() }) { typeArgument("LadderBar") }
@@ -147,6 +151,8 @@ object DiagramTypesDomain {
                 constructor_ { execution { Tree() } }
                 propertyOfWithBinding<Tree, Any?>(setOf(CMP, VAR, STR), "name", "String", accessor = { s: Tree -> s.name }, mutator = { s: Tree, v: Any? -> s.name = (v as? String) ?: "" })
                 propertyOfWithBinding<Tree, Any?>(setOf(CMP, VAR, STR), "kind", "String", accessor = { s: Tree -> s.kind }, mutator = { s: Tree, v: Any? -> s.kind = (v as? String) ?: "" })
+                propertyOfWithBinding<Tree, Any?>(setOf(CMP, VAR, STR), "frameKind", "String", accessor = { s: Tree -> s.frameKind }, mutator = { s: Tree, v: Any? -> s.frameKind = (v as? String) ?: "" })
+                propertyOfWithBinding<Tree, Any?>(setOf(CMP, VAR, STR), "frameName", "String", accessor = { s: Tree -> s.frameName }, mutator = { s: Tree, v: Any? -> s.frameName = (v as? String) ?: "" })
                 propertyOfWithBinding<Tree, Any?>(setOf(CMP, VAR, STR), "item", "List", accessor = { s: Tree -> s.item }, mutator = { s: Tree, v: Any? -> s.item = (v as? Collection<*>)?.filterIsInstance<TreeItem>() ?: emptyList() }) { typeArgument("TreeItem") }
             }
             data("TreeItem", implementation = TreeItem::class) {
@@ -158,6 +164,8 @@ object DiagramTypesDomain {
                 constructor_ { execution { Table() } }
                 propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "name", "String", accessor = { s: Table -> s.name }, mutator = { s: Table, v: Any? -> s.name = (v as? String) ?: "" })
                 propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "kind", "String", accessor = { s: Table -> s.kind }, mutator = { s: Table, v: Any? -> s.kind = (v as? String) ?: "" })
+                propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "frameKind", "String", accessor = { s: Table -> s.frameKind }, mutator = { s: Table, v: Any? -> s.frameKind = (v as? String) ?: "" })
+                propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "frameName", "String", accessor = { s: Table -> s.frameName }, mutator = { s: Table, v: Any? -> s.frameName = (v as? String) ?: "" })
                 // a plain String is a TEXT column
                 propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "column", "List", accessor = { s: Table -> s.column }, mutator = { s: Table, v: Any? -> s.column = (v as? Collection<*>)?.mapNotNull { c -> toColumn(c) } ?: emptyList() }) { typeArgument("TableColumn") }
                 propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "row", "List", accessor = { s: Table -> s.row }, mutator = { s: Table, v: Any? -> s.row = (v as? Collection<*>)?.filterIsInstance<TableRow>() ?: emptyList() }) { typeArgument("TableRow") }
