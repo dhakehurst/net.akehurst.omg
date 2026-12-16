@@ -175,7 +175,8 @@ model in XMI (`DemoDiagrams`):
      anchored on its arrow, as in UML 18.1.4; a state machine shows its states, the regions only when there are more than one,
      entry and exit points as border ports, internal transitions in the state's internal compartment; in an activity,
      a CallBehaviorAction that calls an Interaction is drawn as a 'ref' frame, which makes an interaction overview);
-   - `UmlSequenceRules`: an interaction to a `Ladder`;
+   - `UmlSequenceRules`: an interaction to a `Ladder` (formal and fragment gates become `LadderGate`s; a found or lost
+     message has an empty source or target; the `Sequence gates` example is not drawn yet, see the diagram-model README);
    - `UmlCommunicationRules`: an interaction to a `Diagram` drawn as a communication diagram (lifelines as nodes;
      one line per sender/receiver direction, arrowhead and numbered messages at the receiver; self messages are in the
      model but layout-graph does not draw them here yet);
