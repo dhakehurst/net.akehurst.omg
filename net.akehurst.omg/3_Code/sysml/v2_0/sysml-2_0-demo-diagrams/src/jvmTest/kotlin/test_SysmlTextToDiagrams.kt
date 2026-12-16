@@ -16,6 +16,11 @@
 
 package net.akehurst.omg.sysml.v2_0.demo
 
+import net.akehurst.language.agl.semanticAnalyser.contextFromTypesDomain
+import net.akehurst.language.agl.simple.SemanticAnalyserSimple
+import net.akehurst.language.agl.simple.contextAsmSimple
+import net.akehurst.language.api.processor.CrossReferenceString
+import net.akehurst.language.reference.asm.CrossReferenceDomainDefault
 import net.akehurst.language.agl.Agl
 import net.akehurst.language.agl.processor.ProcessResultDefault
 import net.akehurst.language.agl.processor.contextFromGrammarAndTypesDomain
@@ -41,7 +46,7 @@ import kotlin.test.assertTrue
 
 /**
  * SysML v2 text, parsed into SysML objects (see sysml-2_0-agl-types test_SysMLText_toOmgObjects), shown in the General
- * and Interconnection views. References are not resolved yet, so types and connection ends are missing from the diagrams.
+ * and Interconnection views. AGL's reference resolver (SysML + KerML references) resolves the names of types and connection ends.
  */
 class test_SysmlTextToDiagrams {
 
@@ -60,9 +65,19 @@ class test_SysmlTextToDiagrams {
                 val trs = p.transformDomain.findNamespaceOrNull(tg.namespace.qualifiedName)!!.findOwnedDefinitionOrNull(tg.name)!!
                 ProcessResultDefault(SyntaxAnalyserSimple(p.typesDomain, p.transformDomain, trs.qualifiedName, ObjectMappingPolicy.reflection(p.typesDomain, IssueHolder(LanguageProcessorPhase.SYNTAX_ANALYSIS))))
             }
+            crossReferenceResolver { p ->
+                val ctx = contextFromTypesDomain(p.typesDomain)
+                val kerml = CrossReferenceDomainDefault.fromString(ctx, CrossReferenceString(File(dir, "kerml-references.agl-ref").readText()))
+                val res = CrossReferenceDomainDefault.fromString(ctx, CrossReferenceString(File(dir, "references.agl-ref").readText()))
+                kerml.asm?.let { res.asm?.merge(it) }
+                res
+            }
+            semanticAnalyserResolver { p ->
+                ProcessResultDefault(SemanticAnalyserSimple(p.typesDomain, p.crossReferenceDomain, ObjectMappingPolicy.reflection(p.typesDomain, IssueHolder(LanguageProcessorPhase.SEMANTIC_ANALYSIS))))
+            }
         }
         val pres = Agl.processorFromString(File(dir, "grammar.agl-grm").readText(), config)
-        val result = pres.processor!!.process(text, Agl.options { semanticAnalysis { enabled(false) } })
+        val result = pres.processor!!.process(text, Agl.options { semanticAnalysis { sentenceContext(contextAsmSimple()) } })
         return result.asm!!.root.single() as Namespace
     }
 
@@ -86,25 +101,10 @@ class test_SysmlTextToDiagrams {
         }
     """.trimIndent()
 
-    /**
-     * What the textual notation implies and the asm-transform does not set: an owned Specialization's 'specific' is its
-     * owning Type. (Here only as a test workaround; it belongs with reference resolution.)
-     */
-    private fun setImpliedSpecifics(e: Element) {
-        e.ownedRelationshipOrderedSet.forEach { r ->
-            if (r is net.akehurst.omg.sysml.v2_0.api.KerML.Core.Types.Specialization && null == r.specificReference.resolved && e is net.akehurst.omg.sysml.v2_0.api.KerML.Core.Types.Type) {
-                net.akehurst.omg.sysml.v2_0.agl.types.SysMLTypesMutation.setReference(r.specificReference as net.akehurst.kotlinx.utils.Reference<Any, net.akehurst.omg.sysml.v2_0.api.KerML.Core.Types.Type>, e) { it as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Types.Type? }
-            }
-            r.ownedRelatedElementOrderedSet.forEach { setImpliedSpecifics(it) }
-        }
-    }
-
-    // the views read the types of features and the ends of connections, which need resolved references (not done yet)
-    @kotlin.test.Ignore
+    // the views read the types of features and the ends of connections, which need the resolved references
     @Test
-    fun vehicles_general_and_interconnection_views() {
+    fun vehicles_general_view() {
         val root = parse(vehiclesText)
-        setImpliedSpecifics(root)
         val vehicles = root.owned().single()
         val toDiagram = SysmlToDiagram(factory)
         val idOf = { e: Any -> (e as Element).let { it.qualifiedName ?: it._identity.toString() } }
@@ -115,7 +115,19 @@ class test_SysmlTextToDiagrams {
         assertEquals(1, gv.diagrams.size)
         val labels = gv.diagrams[0].allNode.map { it.label }
         assertTrue(listOf("Engine", "Tank", "Vehicle").all { it in labels }, "$labels")
+        // the types of the parts are resolved
+        assertTrue(listOf("engine : Engine", "tank : Tank").all { it in labels }, "$labels")
+    }
 
+    // the connection ends ('tank.fuelOut') are ReferenceSubsettings whose referencedFeature (the owned feature chain) is not set
+    // by the asm-transform, so the connector's related features cannot be computed
+    @kotlin.test.Ignore
+    @Test
+    fun vehicles_interconnection_view() {
+        val root = parse(vehiclesText)
+        val vehicles = root.owned().single()
+        val toDiagram = SysmlToDiagram(factory)
+        val idOf = { e: Any -> (e as Element).let { it.qualifiedName ?: it._identity.toString() } }
         val vehicle = vehicles.owned().first { it.declaredName == "Vehicle" }
         val iv = toDiagram.transform(SysmlInterconnectionViewRules.transform, listOf(vehicle), idOf)
         println("interconnection view m2m issues: ${iv.issues}")
