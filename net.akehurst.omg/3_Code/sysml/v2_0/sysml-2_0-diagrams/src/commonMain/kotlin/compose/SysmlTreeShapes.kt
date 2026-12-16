@@ -16,7 +16,7 @@
 
 package net.akehurst.omg.sysml.v2_0.diagrams.compose
 
-import net.akehurst.omg.diagram.IconTreeShapes
+import net.akehurst.omg.diagram.compose.IconTreeShapes
 import net.akehurst.omg.diagram.compose.TreeIcon
 
 /** Browser View items: a symbol for the item shape made by SysmlBrowserGridRules.browserView, then keyword and label. */

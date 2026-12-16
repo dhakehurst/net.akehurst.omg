@@ -15,8 +15,11 @@
  */
 
 
-package net.akehurst.omg.diagram
+package net.akehurst.omg.diagram.compose
 
+import net.akehurst.omg.diagram.Diagram
+import net.akehurst.omg.diagram.Edge
+import net.akehurst.omg.diagram.Node
 import androidx.compose.runtime.Composable
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeContent
 import kotlin.test.Test

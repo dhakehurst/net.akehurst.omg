@@ -15,8 +15,12 @@
  */
 
 
-package net.akehurst.omg.diagram
+package net.akehurst.omg.diagram.compose
 
+import net.akehurst.omg.diagram.Table
+import net.akehurst.omg.diagram.TableRow
+import net.akehurst.omg.diagram.Tree
+import net.akehurst.omg.diagram.TreeItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -51,8 +55,6 @@ import androidx.compose.ui.unit.dp
 import net.akehurst.kotlin.compose.components.table.TableState
 import net.akehurst.kotlin.compose.components.table.TableView
 import net.akehurst.kotlin.compose.components.tree.TreeViewNode
-import net.akehurst.omg.diagram.compose.TreeIcon
-import net.akehurst.omg.diagram.compose.TreeIconView
 
 /** Draws the items of a [Tree] by their shape names. */
 fun interface TreeShapeRegistry {

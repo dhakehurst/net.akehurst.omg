@@ -60,10 +60,10 @@ import net.akehurst.kotlin.compose.layout.graph.toggleCollapsed
 import net.akehurst.kotlin.compose.layout.ladder.LadderLayoutState
 import net.akehurst.kotlin.compose.layout.ladder.LadderLayoutView
 import net.akehurst.omg.diagram.Table
-import net.akehurst.omg.diagram.TableModelView
-import net.akehurst.omg.diagram.toCompoundGraphState
-import net.akehurst.omg.diagram.toTreeViewNodes
-import net.akehurst.omg.diagram.toLadderLayoutState
+import net.akehurst.omg.diagram.compose.TableModelView
+import net.akehurst.omg.diagram.compose.toCompoundGraphState
+import net.akehurst.omg.diagram.compose.toTreeViewNodes
+import net.akehurst.omg.diagram.compose.toLadderLayoutState
 import net.akehurst.omg.uml.v2_5_1.diagrams.compose.UmlLadderShapeRegistry
 import net.akehurst.omg.uml.v2_5_1.diagrams.compose.UmlShapeRegistry
 import net.akehurst.omg.uml.v2_5_1.diagrams.compose.UmlTreeShapes

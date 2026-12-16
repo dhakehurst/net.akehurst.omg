@@ -1,26 +1,15 @@
 plugins {
     id("project-conventions")
-    alias(libs.plugins.compose)
-    alias(libs.plugins.kotlin.compose)
 }
 
+// The diagram, ladder, tree, table and document model classes and their AGL types (no Compose).
+// The Compose views of these models are in diagram-compose.
 kotlin {
     sourceSets {
         commonMain {
             dependencies {
                 api(libs.nal.agl.processor)
-                api(libs.nak.compose.layout.graph)
-                api(libs.nak.compose.components)
                 api(libs.kotlinx.datetime)
-                implementation(compose.ui)
-                implementation(compose.foundation)
-                implementation(compose.material3)
-            }
-        }
-        jvmTest {
-            dependencies {
-                // off screen rendering (ImageComposeScene) of the Compose views in tests
-                implementation(compose.desktop.currentOs)
             }
         }
     }

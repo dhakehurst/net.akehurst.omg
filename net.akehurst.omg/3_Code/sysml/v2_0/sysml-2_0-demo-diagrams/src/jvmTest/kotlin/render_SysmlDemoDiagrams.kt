@@ -33,7 +33,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import net.akehurst.kotlin.compose.components.tree.TreeView
-import net.akehurst.omg.diagram.TableModelView
+import net.akehurst.omg.diagram.compose.TableModelView
 import net.akehurst.kotlin.compose.layout.ladder.LadderLayoutView
 
 /** Writes each example view as a PNG to `<java.io.tmpdir>/sysml-demo-diagrams`. */

@@ -13,7 +13,7 @@ kotlin {
                 implementation(compose.material3)
                 implementation(libs.material.icons.core)
                 api(libs.nak.compose.layout.graph)
-                api(project(":diagram-model"))
+                api(project(":diagram-compose"))
                 api(project(":uml-2_5_1-agl-types"))
             }
         }

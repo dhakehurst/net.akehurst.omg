@@ -16,7 +16,7 @@
 
 package net.akehurst.omg.uml.v2_5_1.diagrams.compose
 
-import net.akehurst.omg.diagram.IconTreeShapes
+import net.akehurst.omg.diagram.compose.IconTreeShapes
 import net.akehurst.omg.diagram.compose.TreeIcon
 
 /** Containment tree items: a symbol for the item's metaclass (its shape, see UmlTreeTableRules), then keyword and label. */

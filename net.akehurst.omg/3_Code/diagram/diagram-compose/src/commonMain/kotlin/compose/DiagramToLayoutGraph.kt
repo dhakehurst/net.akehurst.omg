@@ -15,11 +15,14 @@
  */
 
 
-package net.akehurst.omg.diagram
+package net.akehurst.omg.diagram.compose
 
+import net.akehurst.omg.diagram.Diagram
+import net.akehurst.omg.diagram.DiagramElement
+import net.akehurst.omg.diagram.Edge
+import net.akehurst.omg.diagram.Node
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextAlign
-import net.akehurst.omg.diagram.compose.DiagramText
 import net.akehurst.kotlin.compose.layout.graph.EdgeRouting
 import net.akehurst.kotlin.compose.layout.graph.FlowSide
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutCompoundEdge

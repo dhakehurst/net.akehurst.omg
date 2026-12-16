@@ -57,22 +57,14 @@ import net.akehurst.omg.diagram.Diagram
 import net.akehurst.omg.diagram.DiagramBlock
 import net.akehurst.omg.diagram.Document
 import net.akehurst.omg.diagram.Ladder
-import net.akehurst.omg.diagram.LadderShapeRegistry
 import net.akehurst.omg.diagram.ListBlock
 import net.akehurst.omg.diagram.PageBreak
 import net.akehurst.omg.diagram.Paragraph
-import net.akehurst.omg.diagram.PlainTreeShapes
 import net.akehurst.omg.diagram.Section
-import net.akehurst.omg.diagram.ShapeRegistry
 import net.akehurst.omg.diagram.TableBlock
-import net.akehurst.omg.diagram.TableModelView
 import net.akehurst.omg.diagram.TableOfContents
 import net.akehurst.omg.diagram.TextRun
 import net.akehurst.omg.diagram.Tree
-import net.akehurst.omg.diagram.TreeShapeRegistry
-import net.akehurst.omg.diagram.toCompoundGraphState
-import net.akehurst.omg.diagram.toLadderLayoutState
-import net.akehurst.omg.diagram.toTreeViewNodes
 
 /**
  * Draws the diagram of a [DiagramBlock]: gives the content for a diagram object, or null when this renderer does not
