@@ -25,7 +25,7 @@ class test_UmlDiagramRules {
         res.diagrams.forEach { println(it.dump()) }
         assertEquals(1, res.diagrams.size)
         val d = res.diagrams[0]
-        val ids = d.allNode.map { it.id }.toSet()
+        val ids = (d.allNode.map { it.id } + d.edge.map { it.id }).toSet()
         d.edge.forEach { e -> assertTrue(e.sourceId in ids && e.targetId in ids, "edge ends not in diagram: ${e.id}") }
         return d
     }

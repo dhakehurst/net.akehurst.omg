@@ -302,11 +302,51 @@ format PropertyGetterSglCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
             }
             else -> ''
         }
+        // a single-valued property also keeps its opposite end in step (as the collections do);
+        // the guards stop the two ends from setting each other again; setOpposite leaves an opposite whose type a
+        // subclass narrows by redefinition alone (see SubsetExt in FactoryRam)
+        oppRemovals := when {
+            hasStoredOpposite -> when {
+                opposite.isSingle -> when {
+                    opposite.isReference -> "old?.let { if (it.${opposite.validName} == this) it.${opposite.validName}Reference.mutable.clear() }"
+                    opposite.isComposite -> "old?.let { if (it.${opposite.validName} == this) it.${opposite.validName}Value.mutable.set(null) }"
+                    else -> 'ERROR'
+                }
+                opposite.isCollection -> when {
+                    opposite.isReference -> "old?.let { it.${opposite.validName}Reference.removeIfStored(ReferenceImmutable(this._identity, this)) }"
+                    opposite.isComposite -> "old?.let { it.${opposite.validName}.removeIfStored(this) }"
+                    else -> 'ERROR'
+                }
+                else -> 'ERROR'
+            }
+            else -> ''
+        }
+        oppAdditions := when {
+            hasStoredOpposite -> when {
+                opposite.isSingle -> when {
+                    opposite.isReference -> "new?.let { if (it.${opposite.validName} != this) it.${opposite.validName}Reference.setOpposite(this._identity, this) }"
+                    opposite.isComposite -> "new?.let { if (it.${opposite.validName} != this) it.${opposite.validName}Value.setOpposite(this) }"
+                    else -> 'ERROR'
+                }
+                opposite.isCollection -> when {
+                    opposite.isReference -> "new?.let { if (this !in it.${opposite.validName}) it.${opposite.validName}Reference.addIfStored(ReferenceImmutable(this._identity, this)) }"
+                    opposite.isComposite -> "new?.let { if (this !in it.${opposite.validName}) it.${opposite.validName}.addIfStored(this) }"
+                    else -> 'ERROR'
+                }
+                else -> 'ERROR'
+            }
+            else -> ''
+        }
         onChanged := when {
             hasStoredOpposite or isSubsettingStored or isSubsettedStored -> "
                 { old, new ->
+                    // setting the same value again (e.g. from the other end or a subset) changes nothing
+                    if (old !== new) {
                     $subsetRemovals
+                    $oppRemovals
                     $subsetAdditions
+                    $oppAdditions
+                    }
                 }
             "
             else -> ''
@@ -401,11 +441,51 @@ format PropertyGetterSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
             }
             else -> ''
         }
+        // a single-valued property also keeps its opposite end in step (as the collections do);
+        // the guards stop the two ends from setting each other again; setOpposite leaves an opposite whose type a
+        // subclass narrows by redefinition alone (see SubsetExt in FactoryRam)
+        oppRemovals := when {
+            hasStoredOpposite -> when {
+                opposite.isSingle -> when {
+                    opposite.isReference -> "old.resolved?.let { if (it.${opposite.validName} == this) it.${opposite.validName}Reference.mutable.clear() }"
+                    opposite.isComposite -> "old.resolved?.let { if (it.${opposite.validName} == this) it.${opposite.validName}Value.mutable.set(null) }"
+                    else -> 'ERROR'
+                }
+                opposite.isCollection -> when {
+                    opposite.isReference -> "old.resolved?.let { it.${opposite.validName}Reference.removeIfStored(ReferenceImmutable(this._identity, this)) }"
+                    opposite.isComposite -> "old.resolved?.let { it.${opposite.validName}.removeIfStored(this) }"
+                    else -> 'ERROR'
+                }
+                else -> 'ERROR'
+            }
+            else -> ''
+        }
+        oppAdditions := when {
+            hasStoredOpposite -> when {
+                opposite.isSingle -> when {
+                    opposite.isReference -> "new.resolved?.let { if (it.${opposite.validName} != this) it.${opposite.validName}Reference.setOpposite(this._identity, this) }"
+                    opposite.isComposite -> "new.resolved?.let { if (it.${opposite.validName} != this) it.${opposite.validName}Value.setOpposite(this) }"
+                    else -> 'ERROR'
+                }
+                opposite.isCollection -> when {
+                    opposite.isReference -> "new.resolved?.let { if (this !in it.${opposite.validName}) it.${opposite.validName}Reference.addIfStored(ReferenceImmutable(this._identity, this)) }"
+                    opposite.isComposite -> "new.resolved?.let { if (this !in it.${opposite.validName}) it.${opposite.validName}.addIfStored(this) }"
+                    else -> 'ERROR'
+                }
+                else -> 'ERROR'
+            }
+            else -> ''
+        }
         onChanged := when {
             hasStoredOpposite or isSubsettingStored or isSubsettedStored -> "
                 onChanged = { old, new ->
+                    // the same key again (set again, or now resolved) removes nothing
+                    if (old.reference != new.reference) {
                     $subsetRemovals
+                    $oppRemovals
+                    }
                     $subsetAdditions
+                    $oppAdditions
                 }
             "
             else -> ''
@@ -890,6 +970,7 @@ format RamPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE
         import ${TARGET_PACKAGE}.ram.SubsetExt.setIfInstance
         import ${TARGET_PACKAGE}.ram.SubsetExt.addIfStored
         import ${TARGET_PACKAGE}.ram.SubsetExt.removeIfStored
+        import ${TARGET_PACKAGE}.ram.SubsetExt.setOpposite
 
         $[allNormalisedAttribute sep $EOL via PropertyKClass]
         $[unionImpls sep $EOL via PropertyKClass]
