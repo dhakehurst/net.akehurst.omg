@@ -24,7 +24,7 @@ Maven repository (see the [root README](../../../../README.md#using)).
 | `uml-2_5_1-ram` | Generated: in-memory classes that implement the api, created by `UML_ModelFactoryRam` |
 | `uml-2_5_1-agl-types` | Generated: `UMLTypesDomain`, the AGL types of UML, bound to the ram classes, so that AGL expressions and agl-m2m transforms can read, create and set UML objects |
 | `uml-2_5_1-xmi` | Reads UML 2.5.1 models (not metamodels) from XMI into the ram classes (through `UML_ModelReflective`), with stereotype applications |
-| `uml-2_5_1-diagrams` | UML diagrams: the agl-m2m transforms from UML to the generic [diagram model](../../diagram/diagram-model/README.md) (`UmlToDiagram`, `UmlDiagramRules`, `UmlSequenceRules`, `UmlTreeTableRules`, `UmlDocumentRules`; package `net.akehurst.omg.uml.v2_5_1.diagrams`) and the Compose shapes that draw them (`UmlShapeRegistry`, `UmlLadderShapeRegistry`; package `...diagrams.compose`) |
+| `uml-2_5_1-diagrams` | UML diagrams: the agl-m2m transforms from UML to the generic [diagram model](../../diagram/diagram-model/README.md) (`UmlToDiagram`, `UmlDiagramRules`, `UmlSequenceRules`, `UmlTreeTableRules`, `UmlDocumentRules`; package `net.akehurst.omg.uml.v2_5_1.diagrams`) and the Compose shapes that draw them, built on [diagram-compose](../../diagram/diagram-compose/README.md) (`UmlShapeRegistry`, `UmlLadderShapeRegistry`; package `...diagrams.compose`) |
 | `uml-2_5_1-demo-diagrams` | Demo: one diagram per UML diagram type, made from example XMI by an agl-m2m transform. Not published |
 
 The generated code is not checked in; see [the templates](../../_templates/README.md) for what is generated.

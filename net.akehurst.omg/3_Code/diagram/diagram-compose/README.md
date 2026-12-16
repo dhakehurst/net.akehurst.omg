@@ -1,0 +1,33 @@
+# diagram-compose
+
+Compose views of the [diagram-model](../diagram-model/README.md) classes: the conversion of diagrams and ladders to the
+`layout-graph` views, the tree and table views, the document view, and the shapes shared by the UML and SysML shape
+registries. Code that only builds or reads the models does not need this module; use diagram-model alone.
+
+The module has the group `net.akehurst.omg`. Its classes keep the Kotlin packages they had when they were part of
+diagram-model: `net.akehurst.omg.diagram` (conversions, registries, `TableModelView`) and
+`net.akehurst.omg.diagram.compose` (shapes, tree icons, `DocumentModelView`). It depends on (`api`) diagram-model,
+so it brings the model classes with it.
+
+```kotlin
+val diagram: Diagram = ...                                    // made by hand or by a ModelToDiagram transform
+val state = diagram.toCompoundGraphState(UmlShapeRegistry)   // for layout-graph's CompoundGraphLayoutView
+```
+
+## Contents
+
+| Type | Use |
+|---|---|
+| `ShapeRegistry` | Turns a node's `shape` name into Compose content, and an edge's into a line style; `incomingSides` / `outgoingSides` limit where edge ends attach to a node (layout-graph `FlowSide`, e.g. fork/join bars take edges only on their long sides; needs compose inwork-2.4.10 4e399ba or later); `busGroup` draws edges of one group that meet a node on the same side as one tree (layout-graph BUS routing, used when any edge has a group), e.g. UML generalisations in the shared target style |
+| `Diagram.toCompoundGraphState` | Converts a diagram for the `layout-graph` view: containers become nested graphs, ports become border nodes; fails if a node, port or edge id is used twice |
+| `Ladder.toLadderLayoutState` | Converts a ladder for the `layout-graph` ladder view (`LadderLayoutView`), drawing rails, steps and fragments with a `LadderShapeRegistry` |
+| `Tree.toTreeViewNodes` | Converts a tree to the nodes of the `components` `TreeView`; items are drawn with a `TreeShapeRegistry` (default: keywords and label; `IconTreeShapes` adds a small symbol, a `TreeIcon`, before each item, as `UmlTreeShapes` and `SysmlTreeShapes` do) |
+| `TableModelView` | Shows a table with the `components` `TableView`: a header row with a thick line under it, each column as wide as its widest text, NUMBER and INTEGER columns right aligned; click a heading to sort by its values; `onRowClick` gives the clicked row. Colours come from the current `MaterialTheme` (`TableModelDefaults.colors()`: header `surfaceVariant` with `onSurfaceVariant` text, the line under it `outline`, cell borders `outlineVariant`, row text the content colour), so it can be read in light and dark themes; pass `colors` to change them. `lazy = true` composes only the rows on screen and keeps the header in place while the rows scroll (give the table a bounded height; not in a vertically scrolling parent) |
+| `compose.DocumentModelView` | Shows a document with Compose only (no platform views, so the same content can be drawn off screen to an image, SVG or PDF): numbered headings, styled runs, lists, tables, a table of contents; diagrams through `DocumentDiagramRenderers` (`graph`, `ladder`, `tree`, or your own `DocumentDiagramRenderer`); charts through a `chart` renderer given by the caller (the module has no chart library); `onElementClick` gets the id of a clicked linked run or table row |
+| `compose` package | Shapes shared by the language shape registries: `DiagramStyle`, `DiagramText`, `DiagramEdgeSymbols` (arrow heads, triangles, diamonds), `PortSquare` (a port: a small square; its name is the port label, placed by the layout via `ShapeRegistry.portLabelContent`), `diagramNode`, `diagramEdge`, `diagramOutline`, `NameCompartment`, `ListCompartment`, `ChildrenCompartment`, `guillemets` |
+
+The UML shapes are in [uml-2_5_1-diagrams](../../uml/v2_5_1/README.md) and the SysML v2 shapes in
+[sysml-2_0-diagrams](../../sysml/v2_0/README.md).
+
+It uses `layout-graph` and `components` from [net.akehurst.kotlin.compose](https://github.com/dhakehurst/net.akehurst.kotlin.compose)
+and Compose Multiplatform (`ui`, `foundation`, `material3`).
