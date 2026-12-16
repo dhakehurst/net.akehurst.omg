@@ -68,6 +68,10 @@ An opposite end that is a collection computed by redefinition is not updated fro
 specification `coveredSet` is computed from `covered`: adding it to a lifeline's `coveredBySet` does not set
 `covered`. Set the redefining property itself (XMI written by tools has both ends, so the reader gets both).
 
+Setting a single-valued property also sets its opposite end (e.g. `extend.condition = c` makes `c.owner` the extend),
+and clears it on the old value. Where a subclass narrows the opposite's type by redefinition and the value does not
+fit, the opposite is left unset.
+
 ## Building a model by name
 
 `UML_ModelReflective` builds a model from the names of metaclasses and features, as in the OMG XMI, for readers that
@@ -167,8 +171,8 @@ model in XMI (`DemoDiagrams`):
 1. the XMI is read with `UmlXmiReader`;
 2. an agl-m2m transform from `uml-2_5_1-diagrams` maps the UML element to a generic model (`UmlToDiagram`):
    - `UmlDiagramRules`: a package to a `Diagram` (a classifier that is the subject of use cases is drawn as the
-     subject rectangle holding the use cases whose first subject it is; an Extend's condition is shown on its arrow,
-     not in an attached comment; a state machine shows its states, the regions only when there are more than one,
+     subject rectangle holding the use cases whose first subject it is; an Extend's condition is a comment note
+     anchored on its arrow, as in UML 18.1.4; a state machine shows its states, the regions only when there are more than one,
      entry and exit points as border ports, internal transitions in the state's internal compartment; in an activity,
      a CallBehaviorAction that calls an Interaction is drawn as a 'ref' frame, which makes an interaction overview);
    - `UmlSequenceRules`: an interaction to a `Ladder`;
