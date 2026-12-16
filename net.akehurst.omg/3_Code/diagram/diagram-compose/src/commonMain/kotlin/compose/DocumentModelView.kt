@@ -117,6 +117,34 @@ class DocumentDiagramRenderers(private vararg val renderers: DocumentDiagramRend
     }
 }
 
+/** The colours of a [DocumentModelView] / [LazyDocumentModelView] that are not taken from the text style. */
+data class DocumentModelColors(
+    /** text of a run with a [TextRun.ref] or [TextRun.href] (also underlined) */
+    val link: Color,
+    /** background of a [net.akehurst.omg.diagram.TextStyle.CODE] run */
+    val codeBackground: Color,
+    /** text of a [net.akehurst.omg.diagram.TextStyle.CODE] run (a link in code keeps [link]) */
+    val codeText: Color,
+    /** border of the box shown for a chart or diagram that has no renderer */
+    val placeholderBorder: Color,
+)
+
+/** Defaults of [DocumentModelView] and [LazyDocumentModelView]. */
+object DocumentModelDefaults {
+    /**
+     * Colours from the current `MaterialTheme`, so a document can be read in light and dark themes: links are
+     * `primary`, code runs `onSurfaceVariant` on `surfaceVariant`, the box of a missing chart or diagram renderer
+     * `outlineVariant`. Tables in the document take their colours from [TableModelDefaults.colors].
+     */
+    @Composable
+    fun colors(
+        link: Color = MaterialTheme.colorScheme.primary,
+        codeBackground: Color = MaterialTheme.colorScheme.surfaceVariant,
+        codeText: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+        placeholderBorder: Color = MaterialTheme.colorScheme.outlineVariant,
+    ) = DocumentModelColors(link, codeBackground, codeText, placeholderBorder)
+}
+
 /**
  * Shows a [Document]: the title, subtitle and properties, then the blocks: numbered section headings (numbers from
  * [Document.sectionNumbers]), paragraphs of styled text runs, bulleted and numbered lists, tables (with
@@ -128,6 +156,8 @@ class DocumentDiagramRenderers(private vararg val renderers: DocumentDiagramRend
  * [onElementClick] is called with the id of the model element of a clicked text run ([TextRun.ref]) or table row
  * ([net.akehurst.omg.diagram.TableRow.id]). A run's [TextRun.href] is opened as a link.
  * [pageBreak] is drawn for a [PageBreak] (by default nothing); a printer can use it to start a new page.
+ * The link and code colours ([colors]) default to the current `MaterialTheme` (see [DocumentModelDefaults.colors]);
+ * other text takes the current content colour, so put the view in a `Surface` (or give a `LocalContentColor`).
  *
  * This view composes the whole document at once, which suits drawing it in one go (e.g. to an image or a PDF).
  * To show a long document on screen, use [LazyDocumentModelView].
@@ -140,9 +170,10 @@ fun DocumentModelView(
     chart: (@Composable (ChartBlock) -> Unit)? = null,
     onElementClick: (id: String) -> Unit = {},
     pageBreak: @Composable () -> Unit = {},
+    colors: DocumentModelColors = DocumentModelDefaults.colors(),
 ) {
     val numbers = remember(document) { document.sectionNumbers() }
-    val ctx = DocumentViewContext(document, numbers, diagrams, chart, onElementClick, pageBreak)
+    val ctx = DocumentViewContext(document, numbers, diagrams, chart, onElementClick, pageBreak, colors)
     Column(modifier = modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (document.hasHeader) DocumentHeader(document)
         document.block.forEach { BlockView(ctx, it, 1) }
@@ -156,6 +187,7 @@ internal class DocumentViewContext(
     val chart: (@Composable (ChartBlock) -> Unit)?,
     val onElementClick: (String) -> Unit,
     val pageBreak: @Composable () -> Unit,
+    val colors: DocumentModelColors,
     /** when not null, the entries of a table of contents are clickable and call this with their section */
     val onSectionClick: ((Section) -> Unit)? = null,
 )
@@ -212,7 +244,7 @@ internal fun BlockView(ctx: DocumentViewContext, block: Block, depth: Int) {
         is ChartBlock -> Column {
             val c = ctx.chart
             when (c) {
-                null -> Box(Modifier.border(1.dp, Color.LightGray).padding(8.dp)) {
+                null -> Box(Modifier.border(1.dp, ctx.colors.placeholderBorder).padding(8.dp)) {
                     Text("${block.kind} chart of '${block.table.name}' (no chart renderer)", style = MaterialTheme.typography.bodySmall)
                 }
 
@@ -224,7 +256,7 @@ internal fun BlockView(ctx: DocumentViewContext, block: Block, depth: Int) {
         is DiagramBlock -> Column {
             val content = block.diagram?.let { ctx.diagrams.content(it) }
             when (content) {
-                null -> Box(Modifier.border(1.dp, Color.LightGray).padding(8.dp)) {
+                null -> Box(Modifier.border(1.dp, ctx.colors.placeholderBorder).padding(8.dp)) {
                     Text("No renderer for diagram ${block.diagram?.let { it::class.simpleName }}", style = MaterialTheme.typography.bodySmall)
                 }
 
@@ -244,18 +276,22 @@ private fun Caption(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic), modifier = Modifier.padding(top = 4.dp))
 }
 
-/** The text of [runs], styled, with clickable [TextRun.ref] and [TextRun.href] runs. */
-fun runsAnnotatedString(runs: List<TextRun>, onRefClick: (String) -> Unit, linkColor: Color = Color(0xFF1A4FA0)): AnnotatedString = buildAnnotatedString {
+/**
+ * The text of [runs], styled, with clickable [TextRun.ref] and [TextRun.href] runs drawn in [colors]' link colour and
+ * CODE runs in its code colours (e.g. `DocumentModelDefaults.colors()` inside a composable).
+ */
+fun runsAnnotatedString(runs: List<TextRun>, onRefClick: (String) -> Unit, colors: DocumentModelColors): AnnotatedString = buildAnnotatedString {
     runs.forEach { r ->
         val style = SpanStyle(
             fontWeight = if (net.akehurst.omg.diagram.TextStyle.BOLD in r.style) FontWeight.Bold else null,
             fontStyle = if (net.akehurst.omg.diagram.TextStyle.ITALIC in r.style) FontStyle.Italic else null,
             fontFamily = if (net.akehurst.omg.diagram.TextStyle.CODE in r.style) FontFamily.Monospace else null,
-            background = if (net.akehurst.omg.diagram.TextStyle.CODE in r.style) Color(0xFFF0F0F0) else Color.Unspecified,
+            color = if (net.akehurst.omg.diagram.TextStyle.CODE in r.style) colors.codeText else Color.Unspecified,
+            background = if (net.akehurst.omg.diagram.TextStyle.CODE in r.style) colors.codeBackground else Color.Unspecified,
         )
         val ref = r.ref
         val href = r.href
-        val linkStyles = TextLinkStyles(style = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline))
+        val linkStyles = TextLinkStyles(style = SpanStyle(color = colors.link, textDecoration = TextDecoration.Underline))
         when {
             null != href -> withLink(LinkAnnotation.Url(href, linkStyles)) { withStyle(style) { append(r.text) } }
             null != ref -> withLink(LinkAnnotation.Clickable(ref, linkStyles) { onRefClick(ref) }) { withStyle(style) { append(r.text) } }
@@ -266,7 +302,7 @@ fun runsAnnotatedString(runs: List<TextRun>, onRefClick: (String) -> Unit, linkC
 
 @Composable
 private fun RunsText(ctx: DocumentViewContext, runs: List<TextRun>) {
-    val text = remember(runs) { runsAnnotatedString(runs, ctx.onElementClick) }
+    val text = remember(runs, ctx.colors) { runsAnnotatedString(runs, ctx.onElementClick, ctx.colors) }
     Text(text, style = MaterialTheme.typography.bodyMedium)
 }
 
