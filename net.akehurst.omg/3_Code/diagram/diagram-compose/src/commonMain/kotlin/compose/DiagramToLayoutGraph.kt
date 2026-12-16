@@ -75,8 +75,12 @@ interface ShapeRegistry {
  * Nodes with children become nested graphs; ports become border nodes, with their labels from
  * [ShapeRegistry.portLabelContent];
  * each edge is placed in the innermost graph that contains both of its ends.
+ * With [frame] true and a [Diagram.frameHeading], all nodes are put in one outer container node with id [FRAME_NODE_ID],
+ * drawn as the diagram's frame ([FrameNodeView]) with the heading in its name tab, so the frame moves and zooms with
+ * the diagram.
  */
-fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name): GraphLayoutCompoundGraphState {
+fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name, frame: Boolean = false): GraphLayoutCompoundGraphState {
+    val framed = frame && frameHeading.isNotEmpty()
     val root = GraphLayoutCompoundGraph(id = "root")
     val graphOfNode = mutableMapOf<String, String>() // node (or port) id -> id of the graph that owns it
     val parentOfGraph = mutableMapOf<String, String?>(root.id to null)
@@ -100,7 +104,17 @@ fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name):
             node.child.forEach { addNode(g, it) }
         }
     }
-    node.forEach { addNode(root, it) }
+    if (framed) {
+        checkUnique(FRAME_NODE_ID)
+        root.nodes[FRAME_NODE_ID] = GraphLayoutCompoundNode(id = FRAME_NODE_ID)
+        graphOfNode[FRAME_NODE_ID] = root.id
+        val g = GraphLayoutCompoundGraph(id = FRAME_NODE_ID)
+        root.children[FRAME_NODE_ID] = g
+        parentOfGraph[g.id] = root.id
+        node.forEach { addNode(g, it) }
+    } else {
+        node.forEach { addNode(root, it) }
+    }
 
     val graphById = mutableMapOf<String, GraphLayoutCompoundGraph>()
     fun index(g: GraphLayoutCompoundGraph) {
@@ -137,11 +151,18 @@ fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name):
 
     val routing = if (busGroups.values.any { it != null }) EdgeRouting.BUS else EdgeRouting.RECTILINEAR
     return GraphLayoutCompoundGraphState(id = stateId, routing = routing, root = root).also { state ->
+        if (framed) {
+            val heading = frameHeading
+            state.addNodeContent(FRAME_NODE_ID) { children -> FrameNodeView(heading, children = children) }
+        }
         allNode.forEach { n -> state.addNodeContent(n.id, shapes.nodeContent(n)) }
         edge.forEach { e -> state.addEdgeContent(e.id, shapes.edgeContent(e)) }
         allNode.flatMap { it.port }.forEach { p -> shapes.portLabelContent(p)?.let { state.addPortLabelContent(p.id, it) } }
     }
 }
+
+/** The id of the frame node added by [toCompoundGraphState] when asked for a frame. */
+const val FRAME_NODE_ID = "#frame"
 
 private fun Node.toPort(): GraphLayoutCompoundPort = GraphLayoutCompoundPort(id = id, ports = port.map { it.toPort() })
 

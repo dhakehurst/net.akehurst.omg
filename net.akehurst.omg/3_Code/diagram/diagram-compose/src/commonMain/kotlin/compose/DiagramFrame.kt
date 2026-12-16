@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -73,23 +74,42 @@ fun DiagramFrame(
     } else {
         val line = if (style.lineColor == Color.Unspecified) MaterialTheme.colorScheme.onSurface else style.lineColor
         Column(modifier.border(style.lineWidth, line)) {
-            Text(
-                text = heading,
-                style = TextStyle(fontWeight = FontWeight.Bold, color = line),
-                modifier = Modifier
-                    .drawBehind {
-                        val w = style.lineWidth.toPx()
-                        val cut = style.cornerCut.toPx()
-                        val b = size.height - w / 2
-                        val r = size.width - w / 2
-                        // bottom edge, the cut-off corner, then the right edge up to the frame's top
-                        drawLine(line, Offset(0f, b), Offset(r - cut, b), w)
-                        drawLine(line, Offset(r - cut, b), Offset(r, b - cut), w)
-                        drawLine(line, Offset(r, b - cut), Offset(r, 0f), w)
-                    }
-                    .padding(start = 6.dp, top = 3.dp, end = 6.dp + style.cornerCut, bottom = 3.dp)
-            )
+            FrameTab(heading, line, style.lineWidth, style.cornerCut)
             Box(Modifier.padding(style.contentPadding)) { content() }
         }
     }
+}
+
+/** The name tab of a frame: [heading] with a line under it and on its right, the corner between them cut off. */
+@Composable
+fun FrameTab(heading: String, line: Color, lineWidth: Dp = 1.dp, cornerCut: Dp = 8.dp) = Text(
+    text = heading,
+    style = TextStyle(fontWeight = FontWeight.Bold, color = line),
+    modifier = Modifier
+        .drawBehind {
+            val w = lineWidth.toPx()
+            val cut = cornerCut.toPx()
+            val b = size.height - w / 2
+            val r = size.width - w / 2
+            // bottom edge, the cut-off corner, then the right edge up to the frame's top
+            drawLine(line, Offset(0f, b), Offset(r - cut, b), w)
+            drawLine(line, Offset(r - cut, b), Offset(r, b - cut), w)
+            drawLine(line, Offset(r, b - cut), Offset(r, 0f), w)
+        }
+        .padding(start = 6.dp, top = 3.dp, end = 6.dp + cornerCut, bottom = 3.dp)
+)
+
+/**
+ * The content of the frame node that [Diagram.toCompoundGraphState] adds round a framed diagram:
+ * a rectangle with the [heading] tab at the top left and the diagram's nodes ([children]) below it.
+ */
+@Composable
+fun FrameNodeView(
+    heading: String,
+    stroke: Color = DiagramStyle.stroke,
+    fill: Color = DiagramStyle.fill,
+    children: @Composable () -> Unit,
+) = Column(Modifier.diagramNode().diagramOutline(RectangleShape, stroke, fill)) {
+    FrameTab(heading, stroke, DiagramStyle.strokeWidth)
+    ChildrenCompartment(children)
 }

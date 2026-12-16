@@ -214,7 +214,7 @@ class DemoDiagramView(
                     val res = umlToDiagram.transform(rules, listOf(read.element), read.idOf)
                     when (val d = res.diagrams.firstOrNull()) {
                         null -> DemoDiagramView(problems = read.issues + res.issues.errors.map { it.toString() })
-                        else -> DemoDiagramView(graph = d.toCompoundGraphState(UmlShapeRegistry), heading = d.frameHeading)
+                        else -> DemoDiagramView(graph = d.toCompoundGraphState(UmlShapeRegistry, frame = true), heading = d.frameHeading)
                     }
                 }
             }

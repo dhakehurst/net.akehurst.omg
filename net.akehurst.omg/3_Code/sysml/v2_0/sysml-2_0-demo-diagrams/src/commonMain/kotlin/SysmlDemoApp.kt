@@ -127,7 +127,7 @@ class SysmlDemoView(
         private fun view(title: String, example: SysmlExamples.Example, transform: String, source: Element): SysmlDemoView {
             val res = SysmlToDiagram(example.factory).transform(transform, listOf(source), { (it as Element)._identity.toString() })
             val d = res.diagrams.firstOrNull()
-            return SysmlDemoView(title, graph = d?.toCompoundGraphState(SysmlShapeRegistry), heading = d?.frameHeading ?: "", problems = res.issues.errors.map { it.toString() })
+            return SysmlDemoView(title, graph = d?.toCompoundGraphState(SysmlShapeRegistry, frame = true), heading = d?.frameHeading ?: "", problems = res.issues.errors.map { it.toString() })
         }
 
         /** a view of each example */
