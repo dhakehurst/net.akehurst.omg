@@ -51,7 +51,33 @@ The classes are simple and mutable so that an agl-m2m transform can build them. 
 model to a diagram. What a tree or a table shows is decided entirely by the transform that makes it, e.g. a
 containment tree or a table of attributes.
 
-It uses only `kotlinx-datetime` and `agl-processor` from [net.akehurst.language](https://github.com/dhakehurst/net.akehurst.language).
+It uses only `kotlinx-datetime`, `kotlinx-serialization-json` and `agl-processor` from [net.akehurst.language](https://github.com/dhakehurst/net.akehurst.language).
+
+## Sending models to another machine (serialisation)
+
+The model classes (`Document` and every `Block`, `Table`, `Tree`, `Diagram`, `Ladder` and their parts) are
+kotlinx-serialization `@Serializable`, so a document, table or diagram made on a server (e.g. by an agl-m2m
+transform) can be sent as it is to a client on another machine (e.g. a browser app over RPC). Use
+`DiagramModelJson`, which registers the polymorphic types:
+
+```kotlin
+val json = DiagramModelJson.default
+val text = json.encodeToString(Document.serializer(), document)
+val copy = json.decodeFromString(Document.serializer(), text)
+```
+
+- Blocks are polymorphic over `Block`, with a `"type"` field holding the class name (e.g. `"Section"`).
+- Each table cell keeps its type (`{"t":"Long","v":"42"}`), so `Table.check`, `rowsSortedBy` and charts work the
+  same after a round trip. Cell types: String, Long, Int, Short, Byte, Double, Float, Boolean, `LocalDate`,
+  `LocalDateTime`, `kotlin.time.Instant`, Unit and null; any other value fails with an error that names its class.
+- `DiagramBlock.diagram` may hold a `Diagram`, `Ladder`, `Tree` or `Table`. Other diagram objects (and other
+  `Block` kinds) are registered by the caller:
+  `DiagramModelJson.json(SerializersModule { polymorphic(Any::class) { subclass(MyDiagram.serializer()) } })`.
+  An object of a class that is not registered fails with an error that names the class.
+- Nothing in the model points to the transform's source model: the element `id` (and `TextRun.ref`) is the link
+  back on either side. Derived values (`allNode`, `Paragraph.text`, section numbers, ...) are not sent; they are
+  computed again on the receiving side.
+- The `Json` ignores unknown keys (an older client can read a newer server's output) and leaves out default values.
 
 ## Typed tables and documents in a transform
 

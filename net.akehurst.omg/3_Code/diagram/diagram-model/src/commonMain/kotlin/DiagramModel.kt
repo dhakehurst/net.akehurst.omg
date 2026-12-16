@@ -17,6 +17,9 @@
 
 package net.akehurst.omg.diagram
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
 /**
  * A generic diagram: nodes (some of which contain other nodes) and edges between nodes.
  * It knows nothing about the modelling language. Each element names the shape that draws it,
@@ -25,6 +28,8 @@ package net.akehurst.omg.diagram
  * The classes are deliberately simple and mutable, so that an agl-m2m transform can create and fill them
  * through [DiagramTypesDomain].
  */
+@Serializable
+@SerialName("Diagram")
 class Diagram {
     /** Shown as the diagram's title. */
     var name: String = ""
@@ -79,6 +84,8 @@ class Diagram {
 /**
  * Something that is drawn and shows (part of) a model element.
  */
+@Serializable
+@SerialName("DiagramElement")
 abstract class DiagramElement {
     /** Unique within the diagram; also used as the layout id. */
     var id: String = ""
@@ -99,6 +106,8 @@ abstract class DiagramElement {
 /**
  * A node: a box-like shape. A node with [child] nodes is a container. [port] nodes sit on its border.
  */
+@Serializable
+@SerialName("Node")
 class Node : DiagramElement() {
     /** Named lists of texts, e.g. the attributes and operations of a class. */
     var compartment: List<Compartment> = emptyList()
@@ -114,6 +123,8 @@ class Node : DiagramElement() {
 }
 
 /** A named list of texts in a node. */
+@Serializable
+@SerialName("Compartment")
 class Compartment {
     var name: String = ""
     var item: List<String> = emptyList()
@@ -122,6 +133,8 @@ class Compartment {
 /**
  * An edge: a line from the node [sourceId] to the node [targetId], with optional decorations and texts at each end.
  */
+@Serializable
+@SerialName("Edge")
 class Edge : DiagramElement() {
     /** [Node.id] of the source node (or port). */
     var sourceId: String = ""
@@ -133,6 +146,8 @@ class Edge : DiagramElement() {
 }
 
 /** What is drawn at one end of an edge. */
+@Serializable
+@SerialName("EdgeEnd")
 class EdgeEnd {
     /** Name of the symbol at this end, e.g. 'openArrow', 'filledDiamond'; empty for none. */
     var decoration: String = ""

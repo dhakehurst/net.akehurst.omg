@@ -17,10 +17,15 @@
 
 package net.akehurst.omg.diagram
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
 /**
  * A generic "ladder" diagram, e.g. a sequence diagram: [rail]s side by side (e.g. lifelines), and [step]s drawn from top to bottom
  * across them. Like [Diagram], each element names the shape that draws it.
  */
+@Serializable
+@SerialName("Ladder")
 class Ladder {
     /** Shown as the diagram's title. */
     var name: String = ""
@@ -42,6 +47,8 @@ class Ladder {
 }
 
 /** A vertical line, with a header (drawn by its shape) at the top. */
+@Serializable
+@SerialName("Rail")
 class Rail : DiagramElement()
 
 /**
@@ -50,6 +57,8 @@ class Rail : DiagramElement()
  * - a fragment: a box over the [covered] rails, split into [operand]s that hold their own steps.
  * The [shape] says which, e.g. 'SynchCall', 'Reply' or 'CombinedFragment'.
  */
+@Serializable
+@SerialName("Step")
 class Step : DiagramElement() {
     /** [Rail.id] the message starts at. */
     var sourceId: String = ""
@@ -68,12 +77,16 @@ class Step : DiagramElement() {
 }
 
 /** A part of a fragment: an optional guard, and the steps in it. */
+@Serializable
+@SerialName("Operand")
 class Operand {
     var guard: String = ""
     var step: List<Step> = emptyList()
 }
 
 /** A bar on rail [railId], from the row of step [startId] to the row of step [finishId]. */
+@Serializable
+@SerialName("LadderBar")
 class LadderBar : DiagramElement() {
     var railId: String = ""
     var startId: String = ""

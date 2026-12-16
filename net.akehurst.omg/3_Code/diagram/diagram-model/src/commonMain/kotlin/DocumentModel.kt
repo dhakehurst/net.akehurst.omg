@@ -17,12 +17,17 @@
 
 package net.akehurst.omg.diagram
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
 /**
  * A generic document, e.g. a specification or a report, whose whole content is made by an agl-m2m transform.
  * It holds only structure: page layout, section numbering and the table of contents are done by the view
  * (see `DocumentModelView`). Like the diagram model it knows nothing of the modelling language: the [DiagramElement.id]
  * of a block, and the [TextRun.ref] of a text run, are the links back to the model elements they are about.
  */
+@Serializable
+@SerialName("Document")
 class Document {
     var title: String = ""
     var subtitle: String? = null
@@ -67,12 +72,16 @@ class Document {
 }
 
 /** A part of a [Document]. Its [id] links it to what it shows; [label], [keyword] and [option] are free for views. */
+@Serializable
+@SerialName("Block")
 abstract class Block : DiagramElement() {
     /** This block and the blocks nested in it, depth first. */
     open val allBlock: List<Block> get() = listOf(this)
 }
 
 /** A section with a heading [title] and its own [block]s, nested to any depth. */
+@Serializable
+@SerialName("Section")
 class Section : Block() {
     var title: String = ""
 
@@ -83,6 +92,8 @@ class Section : Block() {
 }
 
 /** A paragraph of text [run]s. */
+@Serializable
+@SerialName("Paragraph")
 class Paragraph : Block() {
     var run: List<TextRun> = emptyList()
 
@@ -101,6 +112,8 @@ enum class TextStyle { PLAIN, BOLD, ITALIC, CODE }
  * A piece of text with one set of [style]s. [ref] is the id of the model element the text is about (clicking it
  * reports that id); [href] is a link to elsewhere, e.g. a URL.
  */
+@Serializable
+@SerialName("TextRun")
 class TextRun {
     var text: String = ""
     var style: Set<TextStyle> = emptySet()
@@ -111,6 +124,8 @@ class TextRun {
 }
 
 /** A bulleted ([ordered] false) or numbered list. */
+@Serializable
+@SerialName("ListBlock")
 class ListBlock : Block() {
     var ordered: Boolean = false
     var item: List<ListItem> = emptyList()
@@ -118,6 +133,8 @@ class ListBlock : Block() {
 }
 
 /** An item of a [ListBlock]: blocks, e.g. paragraphs and nested lists. */
+@Serializable
+@SerialName("ListItem")
 class ListItem {
     var block: List<Block> = emptyList()
 
@@ -130,6 +147,8 @@ class ListItem {
 }
 
 /** A [table] with an optional [caption]. */
+@Serializable
+@SerialName("TableBlock")
 class TableBlock : Block() {
     var table: Table = Table()
     var caption: String? = null
@@ -153,6 +172,8 @@ enum class ChartKind { BAR, STACKED_BAR, LINE, PIE, XY }
  * [ColumnKind.DATE] or [ColumnKind.DATETIME] column (see [isCategoryColumnValid]); each row is one point, at x = its value in
  * [categoryColumn], with one y value per series.
  */
+@Serializable
+@SerialName("ChartBlock")
 class ChartBlock : Block() {
     var table: Table = Table()
     var kind: ChartKind = ChartKind.BAR
@@ -178,13 +199,20 @@ class ChartBlock : Block() {
  * A diagram: any diagram model object, e.g. a [Diagram], [Ladder] or [Tree], or an object of another
  * diagram module, drawn by a renderer registered with the view.
  */
+@Serializable
+@SerialName("DiagramBlock")
 class DiagramBlock : Block() {
+    @Serializable(with = DiagramContentSerializer::class)
     var diagram: Any? = null
     var caption: String? = null
 }
 
 /** A table of contents, made by the view from the sections. */
+@Serializable
+@SerialName("TableOfContents")
 class TableOfContents : Block()
 
 /** Starts a new page when the document is printed; nothing on screen. */
+@Serializable
+@SerialName("PageBreak")
 class PageBreak : Block()
