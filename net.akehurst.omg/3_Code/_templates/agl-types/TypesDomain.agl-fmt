@@ -51,6 +51,7 @@ format PropertyMutator(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAG
     MofProperty -> {
         owner := parentType.validName
         tn := type.validName
+        in
         when {
             isComputed -> 'null'
             isSingle -> when {
@@ -67,6 +68,7 @@ format PropertyMutator(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAG
 format PropertyAccessor(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
         owner := parentType.validName
+        in
         when {
             isComputed -> "{ s: $owner -> s.$validName }"
             isComposite -> "{ s: $owner -> s.$validName }"
@@ -80,6 +82,7 @@ format Property(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List
         owner := parentType.validName
         nullable := isOptional ? 'true' : 'false'
         tName := "${$self via AglTypeName}"
+        in
         when {
             isSingle -> "
                 propertyOfWithBinding<$owner, Any?>(${$self via PropertyChr}, \"$nameInXmi\", \"$tName\", $nullable,

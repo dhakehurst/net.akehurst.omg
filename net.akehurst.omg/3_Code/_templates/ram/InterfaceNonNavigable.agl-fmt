@@ -31,6 +31,7 @@ format UmlPropertySyntax(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACK
         redef := isRedefining? ', redefines ' + redefinedProperty.map({it -> it.parentType.name +'.'+ it.name}).join : ''
         subs := isSubsetting ? ', subsets ' + subsettedProperty.map({it -> it.parentType.name +'.'+ it.name}).join : ''
         opp := $nothing == opposite ? '' : 'opposite '+ opposite.parentType.name+'.' + opposite.name
+        in
         "${parentType.name}.$name: ${type.name} [$lowerBound..${when{ (-1==upperBound) -> '*' else -> upperBound}}] {$agg$cons$redef$subs} $opp"
     }
 }
@@ -53,6 +54,7 @@ format PropertyAccessors(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACK
             }
             else -> 'ERROR'
         }
+        in
         "
           /**
            * xmi:id=\"$xmiId\"
@@ -99,6 +101,7 @@ format InterfaceNonNavigablePackage(TARGET_PACKAGE: String, COPYRIGHT: String, E
           superTypes.isEmpty -> ''
           else -> ", $[superTypes.map({it -> "${it.validName}_NN"}) sep ',']"
         }
+        in
         "
           /**
            * xmi:id=\"$xmiId\"

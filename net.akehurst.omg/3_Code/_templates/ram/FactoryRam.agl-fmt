@@ -43,6 +43,7 @@ format PackageFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PAC
                 $nothing == parentPackage -> "${model.validName}_ModelFactory"
                 else -> "${parentPackage.validName}_PackageFactory"
             }
+            in
             "
                 $COPYRIGHT
 

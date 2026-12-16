@@ -31,6 +31,7 @@ format UmlPropertySyntax(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACK
         redef := isRedefining? ', redefines ' + redefinedProperty.map({it -> it.parentType.name +'.'+ it.name}).join : ''
         subs := isSubsetting ? ', subsets ' + subsettedProperty.map({it -> it.parentType.name +'.'+ it.name}).join : ''
         opp := $nothing == opposite ? '' : 'opposite '+ opposite.parentType.name+'.' + opposite.name
+        in
         "${parentType.name}.$name: ${type.name} [$lowerBound..${when{ (-1==upperBound) -> '*' else -> upperBound}}] {$agg$cons$redef$subs} $opp"
     }
 }
@@ -108,6 +109,7 @@ format BridgeImplOrgColRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PA
                     else -> 'ERROR'
                 }
             })
+            in
             "($[redef sep ' + ']).to${original.colTypeName}()"
         }
     }
@@ -120,6 +122,7 @@ format PropertyBridgeOrgSglCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUD
         mutatable := "override val ${original.validName}Value: Value<${typeName}?> get() = ${$self via BridgeImplOrgSglCmp}"
         accessor := "${original via PropertyAccessorSglCmp}"
         redef := redefinedBy.map({ it -> it.validName})
+        in
         "
           // Bridging ${original.parentType.validName}.${original.validName} with $[redef sep ', ']
           $mutatable
@@ -135,6 +138,7 @@ format PropertyBridgeOrgSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUD
         mutatable := "override val ${original.validName}Reference: Reference<Any, ${typeName}> get() = ${$self via BridgeImplOrgSglRef}"
         accessor := "${original via PropertyAccessorSglRef}"
         redef := redefinedBy.map({ it -> it.validName})
+        in
         "
           // Bridging ${original.parentType.validName}.${original.validName} with $[redef sep ', ']
           $mutatable
@@ -150,6 +154,7 @@ format PropertyBridgeOrgColCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUD
         typeName := original.type.isPrimitive ? original.type.validName : original.type.validName+'_NN'
         accessor := "override val ${original.validName}: ${original.colTypeName}<${typeName}> get() = ${$self via BridgeImplOrgColCmp}"
         redef := redefinedBy.map({ it -> it.validName})
+        in
         "
           // Bridging ${original.parentType.validName}.${original.validName} with $[redef sep ', ']
           $accessor
@@ -163,6 +168,7 @@ format PropertyBridgeOrgColRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUD
         mutable := "override val ${original.validName}Reference: ${original.colTypeName}<Reference<Any,${typeName}>> get() = ${$self via BridgeImplOrgColRef}"
         accessor := "override val ${original.validName}: ${original.colTypeName}<${typeName}> get() = ${original.validName}Reference.map{ it.resolved  ?: error(\"In property '${original.validName}' of object '\${_identity}:${original.parentType.validName}', reference '\$it' is not resolved.\")  }.to${original.colTypeName}()"
         redef := redefinedBy.map({ it -> it.validName})
+        in
         "
           // Bridging ${original.parentType.validName}.${original.validName} with $[redef sep ', ']
           $mutable
@@ -177,11 +183,13 @@ format PropertyBridgeOrgDerived(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLU
         typeName := original.type.isPrimitive ? original.type.validName : original.type.validName+'_NN'
         redef := redefinedBy.map({ it -> it.validName})
         vals := redefinedBy.map({ it -> it.isSingle ? "listOfNotNull(${it.validName})" : "${it.validName}" })
+        in
         when {
             original.isSingle -> {
                 nullable := original.isOptional ? '?' : ''
                 first := redefinedBy.first.isSingle ? redefinedBy.first.validName : "${redefinedBy.first.validName}.firstOrNull()"
                 src := original.isOptional ? first : "($first ?: error(\"Property ${original.validName} of object '\${_identity}' has no value.\"))"
+                in
                 "
                   // Bridging ${original.parentType.validName}.${original.validName} with $[redef sep ', ']
                   override val ${original.validName}Derived: Derived<${typeName}${nullable}> get() = DerivedDefault { $src }
@@ -218,6 +226,7 @@ format PropertyAccessorSglCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE
         opt := isOptional ? '' : " ?: error(\"Property ${validName} is not optional, therefore it must be set before is is accessed.\")"
         typeName := type.isPrimitive ? type.validName : type.validName+'_NN'
         nullable := isOptional ? '?' : ''
+        in
         "override val ${validName}: ${typeName}${nullable} get() = ${validName}Value.get()$opt"
     }
 }
@@ -227,6 +236,7 @@ format PropertyAccessorSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE
         opt := isOptional ? '': " ?: error(\"Property ${validName} is not optional, therefore it must be set before is is accessed.\")"
         typeName := type.isPrimitive ? type.validName : type.validName+'_NN'
         nullable := isOptional ? '?' : ''
+        in
         "override val ${validName}: ${typeName}${nullable} get() = ${validName}Reference.resolved$opt"
     }
 }
@@ -258,6 +268,7 @@ format PropertyGetterSglCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
                         else -> 'ERROR'
                      }
                  })
+                 in
                  "
                      // add to properties that '${$self.validName}' subsets
                      $[changes sep $EOL]
@@ -283,6 +294,7 @@ format PropertyGetterSglCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
                         else -> 'ERROR'
                      }
                  })
+                 in
                 "
                     // remove from properties that subset '${$self.validName}'
                     $[changes sep $EOL]
@@ -316,6 +328,7 @@ format PropertyGetterSglCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
                 $onChanged
             ).also { _${validName}Value = it }
         "
+        in
         "
             $mutable
             $accessor
@@ -336,6 +349,7 @@ format PropertyGetterSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
              isSubsettingStored -> {
                  changes := storedSubsettedProperty.map({it -> {
                      err := it.isOptional ? '' : " ?: error(\"Property '${$self.validName}' of object '\${_identity}:${$self.parentType.validName}' has changed but the reference '\$it' is not resolved.\")"
+                     in
                      when {
                         $self.invalidSubset(it) -> "// FIXME: ERROR in XMI model: ${$self.name} cannot subset ${it.name}"
                         it.isSingle -> when {
@@ -353,6 +367,7 @@ format PropertyGetterSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
                         else -> 'ERROR'
                      }
                  }})
+                 in
                  "
                     // add to properties that '${$self.validName}' subsets
                     $[changes sep $EOL]
@@ -378,6 +393,7 @@ format PropertyGetterSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
                          else -> 'ERROR'
                      }
                  })
+                 in
                 "
                     // remove from properties that subset '${$self.validName}'
                     $[changes sep $EOL]
@@ -408,6 +424,7 @@ format PropertyGetterSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
                 $onChanged
             ).also { _${validName}Reference = it })$implied
         "
+        in
         "
             $mutable
             $accessor
@@ -443,6 +460,7 @@ format PropertyGetterColCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
                 // a subclass of the opposite's owner may redefine the opposite collection by another property
                 // (e.g. OccurrenceSpecification.covered[1] redefines InteractionFragment.covered[*]); it is then
                 // computed and left as it is (addIfStored), as for subsets
+                in
                 "
                     // add to opposite
                     $opp
@@ -465,6 +483,7 @@ format PropertyGetterColCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
                     }
                     else -> 'ERROR'
                 }
+                in
                 "
                     // remove from opposite
                     $opp
@@ -490,6 +509,7 @@ format PropertyGetterColCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
                         else -> 'ERROR'
                     }
                 })
+                in
                 "
                     // add to properties that '${$self.validName}' subsets
                     $[adds sep $EOL]
@@ -516,6 +536,7 @@ format PropertyGetterColCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
                         else -> 'ERROR'
                     }
                 })
+                in
                 "
                     // remove from properties that subset '${$self.validName}'
                     $[removes sep $EOL]
@@ -550,6 +571,7 @@ format PropertyGetterColCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
                 $onRemoved
             ).also { _${validName} = it }
         "
+        in
         "
             private var _${validName}: $colTypeName<${typeName}>? = null
             override val ${validName}: $colTypeName<${typeName}> $impl
@@ -584,6 +606,7 @@ format PropertyGetterColRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
                 // a subclass of the opposite's owner may redefine the opposite collection by another property
                 // (e.g. OccurrenceSpecification.covered[1] redefines InteractionFragment.covered[*]); it is then
                 // computed and left as it is (addIfStored), as for subsets
+                in
                 "
                     // add to opposite
                     $opp
@@ -602,6 +625,7 @@ format PropertyGetterColRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
                     }
                     else -> 'ERROR'
                 }
+                in
                 "
                     // remove from opposite
                     $opp
@@ -627,6 +651,7 @@ format PropertyGetterColRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
                         else -> 'ERROR'
                     }
                 })
+                in
                 "
                     // add to properties that '${$self.validName}' subsets
                     $[subs sep $EOL]
@@ -652,6 +677,7 @@ format PropertyGetterColRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
                         else -> 'ERROR'
                     }
                 })
+                in
                 "
                     // remove from properties that subset '${$self.validName}'
                     $[subs sep $EOL]
@@ -691,6 +717,7 @@ format PropertyGetterColRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
             override val ${validName}Reference: ${colTypeName}<Reference<Any, ${typeName}>> $impl
         "
         accessor := "override val ${validName}: $validTypeName get() = (_${validName}Reference ?: emptyList()).map{it.resolved ?: error(\"In property '${validName}' of object '\${_identity}:${parentType.validName}', reference '\$it' is not resolved.\") }.to${colTypeName}()"
+        in
         "
             $mutable
             $accessor
@@ -710,9 +737,11 @@ format PropertyGetterDerived(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_
         typeName := type.isPrimitive ? type.validName : type.validName+'_NN'
         derive := "${TARGET_PACKAGE}.api.${parentType.parentPackage.qualifiedName}.${parentType.parentPackage.name}_Derivations.${parentType.validName}_${validName}(this)"
         dname := "\"${parentType.validName}.${validName}\""
+        in
         when {
             isSingle -> {
                 nullable := isOptional ? '?' : ''
+                in
                 "
                     override val ${validName}Derived: Derived<${typeName}${nullable}> get() = ManagedDerived($dname, _k_${validName}) { $derive as ${typeName}${nullable} }
                     override val ${validName}: ${typeName}${nullable} get() = ${validName}Derived.get()
@@ -731,9 +760,11 @@ format PropertyUnion(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE:
         vals := subsetters.map({ it -> it.isSingle ? "listOfNotNull(${it.validName})" : "${it.validName}" })
         subs := subsetters.map({ it -> it.validName })
         allv := subsetters.isEmpty ? "emptyList<${typeName}>()" : "($[vals sep ' + '])"
+        in
         when {
             union.isSingle -> {
                 nullable := union.isOptional ? '?' : ''
+                in
                 "
                   // Derived union ${union.parentType.validName}.${union.validName} of [$[subs sep ', ']]
                   override val ${union.validName}Derived: Derived<${typeName}${nullable}> get() = ManagedDerived($dname, _k_${union.validName}) { ${allv}.firstOrNull() as ${typeName}${nullable} }
@@ -790,10 +821,12 @@ format PropertyKClass(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE
             isComposite -> type.validName
             else -> typeName
         }
+        in
         "private val _k_${validName} = ${kt}::class"
     }
     MofUnionImpl -> {
         typeName := union.type.isPrimitive ? union.type.validName : union.type.validName+'_NN'
+        in
         "private val _k_${union.validName} = ${typeName}::class"
     }
 }

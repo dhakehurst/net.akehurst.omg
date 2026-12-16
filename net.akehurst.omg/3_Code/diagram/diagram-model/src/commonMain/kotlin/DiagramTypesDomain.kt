@@ -156,7 +156,7 @@ object DiagramTypesDomain {
                 propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "column", "List", accessor = { s: Table -> s.column }, mutator = { s: Table, v: Any? -> s.column = (v as? Collection<*>)?.mapNotNull { c -> toColumn(c) } ?: emptyList() }) { typeArgument("TableColumn") }
                 propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "row", "List", accessor = { s: Table -> s.row }, mutator = { s: Table, v: Any? -> s.row = (v as? Collection<*>)?.filterIsInstance<TableRow>() ?: emptyList() }) { typeArgument("TableRow") }
             }
-            enum("ColumnKind", ColumnKind.entries.map { it.name })
+            enum("ColumnKind", ColumnKind.entries.map { it.name }, implementation = ColumnKind::class)
             data("TableColumn", implementation = TableColumn::class) {
                 constructor_ { execution { TableColumn() } }
                 constructor_ {
@@ -245,7 +245,7 @@ object DiagramTypesDomain {
                 // sets the paragraph to one plain run
                 propertyOfWithBinding<Paragraph, Any?>(setOf(CMP, VAR, STR), "text", "String", accessor = { s: Paragraph -> s.text }, mutator = { s: Paragraph, v: Any? -> s.text = (v as? String) ?: "" })
             }
-            enum("TextStyle", TextStyle.entries.map { it.name })
+            enum("TextStyle", TextStyle.entries.map { it.name }, implementation = TextStyle::class)
             data("TextRun", implementation = TextRun::class) {
                 constructor_ { execution { TextRun() } }
                 constructor_ {
@@ -282,7 +282,7 @@ object DiagramTypesDomain {
                 propertyOfWithBinding<TableBlock, Any?>(setOf(CMP, VAR, STR), "table", "Table", accessor = { s: TableBlock -> s.table }, mutator = { s: TableBlock, v: Any? -> if (v is Table) s.table = v })
                 propertyOfWithBinding<TableBlock, Any?>(setOf(CMP, VAR, STR), "caption", "String", isNullable = true, accessor = { s: TableBlock -> s.caption }, mutator = { s: TableBlock, v: Any? -> s.caption = v as? String })
             }
-            enum("ChartKind", ChartKind.entries.map { it.name })
+            enum("ChartKind", ChartKind.entries.map { it.name }, implementation = ChartKind::class)
             data("ChartBlock", implementation = ChartBlock::class) {
                 supertypes("Block")
                 constructor_ { execution { ChartBlock() } }
