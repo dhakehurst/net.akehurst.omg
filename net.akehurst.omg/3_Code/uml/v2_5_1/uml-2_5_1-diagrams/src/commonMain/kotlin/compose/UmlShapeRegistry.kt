@@ -26,7 +26,7 @@ import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeContent
 import net.akehurst.omg.diagram.Edge
 import net.akehurst.omg.diagram.EdgeEnd
 import net.akehurst.omg.diagram.Node
-import net.akehurst.omg.diagram.ShapeRegistry
+import net.akehurst.omg.diagram.compose.ShapeRegistry
 
 /**
  * Draws generic diagram elements with the UML shapes, by [Node.shape] / [Edge.shape] name.

@@ -14,8 +14,12 @@
  * limitations under the License.
  */
 
-package net.akehurst.omg.diagram
+package net.akehurst.omg.diagram.compose
 
+import net.akehurst.omg.diagram.ColumnKind
+import net.akehurst.omg.diagram.Table
+import net.akehurst.omg.diagram.TableColumn
+import net.akehurst.omg.diagram.TableRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme

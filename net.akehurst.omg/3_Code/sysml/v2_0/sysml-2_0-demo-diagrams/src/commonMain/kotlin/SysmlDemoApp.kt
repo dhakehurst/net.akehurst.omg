@@ -39,10 +39,10 @@ import net.akehurst.kotlin.compose.components.tree.TreeView
 import net.akehurst.kotlin.compose.components.tree.TreeViewNode
 import net.akehurst.kotlin.compose.components.tree.TreeViewStateHolder
 import net.akehurst.omg.diagram.Table
-import net.akehurst.omg.diagram.TableModelView
-import net.akehurst.omg.diagram.toCompoundGraphState
-import net.akehurst.omg.diagram.toTreeViewNodes
-import net.akehurst.omg.diagram.toLadderLayoutState
+import net.akehurst.omg.diagram.compose.TableModelView
+import net.akehurst.omg.diagram.compose.toCompoundGraphState
+import net.akehurst.omg.diagram.compose.toTreeViewNodes
+import net.akehurst.omg.diagram.compose.toLadderLayoutState
 import net.akehurst.kotlin.compose.layout.ladder.LadderLayoutState
 import net.akehurst.kotlin.compose.layout.ladder.LadderLayoutView
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlSequenceViewRules

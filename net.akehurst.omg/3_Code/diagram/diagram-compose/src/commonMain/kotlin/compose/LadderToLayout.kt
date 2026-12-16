@@ -15,8 +15,14 @@
  */
 
 
-package net.akehurst.omg.diagram
+package net.akehurst.omg.diagram.compose
 
+import net.akehurst.omg.diagram.Diagram
+import net.akehurst.omg.diagram.Ladder
+import net.akehurst.omg.diagram.LadderBar
+import net.akehurst.omg.diagram.Operand
+import net.akehurst.omg.diagram.Rail
+import net.akehurst.omg.diagram.Step
 import androidx.compose.runtime.Composable
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeContent
 import net.akehurst.kotlin.compose.layout.ladder.LadderBarEnd

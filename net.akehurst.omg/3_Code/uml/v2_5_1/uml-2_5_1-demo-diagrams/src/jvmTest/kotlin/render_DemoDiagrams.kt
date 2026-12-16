@@ -13,7 +13,7 @@ import net.akehurst.kotlin.compose.components.tree.TreeView
 import net.akehurst.kotlin.compose.layout.graph.CompoundGraphLayoutView
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutViewState
 import net.akehurst.kotlin.compose.layout.ladder.LadderLayoutView
-import net.akehurst.omg.diagram.TableModelView
+import net.akehurst.omg.diagram.compose.TableModelView
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.test.Test
