@@ -18,6 +18,7 @@
 package net.akehurst.omg.diagram.compose
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -127,6 +128,9 @@ class DocumentDiagramRenderers(private vararg val renderers: DocumentDiagramRend
  * [onElementClick] is called with the id of the model element of a clicked text run ([TextRun.ref]) or table row
  * ([net.akehurst.omg.diagram.TableRow.id]). A run's [TextRun.href] is opened as a link.
  * [pageBreak] is drawn for a [PageBreak] (by default nothing); a printer can use it to start a new page.
+ *
+ * This view composes the whole document at once, which suits drawing it in one go (e.g. to an image or a PDF).
+ * To show a long document on screen, use [LazyDocumentModelView].
  */
 @Composable
 fun DocumentModelView(
@@ -140,26 +144,20 @@ fun DocumentModelView(
     val numbers = remember(document) { document.sectionNumbers() }
     val ctx = DocumentViewContext(document, numbers, diagrams, chart, onElementClick, pageBreak)
     Column(modifier = modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (document.title.isNotBlank()) Text(document.title, style = MaterialTheme.typography.headlineMedium)
-        document.subtitle?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-        if (document.property.isNotEmpty()) {
-            Column {
-                document.property.forEach { (k, v) ->
-                    Text("$k: $v", style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
+        if (document.hasHeader) DocumentHeader(document)
         document.block.forEach { BlockView(ctx, it, 1) }
     }
 }
 
-private class DocumentViewContext(
+internal class DocumentViewContext(
     val document: Document,
     val numbers: Map<Section, String>,
     val diagrams: DocumentDiagramRenderer,
     val chart: (@Composable (ChartBlock) -> Unit)?,
     val onElementClick: (String) -> Unit,
     val pageBreak: @Composable () -> Unit,
+    /** when not null, the entries of a table of contents are clickable and call this with their section */
+    val onSectionClick: ((Section) -> Unit)? = null,
 )
 
 @Composable
@@ -170,12 +168,37 @@ private fun headingStyle(depth: Int): TextStyle = when (depth) {
     else -> MaterialTheme.typography.titleSmall
 }
 
+/** Whether the document has a title, subtitle or properties to show above its blocks. */
+internal val Document.hasHeader: Boolean get() = title.isNotBlank() || null != subtitle || property.isNotEmpty()
+
+/** The title, subtitle and properties of the document. */
 @Composable
-private fun BlockView(ctx: DocumentViewContext, block: Block, depth: Int) {
+internal fun DocumentHeader(document: Document) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (document.title.isNotBlank()) Text(document.title, style = MaterialTheme.typography.headlineMedium)
+        document.subtitle?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+        if (document.property.isNotEmpty()) {
+            Column {
+                document.property.forEach { (k, v) ->
+                    Text("$k: $v", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+/** The (numbered) heading of [section], without its blocks. */
+@Composable
+internal fun SectionHeading(ctx: DocumentViewContext, section: Section, depth: Int) {
+    val heading = ctx.numbers[section]?.let { "$it  ${section.title}" } ?: section.title
+    Text(heading, style = headingStyle(depth), modifier = Modifier.padding(top = 8.dp))
+}
+
+@Composable
+internal fun BlockView(ctx: DocumentViewContext, block: Block, depth: Int) {
     when (block) {
         is Section -> {
-            val heading = ctx.numbers[block]?.let { "$it  ${block.title}" } ?: block.title
-            Text(heading, style = headingStyle(depth), modifier = Modifier.padding(top = 8.dp))
+            SectionHeading(ctx, block, depth)
             block.block.forEach { BlockView(ctx, it, depth + 1) }
         }
 
@@ -268,10 +291,11 @@ private fun TocView(ctx: DocumentViewContext) {
         Text("Contents", style = MaterialTheme.typography.titleMedium)
         outline.forEach { (s, d) ->
             val n = ctx.numbers[s]
+            val click = ctx.onSectionClick
             Text(
                 (n?.let { "$it  " } ?: "") + s.title,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(start = (16 * (d - 1)).dp)
+                modifier = Modifier.padding(start = (16 * (d - 1)).dp).let { m -> click?.let { f -> m.clickable { f(s) } } ?: m }
             )
         }
     }

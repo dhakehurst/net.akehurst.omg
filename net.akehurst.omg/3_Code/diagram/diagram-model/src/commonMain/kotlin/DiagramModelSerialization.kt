@@ -120,6 +120,8 @@ object DiagramContentSerializer : KSerializer<Any> {
  * The types are those [ColumnKind]s accept: String, Long, Int, Short, Byte, Double, Float, Boolean,
  * kotlinx.datetime.LocalDate and LocalDateTime, and kotlin.time.Instant; also Unit (no value, as an m2m expression
  * that finds nothing gives). null is written as null. Any other value fails with an error that names its class.
+ * On Kotlin/JS, where Int, Short, Byte, Float and Double are all one JS number, every number other than a Long is
+ * written as a Double (its value is kept).
  */
 object TableCellSerializer : KSerializer<Any> {
     override val descriptor: SerialDescriptor = buildClassSerialDescriptor("net.akehurst.omg.diagram.TableCell") {
@@ -131,11 +133,13 @@ object TableCellSerializer : KSerializer<Any> {
     private fun typeAndText(value: Any): Pair<String, String> = when (value) {
         is String -> "String" to value
         is Long -> "Long" to value.toString()
+        // Double before Int, Short and Byte: on Kotlin/JS all numbers but Long are one JS number, for which every
+        // number type test is true, so there a number is always sent as a Double (with the same value)
+        is Double -> "Double" to value.toString()
+        is Float -> "Float" to value.toString()
         is Int -> "Int" to value.toString()
         is Short -> "Short" to value.toString()
         is Byte -> "Byte" to value.toString()
-        is Double -> "Double" to value.toString()
-        is Float -> "Float" to value.toString()
         is Boolean -> "Boolean" to value.toString()
         is LocalDate -> "LocalDate" to value.toString()
         is LocalDateTime -> "LocalDateTime" to value.toString()
