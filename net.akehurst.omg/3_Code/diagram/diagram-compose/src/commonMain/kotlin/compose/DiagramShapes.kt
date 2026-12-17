@@ -241,6 +241,33 @@ object DiagramEdgeSymbols {
         )
     }
 
+    /** A filled dot, e.g. the end of a UML lost message or the start of a found message. */
+    fun filledDot(stroke: Color = DiagramStyle.stroke, radius: Float = 5f): GraphLayoutEdgeSymbol {
+        val n = 16
+        return GraphLayoutEdgeSymbol(
+            pathPoints = (0 until n).map { i ->
+                val a = 2.0 * kotlin.math.PI * i / n
+                Offset((-radius + radius * kotlin.math.cos(a)).toFloat(), (radius * kotlin.math.sin(a)).toFloat())
+            },
+            fillColor = stroke,
+            strokeColor = stroke,
+        )
+    }
+
+    /**
+     * [arrow] (an END symbol) drawn just before a [filledDot] at the end, e.g. a UML lost message: the arrow points at
+     * the dot. An open arrow stays open (its strokes have no area to fill).
+     */
+    fun arrowToDot(arrow: GraphLayoutEdgeSymbol?, stroke: Color = DiagramStyle.stroke, radius: Float = 5f): GraphLayoutEdgeSymbol {
+        val dot = filledDot(stroke, radius)
+        val shift = -2 * radius
+        val head = arrow?.pathPoints?.map { Offset(it.x + shift, it.y) }.orEmpty()
+        // the dot, then the line to the arrow's tip, the arrow, and back to its tip
+        val headPath = if (head.isEmpty()) emptyList() else listOf(Offset(shift, 0f)) + head + listOf(Offset(shift, 0f))
+        // closed, so that the dot is filled: the closing line runs back along the edge's axis and adds no area
+        return dot.copy(pathPoints = dot.pathPoints + listOf(dot.pathPoints.first()) + headPath)
+    }
+
     /** The same symbol, for the START of an edge (mirrored so that it points back at the source node). */
     fun GraphLayoutEdgeSymbol.atStart() = this.copy(pathPoints = pathPoints.map { Offset(-it.x, it.y) })
 }

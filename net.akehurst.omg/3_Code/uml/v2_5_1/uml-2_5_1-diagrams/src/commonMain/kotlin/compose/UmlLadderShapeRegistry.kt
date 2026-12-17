@@ -34,7 +34,16 @@ object UmlLadderShapeRegistry : LadderShapeRegistry {
 
     override fun railHeader(rail: Rail): @Composable () -> Unit = { SequenceDiagram.LifelineHeaderView(rail.label) }
 
-    override fun stepContent(step: Step): GraphLayoutEdgeContent = when (step.shape) {
+    /** A found message starts at a filled dot; a lost message's arrow points at a filled dot (UML 17.4.4). */
+    override fun stepContent(step: Step): GraphLayoutEdgeContent = messageContent(step).let { c ->
+        when {
+            step.isFound -> c.copy(startSymbol = with(DiagramEdgeSymbols) { filledDot().atStart() })
+            step.isLost -> c.copy(endSymbol = DiagramEdgeSymbols.arrowToDot(c.endSymbol))
+            else -> c
+        }
+    }
+
+    private fun messageContent(step: Step): GraphLayoutEdgeContent = when (step.shape) {
         "SynchCall" -> SequenceDiagram.SynchCallMessage(step.label)
         "AsynchCall", "AsynchSignal" -> SequenceDiagram.AsynchMessage(step.label)
         "Reply" -> SequenceDiagram.ReplyMessage(step.label)

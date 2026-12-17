@@ -511,7 +511,6 @@ $TAIL""")
      * A sequence diagram with gates and lost and found messages: 'order' comes in through the formal gate 'in',
      * 'result' leaves through the formal gate 'out', 'audit' ends on a gate of the 'opt' fragment, 'tick' is found
      * (no send event) and 'notify' is lost (no receive event).
-     * Not in [all] yet: the ladder view can't draw gates or lost/found ends until layout-graph supports them.
      */
     val sequenceGatesDiagram = Example("Sequence gates", "handleOrder", view = View.LADDER, xmi = """$HEAD
   <uml:Model xmi:id="m" name="Demo">
@@ -564,7 +563,7 @@ $TAIL""")
 
     val examples = listOf(
         classDiagram, packageDiagram, objectDiagram, componentDiagram,
-        compositeStructureDiagram, deploymentDiagram, profileDiagram, activityDiagram, useCaseDiagram, stateMachineDiagram, sequenceDiagram, communicationDiagram, interactionOverviewDiagram,
+        compositeStructureDiagram, deploymentDiagram, profileDiagram, activityDiagram, useCaseDiagram, stateMachineDiagram, sequenceDiagram, sequenceGatesDiagram, communicationDiagram, interactionOverviewDiagram,
         containmentTree, attributeTable
     )
 

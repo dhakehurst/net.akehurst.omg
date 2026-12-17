@@ -185,7 +185,7 @@ class DemoDiagramView(
                     val res = umlToDiagram.transform(UmlSequenceRules.transform, listOf(read.element), read.idOf)
                     when (val l = res.ladders.firstOrNull()) {
                         null -> DemoDiagramView(problems = read.issues + res.issues.errors.map { it.toString() })
-                        else -> DemoDiagramView(ladder = l.toLadderLayoutState(UmlLadderShapeRegistry), heading = l.frameHeading)
+                        else -> DemoDiagramView(ladder = l.toLadderLayoutState(UmlLadderShapeRegistry, frame = true), heading = l.frameHeading)
                     }
                 }
 

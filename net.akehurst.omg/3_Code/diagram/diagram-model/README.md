@@ -36,7 +36,7 @@ val diagram = Diagram().apply {
 | `Ladder` | A ladder diagram, e.g. a sequence diagram: `rail`s side by side (e.g. lifelines), `step`s from top to bottom, `bar`s on rails (e.g. execution specifications) and `gate`s on its frame |
 | `Rail` | A vertical line with a header shape (a lifeline) |
 | `Step` | One row: a message from `sourceId` to `targetId` (each a rail or a gate; empty for a found message's source or a lost message's target), or a fragment over the `covered` rails with `operand`s (each a `guard` and its own steps) and `gate`s on its edge |
-| `LadderGate` | A gate (point on the frame of the ladder or of a fragment) where a message starts or ends; its label is the gate's name. layout-graph's ladder view can't draw gates, lost or found messages yet |
+| `LadderGate` | A gate (point on the frame of the ladder or of a fragment) where a message starts or ends; its label is the gate's name. |
 | `LadderBar` | A bar on rail `railId` from the row of step `startId` to the row of step `finishId` |
 | `Tree` / `TreeItem` | A tree, e.g. a model browser: top-level `item`s, each with nested `child` items |
 | `Table` / `TableColumn` / `TableRow` | A typed table: `column`s (`name`, `kind`: `ColumnKind` TEXT, NUMBER, INTEGER, DATE, DATETIME or BOOLEAN, optional `unit`) and `row`s, each with one `cell` value per column, kept as the transform made it (String, Long, Double, Boolean, kotlinx-datetime `LocalDate` / `LocalDateTime` or `kotlin.time.Instant`, null for no value). A row's `id` links it back to what it shows |

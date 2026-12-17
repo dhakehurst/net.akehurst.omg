@@ -92,7 +92,7 @@ class SysmlDemoView(
             val res = SysmlToDiagram(example.factory).transform(SysmlSequenceViewRules.transform, listOf(example.subject), { (it as Element)._identity.toString() })
             return when (val l = res.ladders.firstOrNull()) {
                 null -> SysmlDemoView(example.title, problems = res.issues.errors.map { it.toString() })
-                else -> SysmlDemoView(example.title, ladder = l.toLadderLayoutState(SysmlLadderShapeRegistry), heading = l.frameHeading)
+                else -> SysmlDemoView(example.title, ladder = l.toLadderLayoutState(SysmlLadderShapeRegistry, frame = true), heading = l.frameHeading)
             }
         }
 
