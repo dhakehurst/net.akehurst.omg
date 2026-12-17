@@ -17,10 +17,18 @@
 
 package net.akehurst.omg.diagram
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
 /**
  * A generic tree, e.g. a model browser. What it shows is decided by the transform that makes it.
  */
-class Tree {
+@Serializable
+@SerialName("Tree")
+class Tree : Framed {
+
+    override var frameKind: String = ""
+    override var frameName: String = ""
     var name: String = ""
     var kind: String = ""
 
@@ -32,6 +40,8 @@ class Tree {
 }
 
 /** An item of a [Tree]: drawn by its [shape] (e.g. an icon and the label), with nested [child] items. */
+@Serializable
+@SerialName("TreeItem")
 class TreeItem : DiagramElement() {
     var child: List<TreeItem> = emptyList()
 
@@ -44,7 +54,12 @@ class TreeItem : DiagramElement() {
  * A cell keeps the value the transform gave it (a String, Long, Double, Boolean, date, or null for no value), so that
  * the table can be sorted, and drawn as a chart, by value. [text] gives a cell as display text.
  */
-class Table {
+@Serializable
+@SerialName("Table")
+class Table : Framed {
+
+    override var frameKind: String = ""
+    override var frameName: String = ""
     var name: String = ""
     var kind: String = ""
 
@@ -112,6 +127,8 @@ enum class ColumnKind {
 }
 
 /** A column of a [Table]: its [name] (the heading), the [kind] of its values, and an optional [unit] of the values. */
+@Serializable
+@SerialName("TableColumn")
 class TableColumn {
     var name: String = ""
     var kind: ColumnKind = ColumnKind.TEXT
@@ -133,8 +150,10 @@ class TableColumn {
 }
 
 /** A row of a [Table]: one value per column. Its [id] is the link back to what the row shows. */
+@Serializable
+@SerialName("TableRow")
 class TableRow : DiagramElement() {
-    var cell: List<Any?> = emptyList()
+    var cell: List<@Serializable(with = TableCellSerializer::class) Any?> = emptyList()
 }
 
 /** A cell of a [Table] (row index, row id and column index) whose value does not fit, and why. */

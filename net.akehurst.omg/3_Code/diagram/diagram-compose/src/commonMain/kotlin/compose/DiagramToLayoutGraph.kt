@@ -15,11 +15,14 @@
  */
 
 
-package net.akehurst.omg.diagram
+package net.akehurst.omg.diagram.compose
 
+import net.akehurst.omg.diagram.Diagram
+import net.akehurst.omg.diagram.DiagramElement
+import net.akehurst.omg.diagram.Edge
+import net.akehurst.omg.diagram.Node
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextAlign
-import net.akehurst.omg.diagram.compose.DiagramText
 import net.akehurst.kotlin.compose.layout.graph.EdgeRouting
 import net.akehurst.kotlin.compose.layout.graph.FlowSide
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutCompoundEdge
@@ -72,8 +75,12 @@ interface ShapeRegistry {
  * Nodes with children become nested graphs; ports become border nodes, with their labels from
  * [ShapeRegistry.portLabelContent];
  * each edge is placed in the innermost graph that contains both of its ends.
+ * With [frame] true and a [Diagram.frameHeading], all nodes are put in one outer container node with id [FRAME_NODE_ID],
+ * drawn as the diagram's frame ([FrameNodeView]) with the heading in its name tab, so the frame moves and zooms with
+ * the diagram.
  */
-fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name): GraphLayoutCompoundGraphState {
+fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name, frame: Boolean = false): GraphLayoutCompoundGraphState {
+    val framed = frame && frameHeading.isNotEmpty()
     val root = GraphLayoutCompoundGraph(id = "root")
     val graphOfNode = mutableMapOf<String, String>() // node (or port) id -> id of the graph that owns it
     val parentOfGraph = mutableMapOf<String, String?>(root.id to null)
@@ -97,7 +104,17 @@ fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name):
             node.child.forEach { addNode(g, it) }
         }
     }
-    node.forEach { addNode(root, it) }
+    if (framed) {
+        checkUnique(FRAME_NODE_ID)
+        root.nodes[FRAME_NODE_ID] = GraphLayoutCompoundNode(id = FRAME_NODE_ID)
+        graphOfNode[FRAME_NODE_ID] = root.id
+        val g = GraphLayoutCompoundGraph(id = FRAME_NODE_ID)
+        root.children[FRAME_NODE_ID] = g
+        parentOfGraph[g.id] = root.id
+        node.forEach { addNode(g, it) }
+    } else {
+        node.forEach { addNode(root, it) }
+    }
 
     val graphById = mutableMapOf<String, GraphLayoutCompoundGraph>()
     fun index(g: GraphLayoutCompoundGraph) {
@@ -107,24 +124,45 @@ fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name):
 
     edge.groupBy { it.id }.filter { it.value.size > 1 }.keys.firstOrNull()?.let { error("Diagram '$name': more than one edge with id '$it'") }
     val busGroups = edge.associate { it.id to shapes.busGroup(it) }
-    edge.forEach { e ->
-        val s = graphOfNode[e.sourceId] ?: error("Edge '${e.id}': no node with id '${e.sourceId}'")
-        val t = graphOfNode[e.targetId] ?: error("Edge '${e.id}': no node with id '${e.targetId}'")
+    // an end may be another edge (e.g. a comment anchored to a relationship): place edges after the edges they end on
+    val edgeIds = edge.map { it.id }.toSet()
+    val nodeIds = graphOfNode.keys.toSet()
+    val ordered = mutableListOf<Edge>()
+    var rest = edge
+    while (rest.isNotEmpty()) {
+        val placed = ordered.map { it.id }.toSet()
+        val (ready, waiting) = rest.partition { e -> listOf(e.sourceId, e.targetId).all { it !in edgeIds || it in placed } }
+        if (ready.isEmpty()) error("Diagram '$name': edges end on each other in a cycle: ${waiting.map { it.id }}")
+        ordered += ready
+        rest = waiting
+    }
+    ordered.forEach { e ->
+        val s = graphOfNode[e.sourceId] ?: error("Edge '${e.id}': no node or edge with id '${e.sourceId}'")
+        val t = graphOfNode[e.targetId] ?: error("Edge '${e.id}': no node or edge with id '${e.targetId}'")
         val owner = lowestCommonGraph(s, t, parentOfGraph, root.id)
         graphById.getValue(owner).edges[e.id] = GraphLayoutCompoundEdge(
             id = e.id, sourceId = e.sourceId, targetId = e.targetId,
             // edges without a group get one of their own, so that they share no bus (null would share with other nulls)
             busGroup = busGroups[e.id] ?: "edge:${e.id}"
         )
+        check(e.id !in nodeIds) { "Diagram '$name': id '${e.id}' is both a node and an edge" }
+        graphOfNode[e.id] = owner // an edge ending on this edge is placed in this edge's graph or above
     }
 
     val routing = if (busGroups.values.any { it != null }) EdgeRouting.BUS else EdgeRouting.RECTILINEAR
     return GraphLayoutCompoundGraphState(id = stateId, routing = routing, root = root).also { state ->
+        if (framed) {
+            val heading = frameHeading
+            state.addNodeContent(FRAME_NODE_ID) { children -> FrameNodeView(heading, children = children) }
+        }
         allNode.forEach { n -> state.addNodeContent(n.id, shapes.nodeContent(n)) }
         edge.forEach { e -> state.addEdgeContent(e.id, shapes.edgeContent(e)) }
         allNode.flatMap { it.port }.forEach { p -> shapes.portLabelContent(p)?.let { state.addPortLabelContent(p.id, it) } }
     }
 }
+
+/** The id of the frame node added by [toCompoundGraphState] when asked for a frame. */
+const val FRAME_NODE_ID = "#frame"
 
 private fun Node.toPort(): GraphLayoutCompoundPort = GraphLayoutCompoundPort(id = id, ports = port.map { it.toPort() })
 

@@ -21,7 +21,7 @@ import net.akehurst.omg.diagram.compose.*
 
 import androidx.compose.runtime.Composable
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeContent
-import net.akehurst.omg.diagram.LadderShapeRegistry
+import net.akehurst.omg.diagram.compose.LadderShapeRegistry
 import net.akehurst.omg.diagram.Operand
 import net.akehurst.omg.diagram.Rail
 import net.akehurst.omg.diagram.Step

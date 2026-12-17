@@ -45,7 +45,7 @@ object SysmlStateTransitionViewRules {
             top relation SubjectToDiagram {
                 pivot n: String
                 domain sysml s: Type { name == n }
-                domain dgm d: Diagram { name == n  kind == 'StateTransitionView'  node == d_nodes  edge == d_edges }
+                domain dgm d: Diagram { name == n  kind == 'StateTransitionView'  frameKind == '«view»'  frameName == n + ' : StateTransitionView'  node == d_nodes  edge == d_edges }
                 where {
                     relate all StateToNode {
                         sysml := List(s)

@@ -44,7 +44,7 @@ object SysmlSequenceViewRules {
             top relation SubjectToLadder {
                 pivot n: String
                 domain sysml s: Type { name == n }
-                domain dgm l: Ladder { name == n  kind == 'SequenceView'  rail == l_rails  step == l_steps }
+                domain dgm l: Ladder { name == n  kind == 'SequenceView'  frameKind == '«view»'  frameName == n + ' : SequenceView'  rail == l_rails  step == l_steps }
                 where {
                     relate all LifelineToRail {
                         sysml := s.ownedFeature.filter({it -> (it is ItemUsage) and ((it is Connector) == false)})

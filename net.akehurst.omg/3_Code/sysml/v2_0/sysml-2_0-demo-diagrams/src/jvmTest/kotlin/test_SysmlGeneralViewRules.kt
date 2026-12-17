@@ -45,6 +45,7 @@ class test_SysmlGeneralViewRules {
     @Test
     fun general_view() {
         val d = generalView()
+        assertEquals("«view» ${d.name} : GeneralView", d.frameHeading)
         val byLabel = d.allNode.associateBy { it.label }
         assertTrue(listOf("Real", "FuelPort", "Engine", "ElectricEngine", "Wheel", "Person", "Vehicle", "ElectricCar").all { it in byLabel }, "definitions: ${byLabel.keys}")
         assertEquals(listOf("part def"), byLabel.getValue("Vehicle").keyword)

@@ -507,6 +507,52 @@ $TAIL""")
   </uml:Model>
 $TAIL""")
 
+    /**
+     * A sequence diagram with gates and lost and found messages: 'order' comes in through the formal gate 'in',
+     * 'result' leaves through the formal gate 'out', 'audit' ends on a gate of the 'opt' fragment, 'tick' is found
+     * (no send event) and 'notify' is lost (no receive event).
+     * Not in [all] yet: the ladder view can't draw gates or lost/found ends until layout-graph supports them.
+     */
+    val sequenceGatesDiagram = Example("Sequence gates", "handleOrder", view = View.LADDER, xmi = """$HEAD
+  <uml:Model xmi:id="m" name="Demo">
+    <packagedElement xmi:type="uml:Package" xmi:id="shopping" name="Shopping">
+      <packagedElement xmi:type="uml:Class" xmi:id="Shop" name="Shop"/>
+      <packagedElement xmi:type="uml:Class" xmi:id="Store" name="Store"/>
+      <packagedElement xmi:type="uml:Collaboration" xmi:id="roles" name="Roles">
+        <ownedAttribute xmi:type="uml:Property" xmi:id="roles.shop" name="shop" type="Shop"/>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="roles.store" name="store" type="Store"/>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Interaction" xmi:id="handleOrder" name="HandleOrder">
+        <lifeline xmi:type="uml:Lifeline" xmi:id="shop" name="shop" represents="roles.shop"/>
+        <lifeline xmi:type="uml:Lifeline" xmi:id="store" name="store" represents="roles.store"/>
+        <formalGate xmi:type="uml:Gate" xmi:id="in" name="in"/>
+        <formalGate xmi:type="uml:Gate" xmi:id="out" name="out"/>
+        <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="order.r" name="order.r" covered="shop" message="order"/>
+        <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="reserve.s" name="reserve.s" covered="shop" message="reserve"/>
+        <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="reserve.r" name="reserve.r" covered="store" message="reserve"/>
+        <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="tick.r" name="tick.r" covered="store" message="tick"/>
+        <fragment xmi:type="uml:CombinedFragment" xmi:id="opt1" name="opt1" interactionOperator="opt" covered="shop store">
+          <cfragmentGate xmi:type="uml:Gate" xmi:id="opt1.g" name="log"/>
+          <operand xmi:type="uml:InteractionOperand" xmi:id="opt1.o1" name="opt1.o1">
+            <guard xmi:type="uml:InteractionConstraint" xmi:id="opt1.o1.g">
+              <specification xmi:type="uml:LiteralString" xmi:id="opt1.o1.g.s" value="audited"/>
+            </guard>
+            <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="audit.s" name="audit.s" covered="store" message="audit"/>
+          </operand>
+        </fragment>
+        <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="notify.s" name="notify.s" covered="store" message="notify"/>
+        <fragment xmi:type="uml:MessageOccurrenceSpecification" xmi:id="result.s" name="result.s" covered="shop" message="result"/>
+        <message xmi:type="uml:Message" xmi:id="order" name="order" messageSort="asynchSignal" sendEvent="in" receiveEvent="order.r"/>
+        <message xmi:type="uml:Message" xmi:id="reserve" name="reserve" messageSort="asynchSignal" sendEvent="reserve.s" receiveEvent="reserve.r"/>
+        <message xmi:type="uml:Message" xmi:id="tick" name="tick" messageSort="asynchSignal" receiveEvent="tick.r"/>
+        <message xmi:type="uml:Message" xmi:id="audit" name="audit" messageSort="asynchSignal" sendEvent="audit.s" receiveEvent="opt1.g"/>
+        <message xmi:type="uml:Message" xmi:id="notify" name="notify" messageSort="asynchSignal" sendEvent="notify.s"/>
+        <message xmi:type="uml:Message" xmi:id="result" name="result" messageSort="asynchSignal" sendEvent="result.s" receiveEvent="out"/>
+      </packagedElement>
+    </packagedElement>
+  </uml:Model>
+$TAIL""")
+
     /** the class diagram's model, shown as its containment tree ([UmlTreeTableRules.containmentTree]) */
     /** The sequence diagram's interaction, drawn as a communication diagram. */
     val communicationDiagram = Example("Communication", sequenceDiagram.elementId, sequenceDiagram.xmi, View.COMMUNICATION)

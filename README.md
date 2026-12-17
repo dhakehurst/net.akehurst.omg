@@ -48,7 +48,8 @@ reader; there is no generated SysML 1.7 code.
 
 | Module | Contents |
 |---|---|
-| [`diagram/diagram-model`](net.akehurst.omg/3_Code/diagram/diagram-model/README.md) | A generic diagram model (nodes, compartments, ports, edges) that knows nothing about the modelling language, with its AGL types, `ModelToDiagram` (runs an agl-m2m transform from any generated metamodel to diagrams), shared Compose shapes and a conversion to the `layout-graph` Compose view |
+| [`diagram/diagram-model`](net.akehurst.omg/3_Code/diagram/diagram-model/README.md) | A generic diagram model (nodes, compartments, ports, edges), ladders, trees, typed tables and documents, that knows nothing about the modelling language, with its AGL types and `ModelToDiagram` (runs an agl-m2m transform from any generated metamodel to these models). No Compose dependency |
+| [`diagram/diagram-compose`](net.akehurst.omg/3_Code/diagram/diagram-compose/README.md) | Compose views of the diagram-model classes: conversion to the `layout-graph` Compose views, tree, table and document views, and shared Compose shapes |
 | [`_simple-mof-for-xmi`](net.akehurst.omg/3_Code/_simple-mof-for-xmi/README.md) | The generator: reads MOF XMI into a simple MOF model, translates OCL to Kotlin, runs the templates |
 | [`_templates`](net.akehurst.omg/3_Code/_templates/README.md) | The AGL format templates for api, ram and agl-types |
 | [`_testmodel`](net.akehurst.omg/3_Code/_testmodel/README.md) | A small test metamodel (`specs/testmodel.xmi`) generated with the real templates, with tests of the generated code |

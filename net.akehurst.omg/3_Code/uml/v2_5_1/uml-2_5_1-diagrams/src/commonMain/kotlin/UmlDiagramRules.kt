@@ -50,13 +50,15 @@ object UmlDiagramRules {
             top relation PackageToDiagram {
                 pivot n: String
                 domain uml p: Package { name == n  packagedElement == p_els }
-                domain dgm d: Diagram { name == n  kind == 'UML'  node == d_nodes  edge == d_edges }
+                domain dgm d: Diagram { name == n  kind == 'UML'  frameKind == 'pkg'  frameName == n  node == d_nodes  edge == d_edges }
                 where {
                     // the packaged elements, and the metaclasses extended by stereotypes (found from the extensions)
                     relate all ElementToNode {
                         uml := p_els.map({it -> it})
                             .transitiveClosure({it -> when {
                                 it is Extension -> it.memberEnd.filter({it -> (it is ExtensionEnd) == false}).map({it -> it.type})
+                                // the condition note of an extend, beside a use case not drawn inside a subject
+                                it is UseCase -> (when { (when { it.subject.isNotEmpty == true -> p_els.contains(it.subject.map({it -> it}).first)  else -> false }) -> List()  else -> it.extend.map({it -> it.condition}).filter({it -> it is Constraint}) })
                                 else -> List()
                             }})
                             .filter({it -> (it is Relationship) == false})
@@ -68,7 +70,7 @@ object UmlDiagramRules {
                     relate all RelationshipToEdge {
                         uml := p.ownedElement.map({it -> it})
                             .transitiveClosure({it -> it.ownedElement.map({it -> it})})
-                            .filter({it -> (it is Relationship) or (it is ActivityEdge) or (it is Connector) or (when { it is Transition -> (it.kindText == 'internal') == false  else -> false }) or (when { it is EnumerationLiteral -> false  it is InstanceSpecification -> it.classifier.map({it -> it}).first is Association  else -> false })})
+                            .filter({it -> (when { it is Constraint -> it.owner is Extend  else -> false }) or (it is Relationship) or (it is ActivityEdge) or (it is Connector) or (when { it is Transition -> (it.kindText == 'internal') == false  else -> false }) or (when { it is EnumerationLiteral -> false  it is InstanceSpecification -> it.classifier.map({it -> it}).first is Association  else -> false })})
                         dgm := d_edges
                     }
                 }
@@ -85,6 +87,7 @@ object UmlDiagramRules {
                         e is InstanceSpecification -> e.name + ' : ' + e.classifier.map({it -> it.name}).first
                         e is Pin -> e.name
                         e is ControlNode -> ''
+                        e is Constraint -> e.noteText
                         (when { e is CallBehaviorAction -> e.behavior is Interaction  else -> false }) -> e.behavior.name
                         e is FinalState -> ''
                         e is Pseudostate -> (when { e.pseudostateShape == 'EntryPoint' -> e.name  e.pseudostateShape == 'ExitPoint' -> e.name  else -> '' })
@@ -93,6 +96,7 @@ object UmlDiagramRules {
                     shape == (when {
                         e is Actor -> 'Actor'
                         e is UseCase -> 'UseCase'
+                        e is Constraint -> 'Comment'
                         e is StateMachine -> 'StateMachine'
                         e is Region -> 'Region'
                         e is FinalState -> 'FinalState'
@@ -199,6 +203,8 @@ object UmlDiagramRules {
                             e is Region -> e.subvertex.map({it -> it})
                             // the UseCases whose first subject is this classifier
                             (when { e is Classifier -> e.useCase.isNotEmpty == true  else -> false }) -> e.useCase.map({it -> it}).filter({it -> it.subject.map({it -> it}).first == e})
+                                // with the condition notes of their extends
+                                .transitiveClosure({it -> when { it is UseCase -> it.extend.map({it -> it.condition}).filter({it -> it is Constraint})  else -> List() }})
                             e is Package -> e.packagedElement.map({it -> it}).filter({it -> (it is Relationship) == false})
                             e is Activity -> (when {
                                 e.partition.isNotEmpty == true -> e.partition.map({it -> it})
@@ -238,14 +244,17 @@ object UmlDiagramRules {
             relation RelationshipToEdge {
                 domain uml r: Element { }
                 domain dgm e: Edge {
-                    id == r.diagramId
+                    // the line from a note to the element it annotates has its own id: the note has the constraint's id
+                    id == (when { r is Constraint -> r.diagramId + '.anchor'  else -> r.diagramId })
                     label == (when {
+                        r is Constraint -> ''
                         r is Transition -> r.transitionText
                         r is NamedElement -> r.name
                         else -> ''
                     })
                     shape == (when {
                         r is Generalization -> 'Generalization'
+                        r is Constraint -> 'Annotation'
                         r is Include -> 'Include'
                         r is Transition -> 'Transition'
                         r is Extend -> 'Extend'
@@ -272,6 +281,7 @@ object UmlDiagramRules {
                     })
                     sourceId == (when {
                         r is Generalization -> r.specific.diagramId
+                        r is Constraint -> r.diagramId
                         r is Include -> r.includingCase.diagramId
                         r is Extend -> r.extension.diagramId
                         r is Extension -> r.ownedEnd.type.diagramId
@@ -290,6 +300,7 @@ object UmlDiagramRules {
                     })
                     targetId == (when {
                         r is Generalization -> r.general.diagramId
+                        r is Constraint -> r.owner.diagramId
                         r is Include -> r.addition.diagramId
                         r is Extend -> r.extendedCase.diagramId
                         r is Extension -> r.memberEnd.filter({it -> (it is ExtensionEnd) == false}).map({it -> it.type.diagramId}).first
@@ -308,7 +319,6 @@ object UmlDiagramRules {
                     })
                     keyword == (when {
                         r is ActivityEdge -> (when { r.guard is LiteralString -> List(r.guard.value)  else -> List() })
-                        r is Extend -> (when { r.condition.specification is OpaqueExpression -> List(r.condition.specification.body.map({it -> it}).first)  else -> List() })
                         else -> List()
                     })
                     option == (when {

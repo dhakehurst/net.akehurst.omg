@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeContent
 import net.akehurst.omg.diagram.Edge
 import net.akehurst.omg.diagram.Node
-import net.akehurst.omg.diagram.ShapeRegistry
+import net.akehurst.omg.diagram.compose.ShapeRegistry
 import net.akehurst.omg.diagram.compose.*
 
 /**

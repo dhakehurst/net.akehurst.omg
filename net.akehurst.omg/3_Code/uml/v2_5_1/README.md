@@ -24,7 +24,7 @@ Maven repository (see the [root README](../../../../README.md#using)).
 | `uml-2_5_1-ram` | Generated: in-memory classes that implement the api, created by `UML_ModelFactoryRam` |
 | `uml-2_5_1-agl-types` | Generated: `UMLTypesDomain`, the AGL types of UML, bound to the ram classes, so that AGL expressions and agl-m2m transforms can read, create and set UML objects |
 | `uml-2_5_1-xmi` | Reads UML 2.5.1 models (not metamodels) from XMI into the ram classes (through `UML_ModelReflective`), with stereotype applications |
-| `uml-2_5_1-diagrams` | UML diagrams: the agl-m2m transforms from UML to the generic [diagram model](../../diagram/diagram-model/README.md) (`UmlToDiagram`, `UmlDiagramRules`, `UmlSequenceRules`, `UmlTreeTableRules`, `UmlDocumentRules`; package `net.akehurst.omg.uml.v2_5_1.diagrams`) and the Compose shapes that draw them (`UmlShapeRegistry`, `UmlLadderShapeRegistry`; package `...diagrams.compose`) |
+| `uml-2_5_1-diagrams` | UML diagrams: the agl-m2m transforms from UML to the generic [diagram model](../../diagram/diagram-model/README.md) (`UmlToDiagram`, `UmlDiagramRules`, `UmlSequenceRules`, `UmlTreeTableRules`, `UmlDocumentRules`; package `net.akehurst.omg.uml.v2_5_1.diagrams`) and the Compose shapes that draw them, built on [diagram-compose](../../diagram/diagram-compose/README.md) (`UmlShapeRegistry`, `UmlLadderShapeRegistry`; package `...diagrams.compose`) |
 | `uml-2_5_1-demo-diagrams` | Demo: one diagram per UML diagram type, made from example XMI by an agl-m2m transform. Not published |
 
 The generated code is not checked in; see [the templates](../../_templates/README.md) for what is generated.
@@ -67,6 +67,10 @@ An opposite end that is a collection computed by redefinition is not updated fro
 `InteractionFragment.covered[*]` is redefined by `OccurrenceSpecification.covered[1]`, so on an occurrence
 specification `coveredSet` is computed from `covered`: adding it to a lifeline's `coveredBySet` does not set
 `covered`. Set the redefining property itself (XMI written by tools has both ends, so the reader gets both).
+
+Setting a single-valued property also sets its opposite end (e.g. `extend.condition = c` makes `c.owner` the extend),
+and clears it on the old value. Where a subclass narrows the opposite's type by redefinition and the value does not
+fit, the opposite is left unset.
 
 ## Building a model by name
 
@@ -167,11 +171,12 @@ model in XMI (`DemoDiagrams`):
 1. the XMI is read with `UmlXmiReader`;
 2. an agl-m2m transform from `uml-2_5_1-diagrams` maps the UML element to a generic model (`UmlToDiagram`):
    - `UmlDiagramRules`: a package to a `Diagram` (a classifier that is the subject of use cases is drawn as the
-     subject rectangle holding the use cases whose first subject it is; an Extend's condition is shown on its arrow,
-     not in an attached comment; a state machine shows its states, the regions only when there are more than one,
+     subject rectangle holding the use cases whose first subject it is; an Extend's condition is a comment note
+     anchored on its arrow, as in UML 18.1.4; a state machine shows its states, the regions only when there are more than one,
      entry and exit points as border ports, internal transitions in the state's internal compartment; in an activity,
      a CallBehaviorAction that calls an Interaction is drawn as a 'ref' frame, which makes an interaction overview);
-   - `UmlSequenceRules`: an interaction to a `Ladder`;
+   - `UmlSequenceRules`: an interaction to a `Ladder` (formal and fragment gates become `LadderGate`s; a found or lost
+     message has an empty source or target; the `Sequence gates` example is not drawn yet, see the diagram-model README);
    - `UmlCommunicationRules`: an interaction to a `Diagram` drawn as a communication diagram (lifelines as nodes;
      one line per sender/receiver direction, arrowhead and numbered messages at the receiver; self messages are in the
      model but layout-graph does not draw them here yet);

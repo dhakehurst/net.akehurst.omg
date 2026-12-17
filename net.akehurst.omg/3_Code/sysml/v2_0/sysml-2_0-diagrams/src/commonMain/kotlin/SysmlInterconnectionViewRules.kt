@@ -49,7 +49,7 @@ object SysmlInterconnectionViewRules {
             top relation SubjectToDiagram {
                 pivot n: String
                 domain sysml s: Type { name == n }
-                domain dgm d: Diagram { name == n  kind == 'InterconnectionView'  node == d_nodes  edge == d_edges }
+                domain dgm d: Diagram { name == n  kind == 'InterconnectionView'  frameKind == '«view»'  frameName == n + ' : InterconnectionView'  node == d_nodes  edge == d_edges }
                 where {
                     relate all FeatureToNode {
                         sysml := List(s)

@@ -134,9 +134,10 @@ open class ModelToDiagram(
         diagrams.forEach { d ->
             showOnly?.let { d.showOnly(it) }
             val nodeIds = d.allNode.map { it.id }.toSet()
-            val (shown, notShown) = d.edge.partition { it.sourceId in nodeIds && it.targetId in nodeIds }
+            val (shown, notShown) = d.edgesWithEnds(nodeIds)
+            val shownIds = nodeIds + shown.map { it.id }
             notShown.forEach { e ->
-                val missing = listOf(e.sourceId, e.targetId).filter { it !in nodeIds }.joinToString { "'$it'" }
+                val missing = listOf(e.sourceId, e.targetId).filter { it !in shownIds }.joinToString { "'$it'" }
                 issues.info(null, "Diagram '${d.name}': edge '${e.id}' (${e.shape}) is not shown, its end $missing is not on the diagram")
             }
             d.edge = shown
