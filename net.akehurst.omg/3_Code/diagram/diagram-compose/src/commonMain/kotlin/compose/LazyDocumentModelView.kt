@@ -125,7 +125,7 @@ suspend fun LazyListState.scrollToElement(items: DocumentLazyItems, id: String, 
  * Give [state] to control the scrolling, e.g. `state.scrollToElement(items, id)` to show a section or a search hit;
  * use the same [items] for the view and for the scrolling. When [tocNavigates], clicking an entry of a
  * [net.akehurst.omg.diagram.TableOfContents] scrolls to its section.
- * [diagrams], [chart], [onElementClick] and [pageBreak] are as for [DocumentModelView].
+ * [diagrams], [chart], [onElementClick], [pageBreak] and [colors] are as for [DocumentModelView].
  */
 @Composable
 fun LazyDocumentModelView(
@@ -138,6 +138,7 @@ fun LazyDocumentModelView(
     onElementClick: (id: String) -> Unit = {},
     pageBreak: @Composable () -> Unit = {},
     tocNavigates: Boolean = true,
+    colors: DocumentModelColors = DocumentModelDefaults.colors(),
 ) {
     val numbers = remember(document) { document.sectionNumbers() }
     val scope = rememberCoroutineScope()
@@ -145,7 +146,7 @@ fun LazyDocumentModelView(
         tocNavigates -> { s -> items.indexOf(s)?.let { i -> scope.launch { state.animateScrollToItem(i) } } }
         else -> null
     }
-    val ctx = DocumentViewContext(document, numbers, diagrams, chart, onElementClick, pageBreak, onSectionClick)
+    val ctx = DocumentViewContext(document, numbers, diagrams, chart, onElementClick, pageBreak, colors, onSectionClick)
     LazyColumn(
         modifier = modifier,
         state = state,

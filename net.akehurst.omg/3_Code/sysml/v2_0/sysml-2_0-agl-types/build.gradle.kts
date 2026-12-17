@@ -42,9 +42,12 @@ tasks.named<generator.GenerateTask>("generate") {
 }
 
 // test_SysMLText_toOmgObjects.valid_files runs over the SysML files of a directory, if given: -Psysml.valid.dir=<AGL language-repository>/languages/SysML/v2.0_2026-04/valid
+// (only the first n of them with -Psysml.valid.limit=n)
 tasks.named<Test>("jvmTest") {
     (project.findProperty("sysml.valid.dir") as String?)?.let {
         systemProperty("sysml.valid.dir", it)
+        (project.findProperty("sysml.valid.limit") as String?)?.let { n -> systemProperty("sysml.valid.limit", n) }
         maxHeapSize = "4g"
+        testLogging.showStandardStreams = true // progress per file
     }
 }

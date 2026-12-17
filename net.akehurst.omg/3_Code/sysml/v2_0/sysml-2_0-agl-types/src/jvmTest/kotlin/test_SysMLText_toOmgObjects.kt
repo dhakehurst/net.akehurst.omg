@@ -19,7 +19,12 @@ package net.akehurst.omg.sysml.v2_0.agl.types
 import net.akehurst.language.agl.Agl
 import net.akehurst.language.agl.processor.ProcessResultDefault
 import net.akehurst.language.agl.processor.contextFromGrammarAndTypesDomain
+import net.akehurst.language.agl.semanticAnalyser.contextFromTypesDomain
+import net.akehurst.language.agl.simple.SemanticAnalyserSimple
 import net.akehurst.language.agl.simple.SyntaxAnalyserSimple
+import net.akehurst.language.agl.simple.contextAsmSimple
+import net.akehurst.language.api.processor.CrossReferenceString
+import net.akehurst.language.reference.asm.CrossReferenceDomainDefault
 import net.akehurst.language.api.processor.AsmTransformString
 import net.akehurst.language.asmTransform.asm.AsmTransformDomainDefault
 import net.akehurst.language.expressions.processor.reflection
@@ -44,6 +49,8 @@ class test_SysMLText_toOmgObjects {
         fun resource(name: String) = test_SysMLText_toOmgObjects::class.java.getResource("/agl-metamodel/$name")!!.readText()
         val grammarStr by lazy { resource("grammar.agl-grm") }
         val transformStr by lazy { resource("transform.agl-trf") }
+        val referencesStr by lazy { resource("references.agl-ref") }
+        val kermlReferencesStr by lazy { resource("kerml-references.agl-ref") }
     }
 
     /** the issues of the syntax analysis (the object graph's own issue holder) */
@@ -66,6 +73,18 @@ class test_SysMLText_toOmgObjects {
                 val trs = p.transformDomain.findNamespaceOrNull(tg.namespace.qualifiedName)!!.findOwnedDefinitionOrNull(tg.name)!!
                 ProcessResultDefault(SyntaxAnalyserSimple(p.typesDomain, p.transformDomain, trs.qualifiedName, ObjectMappingPolicy.reflection(p.typesDomain, saIssues)))
             }
+            // the SysML references, with the KerML ones merged in (as AGL's own tests of this variant do)
+            crossReferenceResolver { p ->
+                val ctx = contextFromTypesDomain(p.typesDomain)
+                val kerml = CrossReferenceDomainDefault.fromString(ctx, CrossReferenceString(kermlReferencesStr))
+                val res = CrossReferenceDomainDefault.fromString(ctx, CrossReferenceString(referencesStr))
+                kerml.asm?.let { res.asm?.merge(it) }
+                res
+            }
+            // resolve the names in the Kotlin objects: AGL sets the resolved object of each kotlinx reference
+            semanticAnalyserResolver { p ->
+                ProcessResultDefault(SemanticAnalyserSimple(p.typesDomain, p.crossReferenceDomain, ObjectMappingPolicy.reflection(p.typesDomain, saIssues)))
+            }
         }
         val pres = Agl.processorFromString(grammarStr, config)
         assertTrue(pres.issues.errors.isEmpty(), pres.issues.toString())
@@ -74,7 +93,7 @@ class test_SysMLText_toOmgObjects {
 
     private fun process(text: String): Pair<List<Any>, String> {
         saIssues.clear()
-        val result = processor.process(text, Agl.options { semanticAnalysis { enabled(false) } })
+        val result = processor.process(text, Agl.options { semanticAnalysis { sentenceContext(contextAsmSimple()) } })
         return Pair(result.asm?.root ?: emptyList(), (result.allIssues.all + saIssues.all).joinToString("\n"))
     }
 
@@ -122,17 +141,20 @@ class test_SysMLText_toOmgObjects {
         assertEquals(listOf("fuelOut"), defs[1].owned().map { it.declaredName })
         val vehicleFeatures = defs[2].owned()
         assertEquals(listOf("engine", "tank", null), vehicleFeatures.map { it.declaredName })
-        // the type of a part is a name, kept as an unresolved reference (no references are resolved yet)
+        // the type of a part is a name; AGL's reference resolver sets the resolved object of its reference
+        // (the ram may then re-key the reference to the object's identity, e.g. when it keeps opposite ends in step)
         val engineTyping = vehicleFeatures[0].ownedRelationshipOrderedSet.single() as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureTyping
-        assertEquals(listOf("Engine"), engineTyping.typeReference.reference)
+        kotlin.test.assertSame<Any?>(defs[0], engineTyping.typeReference.resolved)
+        kotlin.test.assertSame<Any?>(defs[0], engineTyping.type)
         val connection = vehicleFeatures[2] as net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Connections.ConnectionUsage
         // the transform gives no identity ('_identity'), SysMLTypesDomain gives each object a new one ('_genN')
         val ends = connection.ownedRelationshipOrderedSet.flatMap { it.ownedRelatedElementOrderedSet }
         assertEquals(2, ends.size)
-        fun chainOf(end: Element) = end.ownedRelationshipOrderedSet.single().ownedRelatedElementOrderedSet.single()
-            .ownedRelationshipOrderedSet.map { (it as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureChaining).chainingFeatureReference.reference }
-        assertEquals(listOf(listOf("tank"), listOf("fuelOut")), chainOf(ends[0]))
-        assertEquals(listOf(listOf("engine"), listOf("fuelIn")), chainOf(ends[1]))
+        // the chained features resolve to the features they name
+        fun chainTargets(end: Element) = end.ownedRelationshipOrderedSet.single().ownedRelatedElementOrderedSet.single()
+            .ownedRelationshipOrderedSet.map { (it as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureChaining).chainingFeatureReference.resolved }
+        assertEquals<List<Any?>>(listOf(vehicleFeatures[1], defs[1].owned()[0]), chainTargets(ends[0]))
+        assertEquals<List<Any?>>(listOf(vehicleFeatures[0], defs[0].owned()[0]), chainTargets(ends[1]))
     }
 
     /**
@@ -142,14 +164,19 @@ class test_SysMLText_toOmgObjects {
     @Test
     fun valid_files() {
         val dir = System.getProperty("sysml.valid.dir")?.let { java.io.File(it) } ?: return
-        val files = dir.walk().filter { it.isFile && it.extension == "sysml" }.sortedBy { it.path }.toList()
+        // with references resolved a file can take a minute (AGL 0d1a95cf): 'sysml.valid.limit' runs only the first n files
+        val limit = System.getProperty("sysml.valid.limit")?.toIntOrNull() ?: Int.MAX_VALUE
+        val files = dir.walk().filter { it.isFile && it.extension == "sysml" }.sortedBy { it.path }.take(limit).toList()
         val thrown = mutableMapOf<String, String>()
         val issueCounts = mutableMapOf<String, Int>()
         val examples = mutableMapOf<String, String>()
         var ok = 0
-        for (f in files) {
+        val start = System.currentTimeMillis()
+        for ((i, f) in files.withIndex()) {
             try {
+                val t0 = System.currentTimeMillis()
                 val (roots, issues) = process(f.readText())
+                System.err.println("[${i + 1}/${files.size}] ${System.currentTimeMillis() - t0} ms ${f.relativeTo(dir)}")
                 if (roots.size == 1) ok++
                 issues.lines().filter { it.contains("ERROR") || it.contains("WARNING") }.forEach { l ->
                     val key = l.substringAfter("message=").replace(Regex("'[^']*'"), "'_'").take(110)
@@ -162,7 +189,7 @@ class test_SysMLText_toOmgObjects {
                 thrown[f.relativeTo(dir).path] = "${t::class.simpleName}: ${t.message?.substringBefore(" (")?.take(160)} AT $at"
             }
         }
-        println("files: ${files.size}, one root: $ok, thrown: ${thrown.size}")
+        println("files: ${files.size}, one root: $ok, thrown: ${thrown.size}, time: ${(System.currentTimeMillis() - start) / 1000} s")
         thrown.entries.groupBy { it.value }.entries.sortedByDescending { it.value.size }.forEach { (k, v) -> println("THROWN ${v.size}x $k   e.g. ${v.first().key}") }
         issueCounts.entries.sortedByDescending { it.value }.take(40).forEach { (k, n) -> println("ISSUE ${n}x $k\n      e.g. ${examples[k]}") }
     }

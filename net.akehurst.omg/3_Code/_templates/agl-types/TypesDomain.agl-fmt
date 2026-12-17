@@ -64,7 +64,9 @@ format PropertyMutator(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAG
     }
 }
 
-// a single stored reference is read from its Reference, so that it is null (\$nothing) while unset or unresolved (the Kotlin property throws if it is not optional)
+// a single stored reference property is read as its Reference: AGL reads it as its resolved object (\$nothing while unset or
+// unresolved, where the Kotlin property would throw), and its reference resolver sets the resolved object.
+// A collection property is read as its objects: AGL does not (yet) read a collection of References as their resolved objects.
 format PropertyAccessor(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
         owner := parentType.validName
@@ -72,7 +74,7 @@ format PropertyAccessor(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
         when {
             isComputed -> "{ s: $owner -> s.$validName }"
             isComposite -> "{ s: $owner -> s.$validName }"
-            else -> "{ s: $owner -> s.${validName}Reference.resolved }"
+            else -> "{ s: $owner -> s.${validName}Reference }"
         }
     }
 }
@@ -127,6 +129,7 @@ format ApiPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE
         import net.akehurst.kotlinx.utils.Reference
         import net.akehurst.kotlinx.utils.ReferenceExt.mutable
         import net.akehurst.kotlinx.utils.ReferenceImmutable
+        import net.akehurst.kotlinx.utils.ResolvableReference
         import net.akehurst.kotlinx.utils.ValueExt.mutable
         import ${TARGET_PACKAGE}.api.${name}_ModelFactory
         import ${TARGET_PACKAGE}.ram.${validName}_ModelFactoryRam
@@ -206,6 +209,8 @@ format ApiPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE
                     else -> listOf(value)
                 }.map { v ->
                     when (v) {
+                        // a reference that can still be resolved (e.g. a name, resolved later by AGL's reference resolver) is kept
+                        is ResolvableReference<*, *> -> v as Reference<Any, T>
                         is Reference<*, *> -> ReferenceImmutable<Any, T>(v.reference as Any?, cast(v.resolved))
                         else -> ReferenceImmutable<Any, T>(identityOf(v), cast(v))
                     }
