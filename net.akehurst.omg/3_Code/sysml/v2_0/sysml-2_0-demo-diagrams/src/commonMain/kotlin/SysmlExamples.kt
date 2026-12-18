@@ -193,12 +193,12 @@ object SysmlExamples {
             }
         }
         resolveReferences(p)
-        return Example("General View", factory, p, view = vehicleViews(factory, p))
+        return Example("General View", factory, p, view = exampleView(factory, p, "vehicleStructure"))
     }
 
     /**
-     * The view of the Vehicles package shown on the frames of its General, Browser and Grid views, in a package of its
-     * own (so that it is not drawn in them). As in the textual notation:
+     * A view of the package [exposed], in a package of its own (so that it is not drawn in its views), e.g. for Vehicles
+     * the view shown on the frames of its General, Browser and Grid views. As in the textual notation:
      * ```
      * package VehicleViews {
      *     metadata def Hidden;
@@ -212,12 +212,13 @@ object SysmlExamples {
      *     }
      * }
      * ```
-     * The view has no view definition, so each diagram keeps its own (e.g. GeneralView) in its heading.
+     * The view has no view definition, so each diagram keeps its own (e.g. GeneralView) in its heading; [doc] is its
+     * documentation.
      */
-    private fun vehicleViews(factory: SysML_ModelFactory, vehicles: Package): ViewUsage {
-        val v = "vehicleStructure"
-        val p = SysML_ModelBuilder.Package(factory, "VehicleViews") {
-            declaredName("VehicleViews")
+    private fun exampleView(factory: SysML_ModelFactory, exposed: Package, v: String, doc: String = "The vehicle definitions, their features\nand how they specialise each other."): ViewUsage {
+        val pn = exposed.name + "Views"
+        val p = SysML_ModelBuilder.Package(factory, pn) {
+            declaredName(pn)
             ownedRelationshipOrderedSet {
                 OwningMembership("m.Hidden") { ownedRelatedElementOrderedSet { MetadataDefinition("Hidden") { declaredName("Hidden") } } }
                 OwningMembership("m.Approved") { ownedRelatedElementOrderedSet { MetadataDefinition("Approved") { declaredName("Approved") } } }
@@ -228,7 +229,7 @@ object SysmlExamples {
                             ownedRelationshipOrderedSet {
                                 OwningMembership("m.$v.doc") {
                                     ownedRelatedElementOrderedSet {
-                                        Documentation("$v::doc") { body("The vehicle definitions, their features\nand how they specialise each other.") }
+                                        Documentation("$v::doc") { body(doc) }
                                     }
                                 }
                                 NamespaceExpose("$v::expose") { isRecursive(true) }
@@ -280,7 +281,7 @@ object SysmlExamples {
         }
         resolveReferences(p)
         val elements = allElements(p)
-        elements.filterIsInstance<NamespaceExpose>().forEach { it.importedNamespaceReference.mutable.set(vehicles.name!!, vehicles) }
+        elements.filterIsInstance<NamespaceExpose>().forEach { it.importedNamespaceReference.mutable.set(exposed.name!!, exposed) }
         return elements.first { it._identity.toString() == v } as ViewUsage
     }
 
@@ -650,7 +651,7 @@ object SysmlExamples {
         }
         resolveReferences(p)
         val subject = allElements(p).first { it._identity.toString() == d }
-        return Example("Sequence View", factory, p, subject)
+        return Example("Sequence View", factory, p, subject, view = exampleView(factory, p, "driving", "The driver starts and drives the vehicle."))
     }
 
     /** `event occurrence receivePedal; then event occurrence startEngine; then event occurrence showSpeed;` in [v] */
