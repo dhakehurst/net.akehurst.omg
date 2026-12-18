@@ -120,9 +120,7 @@ class test_SysmlTextToDiagrams {
         assertTrue(listOf("engine : Engine", "tank : Tank").all { it in labels }, "$labels")
     }
 
-    // the connection ends ('tank.fuelOut') are ReferenceSubsettings whose referencedFeature (the owned feature chain) is not set
-    // by the asm-transform, so the connector's related features cannot be computed
-    @kotlin.test.Ignore
+    // the connection ends ('tank.fuelOut') are ReferenceSubsettings whose referencedFeature is the owned feature chain (AGL 8aad4274)
     @Test
     fun vehicles_interconnection_view() {
         val root = parse(vehiclesText)
