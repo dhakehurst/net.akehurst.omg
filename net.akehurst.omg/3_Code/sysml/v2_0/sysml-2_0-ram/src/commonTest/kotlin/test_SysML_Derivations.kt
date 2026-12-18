@@ -15,7 +15,7 @@
  */
 
 
-import net.akehurst.omg.sysml.v2_0.api.setChecked
+import net.akehurst.kotlinx.utils.ReferenceExt.mutable
 import net.akehurst.omg.sysml.v2_0.api.SysML_ModelBuilder
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Classifiers.Subclassification
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureTyping
@@ -92,12 +92,12 @@ class test_SysML_Derivations {
         val colour = p.ownedElementOrderedSet.filterIsInstance<EnumerationDefinition>().single()
         // the references, which the builder does not set
         (car.ownedRelationshipOrderedSet.first() as Subclassification).let {
-            it.subclassifierReference.setChecked("Car", car)
-            it.superclassifierReference.setChecked("Vehicle", vehicle)
+            it.subclassifierReference.mutable.set("Car", car)
+            it.superclassifierReference.mutable.set("Vehicle", vehicle)
         }
         (engine.ownedRelationshipOrderedSet.single() as FeatureTyping).let {
-            it.typedFeatureReference.setChecked("Car::engine", engine)
-            it.typeReference.setChecked("Engine", engineDef)
+            it.typedFeatureReference.mutable.set("Car::engine", engine)
+            it.typeReference.mutable.set("Engine", engineDef)
         }
         return Model(p, vehicle, engineDef, car, engine, driver, colour)
     }

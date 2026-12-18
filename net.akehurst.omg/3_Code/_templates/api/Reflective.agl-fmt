@@ -169,7 +169,7 @@ format SetReferenceCase(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
         p := property
         tn := p.type.validName
         in
-        "\"${name}\" -> if (null == resolved || resolved is ${tn}) { (obj.${p.validName}Reference as MutableReference<Any, ${tn}>).set(identity, resolved as ${tn}?); true } else false"
+        "\"${name}\" -> if (null == resolved || resolved is ${tn}) { obj.${p.validName}Reference.mutable.set(identity, resolved as ${tn}?); true } else false"
     }
 }
 
@@ -272,7 +272,7 @@ format PackageReflectiveFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_
         package ${TARGET_PACKAGE}.api.${qualifiedName}
 
         import net.akehurst.kotlinx.collections.CollectionExt.mutable
-        import net.akehurst.kotlinx.utils.MutableReference
+        import net.akehurst.kotlinx.utils.ReferenceExt.mutable
         import net.akehurst.kotlinx.utils.ResolvableReferenceDefault
         import net.akehurst.kotlinx.utils.ValueExt.mutable
         import ${TARGET_PACKAGE}.api.${model.name}_ModelFactory

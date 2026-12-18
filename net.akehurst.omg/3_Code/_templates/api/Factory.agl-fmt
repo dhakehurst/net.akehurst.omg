@@ -71,7 +71,6 @@ format ModelFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
 
         import net.akehurst.kotlinx.utils.HierarchicalFactory
         import net.akehurst.kotlinx.utils.HierarchicalReferenceStore
-        import net.akehurst.kotlinx.utils.MutableReference
         $[genSubPackages sep $EOL via SubPackageImport]
 
         /**
@@ -81,17 +80,6 @@ format ModelFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
           $[genSubPackages sep $EOL via SubPackage]
         }
 
-        /**
-         * Sets the key and resolved object of a single-valued reference property, seen through its interface.
-         * The interface gives the holder as 'MutableReference<Any, out T>', because a subclass may narrow T by redefinition,
-         * so its own set can't be called; the holder checks the type of [resolved] itself
-         * (a ManagedReference throws IllegalArgumentException 'Managed Reference violation').
-         * A null [reference] unsets the holder.
-         */
-        fun <T : Any> MutableReference<Any, out T>.setChecked(reference: Any?, resolved: T?) {
-            @Suppress(\"UNCHECKED_CAST\")
-            (this as MutableReference<Any, T>).set(reference, resolved)
-        }
         ${packageList via PackageFactoryFile}
     "
 }

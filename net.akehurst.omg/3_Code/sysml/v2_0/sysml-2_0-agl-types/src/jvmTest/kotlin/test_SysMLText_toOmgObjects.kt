@@ -107,9 +107,9 @@ class test_SysMLText_toOmgObjects {
 
     /** the single-valued references set on [obj] (their holders): name = key (resolved or not) */
     private fun refs(obj: Any): String = obj::class.java.methods
-        .filter { it.parameterCount == 0 && it.name.startsWith("get") && it.name.endsWith("Reference") && net.akehurst.kotlinx.utils.MutableReference::class.java.isAssignableFrom(it.returnType) }
+        .filter { it.parameterCount == 0 && it.name.startsWith("get") && it.name.endsWith("Reference") && net.akehurst.kotlinx.utils.ReferenceHolder::class.java.isAssignableFrom(it.returnType) }
         .mapNotNull { m ->
-            val r = runCatching { m.invoke(obj) as net.akehurst.kotlinx.utils.MutableReference<*, *> }.getOrNull()
+            val r = runCatching { m.invoke(obj) as net.akehurst.kotlinx.utils.ReferenceHolder<*, *> }.getOrNull()
             r?.referenceOrNull?.let { k -> "${m.name.removePrefix("get").removeSuffix("Reference").replaceFirstChar { it.lowercase() }}=$k${if (null == r.resolved) "?" else ""}" }
         }.joinToString(prefix = " ", separator = " ").trimEnd()
 

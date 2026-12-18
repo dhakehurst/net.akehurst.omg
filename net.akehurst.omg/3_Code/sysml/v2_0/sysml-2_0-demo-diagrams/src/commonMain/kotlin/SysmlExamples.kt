@@ -17,7 +17,7 @@
 
 package net.akehurst.omg.sysml.v2_0.demo
 
-import net.akehurst.omg.sysml.v2_0.api.setChecked
+import net.akehurst.kotlinx.utils.ReferenceExt.mutable
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Classifiers.Subclassification
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Feature
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureChaining
@@ -280,7 +280,7 @@ object SysmlExamples {
         }
         resolveReferences(p)
         val elements = allElements(p)
-        elements.filterIsInstance<NamespaceExpose>().forEach { it.importedNamespaceReference.setChecked(vehicles.name!!, vehicles) }
+        elements.filterIsInstance<NamespaceExpose>().forEach { it.importedNamespaceReference.mutable.set(vehicles.name!!, vehicles) }
         return elements.first { it._identity.toString() == v } as ViewUsage
     }
 
@@ -859,37 +859,37 @@ object SysmlExamples {
             val id = r._identity.toString()
             if (r is Membership && id.startsWith("ref-member:")) {
                 val m = id.substringAfter("=>")
-                r.memberElementReference.setChecked(m, el(m))
+                r.memberElementReference.mutable.set(m, el(m))
             }
             when (r) {
                 is Subclassification -> {
                     val (_, sup) = id.split(":>")
-                    r.superclassifierReference.setChecked(sup, el(sup) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Classifiers.Classifier)
+                    r.superclassifierReference.mutable.set(sup, el(sup) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Classifiers.Classifier)
                 }
 
                 is ReferenceSubsetting -> {
                     val (_, g) = id.split("::=")
-                    r.referencedFeatureReference.setChecked(g, el(g) as Feature)
+                    r.referencedFeatureReference.mutable.set(g, el(g) as Feature)
                 }
 
                 is FeatureChaining -> {
                     val f = id.substringAfter('=')
-                    r.chainingFeatureReference.setChecked(f, el(f) as Feature)
+                    r.chainingFeatureReference.mutable.set(f, el(f) as Feature)
                 }
 
                 is Redefinition -> {
                     val (_, g) = id.split(":>>")
-                    r.redefinedFeatureReference.setChecked(g, el(g) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Feature)
+                    r.redefinedFeatureReference.mutable.set(g, el(g) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Feature)
                 }
 
                 is Subsetting -> {
                     val (_, g) = id.split(":>")
-                    r.subsettedFeatureReference.setChecked(g, el(g) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Feature)
+                    r.subsettedFeatureReference.mutable.set(g, el(g) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Feature)
                 }
 
                 is FeatureTyping -> {
                     val t = id.substring(id.lastIndexOf(':') + 1)
-                    r.typeReference.setChecked(t, el(t) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Types.Type)
+                    r.typeReference.mutable.set(t, el(t) as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Types.Type)
                 }
             }
         }

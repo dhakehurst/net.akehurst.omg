@@ -16,7 +16,7 @@
 
 
 import net.akehurst.kotlinx.collections.OrderedSetExt.mutable
-import net.akehurst.omg.testmodel.api.setChecked
+import net.akehurst.kotlinx.utils.ReferenceExt.mutable
 import net.akehurst.kotlinx.utils.ReferenceImmutable
 import net.akehurst.kotlinx.utils.ValueExt.mutable
 import net.akehurst.omg.testmodel.api.Test_ModelBuilder
@@ -272,14 +272,14 @@ class test_TestModel {
         val rel = factory.Test.Relationship_construct("r")
 
         val r = factory.Test.Relationship_construct("r1")
-        r.mainReference.setChecked("r", rel)
+        r.mainReference.mutable.set("r", rel)
         assertSame(rel, r.first)
 
         val pr = factory.Test.PackageRelationship_construct("pr")
-        pr.mainReference.setChecked("p", pkg)
+        pr.mainReference.mutable.set("p", pkg)
         assertSame(pkg, pr.first)
         // a Relationship cannot be the first of a PackageRelationship, so first is not changed
-        pr.mainReference.setChecked("r", rel)
+        pr.mainReference.mutable.set("r", rel)
         assertSame(rel, pr.main)
         assertSame(pkg, pr.first)
     }

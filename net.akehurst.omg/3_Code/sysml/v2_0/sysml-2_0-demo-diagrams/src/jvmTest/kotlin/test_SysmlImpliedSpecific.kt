@@ -16,7 +16,7 @@
 
 package net.akehurst.omg.sysml.v2_0.demo
 
-import net.akehurst.omg.sysml.v2_0.api.setChecked
+import net.akehurst.kotlinx.utils.ReferenceExt.mutable
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureTyping
 import net.akehurst.omg.sysml.v2_0.api.KerML.Kernel.Packages.Package
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
@@ -70,7 +70,7 @@ class test_SysmlImpliedSpecific {
         val engineDef = p.ownedElementOrderedSet.filterIsInstance<PartDefinition>().first { it.declaredName == "Engine" }
         val vehicle = p.ownedElementOrderedSet.filterIsInstance<PartDefinition>().first { it.declaredName == "Vehicle" }
         val engine = vehicle.ownedElementOrderedSet.filterIsInstance<PartUsage>().single()
-        (engine.ownedRelationshipOrderedSet.single() as FeatureTyping).typeReference.setChecked("Engine", engineDef)
+        (engine.ownedRelationshipOrderedSet.single() as FeatureTyping).typeReference.mutable.set("Engine", engineDef)
         return p
     }
 
