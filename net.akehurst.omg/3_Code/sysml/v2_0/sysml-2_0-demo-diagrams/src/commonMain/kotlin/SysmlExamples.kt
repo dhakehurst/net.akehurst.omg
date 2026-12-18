@@ -36,6 +36,8 @@ import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Relationship_ContentB
 import net.akehurst.omg.sysml.v2_0.api.SysML_ModelBuilder
 import net.akehurst.omg.sysml.v2_0.api.SysML_ModelFactory
 import net.akehurst.omg.sysml.v2_0.ram.SysML_ModelFactoryRam
+import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Views.NamespaceExpose
+import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Views.ViewUsage
 
 /**
  * Example SysML v2 models, built in code. As in the textual notation:
@@ -69,8 +71,11 @@ import net.akehurst.omg.sysml.v2_0.ram.SysML_ModelFactoryRam
  */
 object SysmlExamples {
 
-    /** an example model: [root] is its top package, [subject] the element its view shows */
-    class Example(val title: String, val factory: SysML_ModelFactory, val root: Package, val subject: Element = root)
+    /**
+     * an example model: [root] is its top package, [subject] the element its view shows, and [view], if any, the SysML
+     * view whose name, expose, filter and annotations go on the diagram's frame
+     */
+    class Example(val title: String, val factory: SysML_ModelFactory, val root: Package, val subject: Element = root, val view: ViewUsage? = null)
 
     fun vehicles(): Example {
         val factory = SysML_ModelFactoryRam("vehicles")
@@ -188,7 +193,95 @@ object SysmlExamples {
             }
         }
         resolveReferences(p)
-        return Example("General View", factory, p)
+        return Example("General View", factory, p, view = vehicleViews(factory, p))
+    }
+
+    /**
+     * The view of the Vehicles package shown on the frames of its General, Browser and Grid views, in a package of its
+     * own (so that it is not drawn in them). As in the textual notation:
+     * ```
+     * package VehicleViews {
+     *     metadata def Hidden;
+     *     metadata def Approved;
+     *     view vehicleStructure {
+     *         doc /* The vehicle definitions, their features
+     *              * and how they specialise each other. */
+     *         expose Vehicles::*::**;
+     *         filter not @Hidden;
+     *         @Approved;
+     *     }
+     * }
+     * ```
+     * The view has no view definition, so each diagram keeps its own (e.g. GeneralView) in its heading.
+     */
+    private fun vehicleViews(factory: SysML_ModelFactory, vehicles: Package): ViewUsage {
+        val v = "vehicleStructure"
+        val p = SysML_ModelBuilder.Package(factory, "VehicleViews") {
+            declaredName("VehicleViews")
+            ownedRelationshipOrderedSet {
+                OwningMembership("m.Hidden") { ownedRelatedElementOrderedSet { MetadataDefinition("Hidden") { declaredName("Hidden") } } }
+                OwningMembership("m.Approved") { ownedRelatedElementOrderedSet { MetadataDefinition("Approved") { declaredName("Approved") } } }
+                OwningMembership("m.$v") {
+                    ownedRelatedElementOrderedSet {
+                        ViewUsage(v) {
+                            declaredName(v)
+                            ownedRelationshipOrderedSet {
+                                OwningMembership("m.$v.doc") {
+                                    ownedRelatedElementOrderedSet {
+                                        Documentation("$v::doc") { body("The vehicle definitions, their features\nand how they specialise each other.") }
+                                    }
+                                }
+                                NamespaceExpose("$v::expose") { isRecursive(true) }
+                                ElementFilterMembership("$v::filter") {
+                                    ownedRelatedElementOrderedSet {
+                                        OperatorExpression("$v::filter::not") {
+                                            operator("not")
+                                            ownedRelationshipOrderedSet {
+                                                ParameterMembership("$v::filter::not::pm") {
+                                                    ownedRelatedElementOrderedSet {
+                                                        Feature("$v::filter::not::x") {
+                                                            ownedRelationshipOrderedSet {
+                                                                FeatureValue("$v::filter::not::x::value") {
+                                                                    ownedRelatedElementOrderedSet {
+                                                                        OperatorExpression("$v::filter::@") {
+                                                                            operator("@")
+                                                                            ownedRelationshipOrderedSet {
+                                                                                ParameterMembership("$v::filter::@::pm") {
+                                                                                    ownedRelatedElementOrderedSet {
+                                                                                        Feature("$v::filter::@::type") {
+                                                                                            ownedRelationshipOrderedSet { FeatureTyping("$v::filter::@::type:Hidden") { } }
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                OwningMembership("m.$v.approved") {
+                                    ownedRelatedElementOrderedSet {
+                                        MetadataUsage("$v::approved") {
+                                            ownedRelationshipOrderedSet { FeatureTyping("$v::approved:Approved") { } }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        resolveReferences(p)
+        val elements = allElements(p)
+        elements.filterIsInstance<NamespaceExpose>().forEach { it.importedNamespaceReference.mutable.set(vehicles.name!!, vehicles) }
+        return elements.first { it._identity.toString() == v } as ViewUsage
     }
 
     /**

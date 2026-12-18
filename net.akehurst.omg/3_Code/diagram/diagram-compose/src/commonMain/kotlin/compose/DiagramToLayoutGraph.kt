@@ -20,6 +20,7 @@ package net.akehurst.omg.diagram.compose
 import net.akehurst.omg.diagram.Diagram
 import net.akehurst.omg.diagram.DiagramElement
 import net.akehurst.omg.diagram.Edge
+import net.akehurst.omg.diagram.FrameCorner
 import net.akehurst.omg.diagram.Node
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextAlign
@@ -76,7 +77,8 @@ interface ShapeRegistry {
  * [ShapeRegistry.portLabelContent];
  * each edge is placed in the innermost graph that contains both of its ends.
  * With [frame] true and a [Diagram.frameHeading], all nodes are put in one outer container node with id [FRAME_NODE_ID],
- * drawn as the diagram's frame ([FrameNodeView]) with the heading in its name tab, so the frame moves and zooms with
+ * drawn as the diagram's frame ([FrameNodeView]) with the heading in its name tab and the diagram's frame info
+ * compartments ([net.akehurst.omg.diagram.Framed.frameInfo]) in the other corners, so the frame moves and zooms with
  * the diagram. A [Diagram.frameRounded] frame is a round-cornered rectangle with just the [Diagram.frameName].
  * When the diagram has a [Diagram.frameNodeId], that node is the frame (the frame node has its id, not [FRAME_NODE_ID]):
  * its ports are on the frame's border and its children inside the frame, beside the other top level nodes; its own
@@ -164,7 +166,8 @@ fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name, 
         if (framed) {
             val heading = frameLabel
             val rounded = frameRounded
-            state.addNodeContent(frameId) { children -> FrameNodeView(heading, rounded = rounded, children = children) }
+            val info = FrameCorner.entries.associateWith { frameInfo(it) }
+            state.addNodeContent(frameId) { children -> FrameNodeView(heading, info, rounded = rounded, children = children) }
         }
         allNode.filter { it !== frameNode }.forEach { n -> state.addNodeContent(n.id, shapes.nodeContent(n)) }
         edge.forEach { e -> state.addEdgeContent(e.id, shapes.edgeContent(e)) }

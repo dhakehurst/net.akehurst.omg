@@ -24,6 +24,7 @@ import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Types.Type
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
 import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.States.StateSubactionMembership
 import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.States.TransitionUsage
+import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Views.ViewUsage
 import net.akehurst.omg.sysml.v2_0.api.SysML_ModelFactory
 
 /**
@@ -41,7 +42,10 @@ import net.akehurst.omg.sysml.v2_0.api.SysML_ModelFactory
  *   chain (e.g. `driver` in `driver.pushPedal`), else the type that owns the feature;
  * - `transitionText` on TransitionUsage: its trigger, guard and effect as in a transition label, e.g. 'switchOn / beep';
  * - `messagesInSequence` on Type: the messages (flows) the type owns, ordered by the successions between their event
- *   occurrences, see [SysmlMessageOrder].
+ *   occurrences, see [SysmlMessageOrder];
+ * - `exposeText`, `filterText`, `commentText` and `metadataText` on ViewUsage: the view's info for the info compartments
+ *   of its frame, as lines in the textual notation (e.g. 'expose Vehicles::**', 'filter @Safety'), see [SysmlViewFrame];
+ *   `viewFrameName` on ViewUsage: its name and view definition, e.g. 'vehicleStructure : GeneralView'.
  */
 class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
     SysMLTypesDomain(factory).types, listOf("KerML", "SysML"), "KerML.Root.Elements" to "Element", "sysml"
@@ -63,6 +67,11 @@ class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
         addListProperty("KerML.Core.Types", "Type", "messagesInSequence", "the owned messages, ordered by the successions between their events", "KerML.Kernel.Connectors" to "Connector") { e ->
             SysmlMessageOrder.inSequence(e as Type)
         }
+        addTextListProperty("SysML.Systems.Views", "ViewUsage", "exposeText", "the view's exposes, e.g. 'expose Vehicles::**'") { e -> SysmlViewFrame.infoOf(e as ViewUsage).expose }
+        addTextListProperty("SysML.Systems.Views", "ViewUsage", "filterText", "the view's filters, e.g. 'filter @Safety'") { e -> SysmlViewFrame.infoOf(e as ViewUsage).filter }
+        addTextListProperty("SysML.Systems.Views", "ViewUsage", "commentText", "the view's comments and documentation") { e -> SysmlViewFrame.infoOf(e as ViewUsage).comment }
+        addTextListProperty("SysML.Systems.Views", "ViewUsage", "metadataText", "the view's metadata, e.g. '@Approved'") { e -> SysmlViewFrame.infoOf(e as ViewUsage).metadata }
+        addTextProperty("SysML.Systems.Views", "ViewUsage", "viewFrameName", "the view's name and view definition") { e -> SysmlViewFrame.frameName(e as ViewUsage) }
         addTextProperty("KerML.Core.Features", "Feature", "directionText", "the feature's direction: 'in', 'out', 'inout' or ''") { e -> (e as Feature).direction?.name?.removeSuffix("_") ?: "" }
     }
 

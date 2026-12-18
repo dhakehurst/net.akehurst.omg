@@ -43,7 +43,33 @@ interface Framed {
 
     /** The heading text, e.g. "sd Checkout"; empty when there is none. */
     val frameHeading: String get() = listOf(frameKind, frameName).filter { it.isNotEmpty() }.joinToString(" ")
+
+    /**
+     * The lines of the info compartment in the frame's top right corner; empty for none.
+     * SysML v2.0 8.2.3.26 framed-view: `view-frame-info-compartment-tr`, holding `view-frame-info-contents`
+     * (the view's expose, its filter and annotating elements such as comments).
+     */
+    var frameInfoTopRight: List<String>
+
+    /** As [frameInfoTopRight], for the bottom left corner (`view-frame-info-compartment-bl`). */
+    var frameInfoBottomLeft: List<String>
+
+    /** As [frameInfoTopRight], for the bottom right corner (`view-frame-info-compartment-br`). */
+    var frameInfoBottomRight: List<String>
+
+    /** The lines of the info compartment in [corner]. */
+    fun frameInfo(corner: FrameCorner): List<String> = when (corner) {
+        FrameCorner.TOP_RIGHT -> frameInfoTopRight
+        FrameCorner.BOTTOM_LEFT -> frameInfoBottomLeft
+        FrameCorner.BOTTOM_RIGHT -> frameInfoBottomRight
+    }
+
+    /** True when any corner has an info compartment. */
+    val hasFrameInfo: Boolean get() = FrameCorner.entries.any { frameInfo(it).isNotEmpty() }
 }
+
+/** The corners of a frame that may hold an info compartment (the top left one holds the heading). */
+enum class FrameCorner { TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT }
 
 @Serializable
 @SerialName("Diagram")
@@ -51,6 +77,9 @@ class Diagram : Framed {
 
     override var frameKind: String = ""
     override var frameName: String = ""
+    override var frameInfoTopRight: List<String> = emptyList()
+    override var frameInfoBottomLeft: List<String> = emptyList()
+    override var frameInfoBottomRight: List<String> = emptyList()
     /** Shown as the diagram's title. */
     var name: String = ""
 

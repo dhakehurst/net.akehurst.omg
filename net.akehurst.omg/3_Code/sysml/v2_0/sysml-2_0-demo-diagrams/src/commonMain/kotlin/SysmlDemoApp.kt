@@ -39,7 +39,9 @@ import net.akehurst.kotlin.compose.components.tree.TreeView
 import net.akehurst.omg.diagram.compose.DiagramFrame
 import net.akehurst.kotlin.compose.components.tree.TreeViewNode
 import net.akehurst.kotlin.compose.components.tree.TreeViewStateHolder
+import net.akehurst.omg.diagram.Framed
 import net.akehurst.omg.diagram.Table
+import net.akehurst.omg.sysml.v2_0.diagrams.SysmlViewFrame.showView
 import net.akehurst.omg.diagram.compose.TableModelView
 import net.akehurst.omg.diagram.compose.toCompoundGraphState
 import net.akehurst.omg.diagram.compose.toTreeViewNodes
@@ -71,6 +73,8 @@ class SysmlDemoView(
     val ladder: LadderLayoutState? = null,
     /** The frame heading of the view (e.g. "«view» Vehicles : GeneralView"), drawn round trees and tables. */
     val heading: String = "",
+    /** The frame (heading and info compartments) drawn round trees and tables; null to draw [heading] alone. */
+    val framed: Framed? = null,
 ) {
     val isMade: Boolean get() = null != graph || null != tree || null != table || null != ladder
 
@@ -92,7 +96,10 @@ class SysmlDemoView(
             val res = SysmlToDiagram(example.factory).transform(SysmlSequenceViewRules.transform, listOf(example.subject), { (it as Element)._identity.toString() })
             return when (val l = res.ladders.firstOrNull()) {
                 null -> SysmlDemoView(example.title, problems = res.issues.errors.map { it.toString() })
-                else -> SysmlDemoView(example.title, ladder = l.toLadderLayoutState(SysmlLadderShapeRegistry, frame = true), heading = l.frameHeading)
+                else -> {
+                    example.view?.let { l.showView(it) }
+                    SysmlDemoView(example.title, ladder = l.toLadderLayoutState(SysmlLadderShapeRegistry, frame = true), heading = l.frameHeading)
+                }
             }
         }
 
@@ -105,7 +112,7 @@ class SysmlDemoView(
                     val nodes = t.toTreeViewNodes(SysmlTreeShapes)
                     nodes.forEach { expand(it) }
                     h.updateItems(nodes)
-                }, heading = t.frameHeading)
+                }, heading = t.frameHeading, framed = t.also { f -> example.view?.let { f.showView(it) } })
             }
         }
 
@@ -114,7 +121,7 @@ class SysmlDemoView(
             val res = SysmlToDiagram(example.factory).transform(SysmlBrowserGridRules.gridView, listOf(example.root), { (it as Element)._identity.toString() })
             return when (val t = res.tables.firstOrNull()) {
                 null -> SysmlDemoView("Grid View", problems = res.issues.errors.map { it.toString() })
-                else -> SysmlDemoView("Grid View", table = t, heading = t.frameHeading)
+                else -> SysmlDemoView("Grid View", table = t, heading = t.frameHeading, framed = t.also { f -> example.view?.let { f.showView(it) } })
             }
         }
 
@@ -126,7 +133,7 @@ class SysmlDemoView(
 
         private fun view(title: String, example: SysmlExamples.Example, transform: String, source: Element): SysmlDemoView {
             val res = SysmlToDiagram(example.factory).transform(transform, listOf(source), { (it as Element)._identity.toString() })
-            val d = res.diagrams.firstOrNull()
+            val d = res.diagrams.firstOrNull()?.also { d -> example.view?.let { d.showView(it) } }
             return SysmlDemoView(title, graph = d?.toCompoundGraphState(SysmlShapeRegistry, frame = true), heading = d?.frameHeading ?: "", problems = res.issues.errors.map { it.toString() })
         }
 
@@ -159,8 +166,8 @@ fun SysmlDemoApp() {
         }
         val g = view.graph
         when {
-            null != view.tree -> DiagramFrame(view.heading, Modifier.fillMaxSize()) { TreeView(stateHolder = view.tree, modifier = Modifier.fillMaxSize()) }
-            null != view.table -> DiagramFrame(view.heading, Modifier.fillMaxSize()) { TableModelView(table = view.table, modifier = Modifier.fillMaxSize(), lazy = true) }
+            null != view.tree -> FramedView(view, Modifier.fillMaxSize()) { TreeView(stateHolder = view.tree, modifier = Modifier.fillMaxSize()) }
+            null != view.table -> FramedView(view, Modifier.fillMaxSize()) { TableModelView(table = view.table, modifier = Modifier.fillMaxSize(), lazy = true) }
             null != view.ladder -> LadderLayoutView(
                 state = view.ladder,
                 viewState = viewState,
@@ -176,4 +183,11 @@ fun SysmlDemoApp() {
             )
         }
     }
+}
+
+/** Draws [content] in the frame of [view]: its [SysmlDemoView.framed] (heading and info compartments), else its heading. */
+@Composable
+fun FramedView(view: SysmlDemoView, modifier: Modifier = Modifier, content: @Composable () -> Unit) = when (val f = view.framed) {
+    null -> DiagramFrame(view.heading, modifier, content = content)
+    else -> DiagramFrame(f, modifier, content = content)
 }

@@ -29,6 +29,9 @@ class Tree : Framed {
 
     override var frameKind: String = ""
     override var frameName: String = ""
+    override var frameInfoTopRight: List<String> = emptyList()
+    override var frameInfoBottomLeft: List<String> = emptyList()
+    override var frameInfoBottomRight: List<String> = emptyList()
     var name: String = ""
     var kind: String = ""
 
@@ -60,6 +63,9 @@ class Table : Framed {
 
     override var frameKind: String = ""
     override var frameName: String = ""
+    override var frameInfoTopRight: List<String> = emptyList()
+    override var frameInfoBottomLeft: List<String> = emptyList()
+    override var frameInfoBottomRight: List<String> = emptyList()
     var name: String = ""
     var kind: String = ""
 
