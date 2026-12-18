@@ -99,9 +99,23 @@ open class ModelToDiagram(
     protected fun addTextListProperty(namespace: String, type: String, property: String, description: String, accessor: (Any) -> List<String>) =
         addComputedProperty(namespace, type, property, description, StdLibDefault.List.type(listOf(StdLibDefault.String.asTypeArgument)), accessor)
 
-    private fun addComputedProperty(namespace: String, type: String, property: String, description: String, propertyType: TypeInstance, accessor: (Any) -> Any) {
+    /**
+     * Adds a List property, computed by [accessor], to a type of the source model, for the transforms to use; its
+     * elements are of the source type [elementType] (qualified name of the namespace, and name), e.g. the messages of
+     * an interaction in the order they occur.
+     */
+    protected fun addListProperty(namespace: String, type: String, property: String, description: String, elementType: Pair<String, String>, accessor: (Any) -> List<Any>) {
+        val et = sourceStructuredType(elementType.first, elementType.second)
+        addComputedProperty(namespace, type, property, description, StdLibDefault.List.type(listOf(et.type().asTypeArgument)), accessor)
+    }
+
+    private fun sourceStructuredType(namespace: String, type: String): StructuredType {
         val ns = sourceTypes.namespace.firstOrNull { it.qualifiedName.value == namespace } ?: error("No namespace '$namespace' in the source types")
-        val t = ns.findOwnedTypeNamed(SimpleName(type)) as? StructuredType ?: error("No structured type '$type' in '$namespace'")
+        return ns.findOwnedTypeNamed(SimpleName(type)) as? StructuredType ?: error("No structured type '$type' in '$namespace'")
+    }
+
+    private fun addComputedProperty(namespace: String, type: String, property: String, description: String, propertyType: TypeInstance, accessor: (Any) -> Any) {
+        val t = sourceStructuredType(namespace, type)
         val prop = t.appendPropertyPrimitive(PropertyName(property), propertyType, description)
         (prop as PropertyDeclarationPrimitive).accessor = accessor
     }

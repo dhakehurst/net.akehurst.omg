@@ -20,6 +20,7 @@ package net.akehurst.omg.sysml.v2_0.diagrams
 import net.akehurst.omg.diagram.ModelToDiagram
 import net.akehurst.omg.sysml.v2_0.agl.types.SysMLTypesDomain
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Feature
+import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Types.Type
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
 import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.States.StateSubactionMembership
 import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.States.TransitionUsage
@@ -38,7 +39,9 @@ import net.akehurst.omg.sysml.v2_0.api.SysML_ModelFactory
  * - `subactionKind` on Element: 'entry', 'do' or 'exit' for the action of a state's subaction membership, else '';
  * - `lifelineId` on Feature: for a message end, the diagram id of the lifeline it is on: the first feature of a feature
  *   chain (e.g. `driver` in `driver.pushPedal`), else the type that owns the feature;
- * - `transitionText` on TransitionUsage: its trigger, guard and effect as in a transition label, e.g. 'switchOn / beep'.
+ * - `transitionText` on TransitionUsage: its trigger, guard and effect as in a transition label, e.g. 'switchOn / beep';
+ * - `messagesInSequence` on Type: the messages (flows) the type owns, ordered by the successions between their event
+ *   occurrences, see [SysmlMessageOrder].
  */
 class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
     SysMLTypesDomain(factory).types, listOf("KerML", "SysML"), "KerML.Root.Elements" to "Element", "sysml"
@@ -56,6 +59,9 @@ class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
             val f = e as Feature
             val head = f.chainingFeatureList.firstOrNull() ?: f.owningType
             if (null == head) "" else diagramIdOf(head)
+        }
+        addListProperty("KerML.Core.Types", "Type", "messagesInSequence", "the owned messages, ordered by the successions between their events", "KerML.Kernel.Connectors" to "Connector") { e ->
+            SysmlMessageOrder.inSequence(e as Type)
         }
         addTextProperty("KerML.Core.Features", "Feature", "directionText", "the feature's direction: 'in', 'out', 'inout' or ''") { e -> (e as Feature).direction?.name?.removeSuffix("_") ?: "" }
     }
