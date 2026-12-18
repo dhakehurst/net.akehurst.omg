@@ -86,6 +86,16 @@ open class ModelToDiagram(
     /** The diagram id of [element] in the current [transform] (as its `diagramId` property gives it). */
     protected fun diagramIdOf(element: Any): String = ids[element]
 
+    /** The model element that has diagram id [id] in the current [transform], if it has been given one. */
+    protected fun elementOfDiagramId(id: String): Any? = ids.elementOf(id)
+
+    /**
+     * Called by [transform] for each diagram the transform made, before [showOnly] is applied and edges whose ends
+     * are not on the diagram are removed; a subclass may add what the transform cannot make (e.g. nodes whose id
+     * depends on where they are drawn). Does nothing by default.
+     */
+    protected open fun completeDiagram(diagram: Diagram) {}
+
     /**
      * Adds a String property, computed by [accessor], to a type of the source model, for the transforms to use.
      */
@@ -146,6 +156,7 @@ open class ModelToDiagram(
         issues.addAllFrom(res.issues)
         val diagrams = res.targets.mapNotNull { it.self as? Diagram }
         diagrams.forEach { d ->
+            completeDiagram(d)
             showOnly?.let { d.showOnly(it) }
             val nodeIds = d.allNode.map { it.id }.toSet()
             val (shown, notShown) = d.edgesWithEnds(nodeIds)
@@ -180,7 +191,12 @@ open class ModelToDiagram(
         }
 
         private val ids = mutableMapOf<Key, String>()
-        operator fun get(element: Any): String = ids.getOrPut(Key(element)) { idOf(element) ?: "_${ids.size + 1}" }
+        private val elements = mutableMapOf<String, Any>()
+        operator fun get(element: Any): String = ids.getOrPut(Key(element)) {
+            (idOf(element) ?: "_${ids.size + 1}").also { elements.getOrPut(it) { element } }
+        }
+
+        fun elementOf(id: String): Any? = elements[id]
     }
 
     companion object {

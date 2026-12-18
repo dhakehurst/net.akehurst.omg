@@ -21,10 +21,13 @@ package net.akehurst.omg.sysml.v2_0.diagrams
  * drawn as an Interconnection View (SysML 2.0, 8.2.3.11 and 8.2.3.12, view definition InterconnectionView in 9.2.20):
  * - the subject is a container node; the parts and items it owns are nodes inside it, holding the parts and items
  *   they own in turn; the ports each of these owns are drawn on its border;
+ * - a part or item usage also shows, on its border, the ports it gets from its types (definitions), with ids
+ *   '<usage node id>.<port name>' (added by [SysmlInterconnection] after the transform, as a port of a definition may be
+ *   drawn on several usages);
  * - the connectors owned by the subject or by any node inside it are edges between the features they connect:
  *   connections, interfaces, bindings and flows. An end given by a feature chain (e.g. `tank.fuelOut`) is drawn at
- *   the last feature of the chain (its featureTarget).
- * Only owned features are shown: features a node inherits from its definitions are not.
+ *   the node the chain leads to: the port `fuelOut` on the node of `tank` (`sourcePathId`/`targetPathId`).
+ * Other features a node inherits (parts, items) are not shown.
  * The shape names are those known by [net.akehurst.omg.sysml.v2_0.diagrams.compose.SysmlShapeRegistry].
  */
 object SysmlInterconnectionViewRules {
@@ -110,8 +113,8 @@ object SysmlInterconnectionViewRules {
                         c is ConnectionUsage -> 'Connection'
                         else -> 'Connector'
                     })
-                    sourceId == c.sourceFeature.featureTarget.diagramId
-                    targetId == c.targetFeature.map({it -> it.featureTarget.diagramId}).first
+                    sourceId == c.sourcePathId
+                    targetId == c.targetPathId
                     label == c.name
                 }
             }

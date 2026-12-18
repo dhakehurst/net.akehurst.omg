@@ -17,6 +17,7 @@
 
 package net.akehurst.omg.sysml.v2_0.diagrams
 
+import net.akehurst.omg.diagram.Diagram
 import net.akehurst.omg.diagram.ModelToDiagram
 import net.akehurst.omg.sysml.v2_0.agl.types.SysMLTypesDomain
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Feature
@@ -56,7 +57,10 @@ import net.akehurst.omg.sysml.v2_0.api.SysML_ModelFactory
  * - `startDoneKind` on Element: 'start' or 'done' for a start/done connector end, else '';
  * - `sourceEndId` and `targetEndId` on Connector: the `flowNodeId` of the node its source or (first) target end is
  *   drawn at: the start or done node, else the last feature of a feature chain (e.g. `power` in `generate.power`),
- *   else the referred feature.
+ *   else the referred feature;
+ * - `sourcePathId` and `targetPathId` on Connector: the id of the node its source or (first) target end is drawn at in an
+ *   Interconnection View: for a feature chain the path along it, e.g. '<id of engine>.fuelIn' for a port `fuelIn` that
+ *   `engine` gets from its type, see [SysmlInterconnection].
  */
 class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
     SysMLTypesDomain(factory).types, listOf("KerML", "SysML"), "KerML.Root.Elements" to "Element", "sysml"
@@ -106,7 +110,18 @@ class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
             val c = e as Connector
             endId(c.connectorEndOrderedSet.elementAtOrNull(1)) { c.targetFeatureOrderedSet.firstOrNull() }
         }
+        addTextProperty("KerML.Kernel.Connectors", "Connector", "sourcePathId", "the id of the node the source end is drawn at in an Interconnection View") { e ->
+            (e as Connector).sourceFeature?.let { SysmlInterconnection.endIdOf(it) { x -> diagramIdOf(x) } } ?: ""
+        }
+        addTextProperty("KerML.Kernel.Connectors", "Connector", "targetPathId", "the id of the node the first target end is drawn at in an Interconnection View") { e ->
+            (e as Connector).targetFeatureOrderedSet.firstOrNull()?.let { SysmlInterconnection.endIdOf(it) { x -> diagramIdOf(x) } } ?: ""
+        }
         addTextProperty("KerML.Core.Features", "Feature", "directionText", "the feature's direction: 'in', 'out', 'inout' or ''") { e -> (e as Feature).direction?.name?.removeSuffix("_") ?: "" }
+    }
+
+    /** An Interconnection View also shows the ports that part and item usages get from their types, see [SysmlInterconnection]. */
+    override fun completeDiagram(diagram: Diagram) {
+        if (diagram.kind == "InterconnectionView") SysmlInterconnection.addTypedPorts(diagram) { id -> elementOfDiagramId(id) }
     }
 
     private fun flowNodeIdOf(element: Any): String {

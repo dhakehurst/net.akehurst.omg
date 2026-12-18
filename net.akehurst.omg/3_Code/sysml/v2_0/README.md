@@ -83,8 +83,11 @@ and a bar, as in SysML 2.0 Part 1, 8.2.3. Ports are small rounded squares with t
 The Interconnection View (`SysmlInterconnectionViewRules`, given a definition or usage) draws the subject as a
 container holding the parts and items it owns, at any depth, with their ports on their borders. Connections,
 interfaces, bindings (`=`) and flows (filled arrow) owned inside it are edges between the connected features; an end
-given by a feature chain such as `tank.fuelOut` is drawn at the chain's last feature. Only owned features are shown,
-not those inherited from definitions.
+given by a feature chain such as `tank.fuelOut` is drawn at the node the chain leads to. A part or item usage also shows
+the ports it gets from its types (e.g. `engine : Engine` shows Engine's `fuelIn`), with the path id
+'<usage id>.fuelIn', so a connection `connect tank.fuelOut to engine.fuelIn` is drawn between them
+(`SysmlInterconnection`, added after the transform through `ModelToDiagram.completeDiagram`). Other inherited features
+(parts, items) are not shown.
 
 The Action Flow View (`SysmlActionFlowViewRules`, given an action definition or usage) draws the subject as a
 container holding the actions it owns, at any depth, with the parameters (features with a direction) on the borders,

@@ -120,7 +120,8 @@ class test_SysmlTextToDiagrams {
         assertTrue(listOf("engine : Engine", "tank : Tank").all { it in labels }, "$labels")
     }
 
-    // the connection ends ('tank.fuelOut') are ReferenceSubsettings whose referencedFeature is the owned feature chain (AGL 8aad4274)
+    // the connection ends ('tank.fuelOut') are ReferenceSubsettings whose referencedFeature is the owned feature chain (AGL 8aad4274);
+    // the ports come from the parts' types, so they are drawn with path ids and the connection is drawn between them
     @Test
     fun vehicles_interconnection_view() {
         val root = parse(vehiclesText)
@@ -132,6 +133,10 @@ class test_SysmlTextToDiagrams {
         println("interconnection view m2m issues: ${iv.issues}")
         iv.diagrams.forEach { println(it.dump()) }
         assertEquals(1, iv.diagrams.size)
-        assertEquals(listOf("Vehicle"), iv.diagrams[0].node.map { it.label })
+        val d = iv.diagrams[0]
+        assertEquals(listOf("Vehicle"), d.node.map { it.label })
+        val ports = d.allNode.filter { it.shape == "Port" }.map { it.id }.toSet()
+        assertEquals(setOf("Vehicles::Vehicle::engine.fuelIn", "Vehicles::Vehicle::tank.fuelOut"), ports)
+        assertEquals(listOf("Vehicles::Vehicle::tank.fuelOut" to "Vehicles::Vehicle::engine.fuelIn"), d.edge.map { it.sourceId to it.targetId })
     }
 }
