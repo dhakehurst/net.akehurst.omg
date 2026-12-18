@@ -17,7 +17,7 @@ All modules have the group `net.akehurst.omg`. The Kotlin package is `net.akehur
 | `sysml-2_0-ram` | Generated: in-memory classes that implement the api, created by `SysML_ModelFactoryRam` |
 | `sysml-2_0-agl-types` | Generated: `SysMLTypesDomain`, the AGL types of SysML (KerML included), bound to the ram classes, so that AGL expressions and agl-m2m transforms can read, create and set SysML objects. Package `agl.types` |
 | `sysml-2_0-diagrams` | SysML v2 diagrams: the agl-m2m transform from SysML to the generic [diagram model](../../diagram/diagram-model/README.md) (`SysmlToDiagram`, `SysmlGeneralViewRules`, `SysmlInterconnectionViewRules`, `SysmlActionFlowViewRules`, `SysmlStateTransitionViewRules`, `SysmlSequenceViewRules`, `SysmlBrowserGridRules`; package `net.akehurst.omg.sysml.v2_0.diagrams`) and the Compose shapes that draw them, built on [diagram-compose](../../diagram/diagram-compose/README.md) (`SysmlShapeRegistry`; package `...diagrams.compose`). So far the General (gv), Interconnection (iv), Action Flow (afv), State Transition (stv), Sequence (sv), Browser (bv) and Grid (grv) Views, i.e. all standard views except Geometry; also `SysmlTreeShapes` (tree symbols) and `SysmlLadderShapeRegistry` (sequence) |
-| `sysml-2_0-demo-diagrams` | Demo (not published): examples built in code (`SysmlExamples`): vehicles shown as a General View, a vehicle's parts, ports and connectors shown as an Interconnection View, an action with parameters, a fork, successions and flows shown as an Action Flow View, lamp states with a nested state shown as a State Transition View, three parts exchanging messages shown as a Sequence View, and the vehicles package as a Browser View (tree) and a Grid View (table) (`SysmlDemoApp`, JVM `main`) |
+| `sysml-2_0-demo-diagrams` | Demo (not published): examples built in code (`SysmlExamples`): vehicles shown as a General View, a vehicle's parts, ports and connectors shown as an Interconnection View, an action with parameters, a fork, start and done, successions and flows shown as an Action Flow View, lamp states with a nested state shown as a State Transition View, three parts exchanging messages shown as a Sequence View, and the vehicles package as a Browser View (tree) and a Grid View (table) (`SysmlDemoApp`, JVM `main`) |
 
 The builder and `asString` have root functions for `Package` and `LibraryPackage`.
 
@@ -90,7 +90,10 @@ The Action Flow View (`SysmlActionFlowViewRules`, given an action definition or 
 container holding the actions it owns, at any depth, with the parameters (features with a direction) on the borders,
 labelled e.g. `in fuel : Fuel`. Fork and join nodes are bars, decision and merge nodes diamonds. Successions are
 dashed lines with an open arrow, flows solid lines with a filled arrow, succession flows dashed with a filled arrow.
-Ends that refer to library features such as `start` and `done` are not drawn yet.
+The `start` and `done` of an action (features every action inherits from the library's `Actions::Action`) are drawn
+inside it as a start node (filled circle) and a done node (bull's eye), once each per action, when its successions refer
+to them (`first start then generate;`, `then done;`); see `SysmlStartDone`. Their diagram ids are `<action id>#start`
+and `<action id>#done`. The library need not be loaded: an unresolved reference to `start` or `done` counts too.
 
 The State Transition View (`SysmlStateTransitionViewRules`, given a state definition or usage) draws the subject as a
 container holding the states it owns, at any depth. Each entry action (`entry; then off;`) is an initial node (a
@@ -99,13 +102,25 @@ effects are shown by name (a trigger without a name by its payload types).
 
 The Sequence View (`SysmlSequenceViewRules`, given e.g. a part definition) makes a ladder: the parts it owns are
 lifelines, and the flows (messages) it owns are steps from the lifeline of the source end to that of the target end
-(the first feature of the end's chain, e.g. `driver` in `driver.pushPedal`). Messages are ordered as owned; the
-successions between event occurrences are not used yet.
+(the first feature of the end's chain, e.g. `driver` in `driver.pushPedal`). Messages are ordered by time
+(`SysmlMessageOrder`): a message comes after the event at its source end and before the event at its target end, and
+the successions owned by the subject, its lifelines, their types and all supertypes (`then` between event occurrences, `first a then b`
+between messages) order their ends. Messages these do not order, or that are on a cycle, keep their owned order.
 
 The Browser View (`SysmlBrowserGridRules.browserView`) makes a tree of a package's members, and of the members of
 each member that is a namespace, each with its keyword. The Grid View (`SysmlBrowserGridRules.gridView`) makes a
 table with one row per feature owned by a type in the package: owner, feature, kind, types and whether it is
 composite. As for any tree or table, the transform decides what is shown; these are a starting point.
+
+Every view is drawn in a view-frame (SysML 2.0, 8.2.3.26 framed-view): the heading `«view» name : ViewDefinition` in
+the top left tab and, if the diagram is shown for a SysML view (`ViewUsage`), its info compartments in the other
+corners (`SysmlViewFrame`): `diagram.showView(view)` sets the heading from the view (a view without a view definition
+keeps the rules' one, e.g. GeneralView) and writes the view's exposes (`expose Vehicles::*::**`), filters
+(`filter not @Hidden`; common expressions only), comments and documentation (`doc /* ... */`) and metadata
+(`@Approved`) as in the textual notation. SysML does not say which corner holds what; by default expose and filter go
+top right, comments bottom left and metadata bottom right (`SysmlViewFrame.Placement`). In an agl-m2m transform the
+same texts are the ViewUsage properties `exposeText`, `filterText`, `commentText`, `metadataText` and `viewFrameName`.
+The ladder of the Sequence View does not draw them yet (its frame belongs to layout-graph).
 
 ## Tests
 

@@ -33,7 +33,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import net.akehurst.kotlin.compose.components.tree.TreeView
-import net.akehurst.omg.diagram.compose.DiagramFrame
 import net.akehurst.omg.diagram.compose.TableModelView
 import net.akehurst.kotlin.compose.layout.ladder.LadderLayoutView
 
@@ -67,8 +66,8 @@ class render_SysmlDemoDiagrams {
         ImageComposeScene(3200, 1400, Density(1f)) {
             MaterialTheme { Box(Modifier.fillMaxSize().background(Color.White)) { // white, not transparent, so the PNG reads on dark viewers
                 view.graph?.let { CompoundGraphLayoutView(state = it, viewState = GraphLayoutViewState(), updateView = { _, _ -> }) }
-                view.tree?.let { DiagramFrame(view.heading) { TreeView(stateHolder = it) } }
-                view.table?.let { DiagramFrame(view.heading) { TableModelView(table = it) } }
+                view.tree?.let { FramedView(view) { TreeView(stateHolder = it) } }
+                view.table?.let { FramedView(view) { TableModelView(table = it) } }
                 view.ladder?.let { LadderLayoutView(state = it, viewState = GraphLayoutViewState(), updateView = { _, _ -> }) }
             }
         } }.use { scene ->

@@ -21,10 +21,11 @@ package net.akehurst.omg.sysml.v2_0.diagrams
  * interaction) to a generic [net.akehurst.omg.diagram.Ladder], drawn as a Sequence View (SysML 2.0 Part 1, 8.2.3.15,
  * view definition SequenceView in 9.2.20):
  * - the parts (and other items) the subject owns are rails (lifelines), in order;
- * - the flows (messages) the subject owns are steps, in the order they are owned, from the lifeline of the source end
- *   to the lifeline of the target end. An end is on the lifeline that starts its feature chain (`driver` in
- *   `driver.pushPedal`), or else on the type that owns it.
- * Messages are ordered by ownership, not yet by the successions between their event occurrences.
+ * - the flows (messages) the subject owns are steps, from the lifeline of the source end to the lifeline of the
+ *   target end. An end is on the lifeline that starts its feature chain (`driver` in `driver.pushPedal`), or else on
+ *   the type that owns it;
+ * - steps are in the order given by the successions between the event occurrences at the message ends
+ *   (`messagesInSequence`, see [SysmlMessageOrder]); messages the successions do not order keep their owned order.
  * The shape names are those known by [net.akehurst.omg.sysml.v2_0.diagrams.compose.SysmlLadderShapeRegistry].
  */
 object SysmlSequenceViewRules {
@@ -51,7 +52,7 @@ object SysmlSequenceViewRules {
                         dgm := l_rails
                     }
                     relate all MessageToStep {
-                        sysml := s.ownedFeature.filter({it -> it is FlowUsage})
+                        sysml := s.messagesInSequence
                         dgm := l_steps
                     }
                 }

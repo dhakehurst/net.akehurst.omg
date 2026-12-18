@@ -49,20 +49,32 @@ class test_SysmlActionFlowViewRules {
         val pp = d.node[0]
         assertEquals(listOf("action def"), pp.keyword)
         assertEquals(listOf("in fuel : Fuel", "out torque : Torque"), pp.port.map { it.label })
-        assertEquals(listOf("generate", "split", "amplify", "monitor", "distribute"), pp.child.map { it.id.substringAfter("::") })
+        assertEquals(listOf("ProvidePower#start", "generate", "split", "amplify", "monitor", "distribute", "ProvidePower#done"), pp.child.map { it.id.substringAfter("::") })
         val byId = d.allNode.associateBy { it.id }
         assertEquals("ForkJoin", byId.getValue("ProvidePower::split").shape)
         assertEquals(listOf("action"), byId.getValue("ProvidePower::generate").keyword)
         assertEquals(listOf("in fuel : Fuel", "out power : Power"), byId.getValue("ProvidePower::generate").port.map { it.label })
         assertEquals("Parameter", byId.getValue("ProvidePower::generate::power").shape)
+        assertEquals("Start", byId.getValue("ProvidePower#start").shape)
+        assertEquals("Done", byId.getValue("ProvidePower#done").shape)
+        assertEquals("", byId.getValue("ProvidePower#start").label)
+        // the start and done of a nested action are inside it
+        assertEquals(listOf("ProvidePower::monitor#start", "ProvidePower::monitor::check", "ProvidePower::monitor#done"), byId.getValue("ProvidePower::monitor").child.map { it.id })
+        // the library stand-in's start and done are not drawn themselves
+        assertEquals(false, byId.containsKey("Actions::Action::start"))
         val edges = d.edge.map { e -> "${e.shape} '${e.label}' ${e.sourceId.substringAfter("::")} -> ${e.targetId.substringAfter("::")}" }.sorted()
         assertEquals(
             listOf(
                 "Flow 'fuelIn' fuel -> generate::fuel",
                 "Flow 'powerFlow' generate::power -> amplify::power",
                 "Flow 'torqueFlow' amplify::torque -> distribute::torque",
+                "Succession '' ProvidePower#start -> generate",
                 "Succession '' amplify -> distribute",
+                "Succession '' distribute -> ProvidePower#done",
                 "Succession '' generate -> split",
+                "Succession '' monitor -> ProvidePower#done",
+                "Succession '' monitor#start -> monitor::check",
+                "Succession '' monitor::check -> monitor#done",
                 "Succession '' split -> amplify",
                 "Succession '' split -> monitor",
             ), edges

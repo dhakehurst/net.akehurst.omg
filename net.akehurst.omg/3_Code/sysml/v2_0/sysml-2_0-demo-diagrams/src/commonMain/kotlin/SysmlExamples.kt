@@ -36,6 +36,8 @@ import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Relationship_ContentB
 import net.akehurst.omg.sysml.v2_0.api.SysML_ModelBuilder
 import net.akehurst.omg.sysml.v2_0.api.SysML_ModelFactory
 import net.akehurst.omg.sysml.v2_0.ram.SysML_ModelFactoryRam
+import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Views.NamespaceExpose
+import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Views.ViewUsage
 
 /**
  * Example SysML v2 models, built in code. As in the textual notation:
@@ -69,8 +71,11 @@ import net.akehurst.omg.sysml.v2_0.ram.SysML_ModelFactoryRam
  */
 object SysmlExamples {
 
-    /** an example model: [root] is its top package, [subject] the element its view shows */
-    class Example(val title: String, val factory: SysML_ModelFactory, val root: Package, val subject: Element = root)
+    /**
+     * an example model: [root] is its top package, [subject] the element its view shows, and [view], if any, the SysML
+     * view whose name, expose, filter and annotations go on the diagram's frame
+     */
+    class Example(val title: String, val factory: SysML_ModelFactory, val root: Package, val subject: Element = root, val view: ViewUsage? = null)
 
     fun vehicles(): Example {
         val factory = SysML_ModelFactoryRam("vehicles")
@@ -188,7 +193,95 @@ object SysmlExamples {
             }
         }
         resolveReferences(p)
-        return Example("General View", factory, p)
+        return Example("General View", factory, p, view = vehicleViews(factory, p))
+    }
+
+    /**
+     * The view of the Vehicles package shown on the frames of its General, Browser and Grid views, in a package of its
+     * own (so that it is not drawn in them). As in the textual notation:
+     * ```
+     * package VehicleViews {
+     *     metadata def Hidden;
+     *     metadata def Approved;
+     *     view vehicleStructure {
+     *         doc /* The vehicle definitions, their features
+     *              * and how they specialise each other. */
+     *         expose Vehicles::*::**;
+     *         filter not @Hidden;
+     *         @Approved;
+     *     }
+     * }
+     * ```
+     * The view has no view definition, so each diagram keeps its own (e.g. GeneralView) in its heading.
+     */
+    private fun vehicleViews(factory: SysML_ModelFactory, vehicles: Package): ViewUsage {
+        val v = "vehicleStructure"
+        val p = SysML_ModelBuilder.Package(factory, "VehicleViews") {
+            declaredName("VehicleViews")
+            ownedRelationshipOrderedSet {
+                OwningMembership("m.Hidden") { ownedRelatedElementOrderedSet { MetadataDefinition("Hidden") { declaredName("Hidden") } } }
+                OwningMembership("m.Approved") { ownedRelatedElementOrderedSet { MetadataDefinition("Approved") { declaredName("Approved") } } }
+                OwningMembership("m.$v") {
+                    ownedRelatedElementOrderedSet {
+                        ViewUsage(v) {
+                            declaredName(v)
+                            ownedRelationshipOrderedSet {
+                                OwningMembership("m.$v.doc") {
+                                    ownedRelatedElementOrderedSet {
+                                        Documentation("$v::doc") { body("The vehicle definitions, their features\nand how they specialise each other.") }
+                                    }
+                                }
+                                NamespaceExpose("$v::expose") { isRecursive(true) }
+                                ElementFilterMembership("$v::filter") {
+                                    ownedRelatedElementOrderedSet {
+                                        OperatorExpression("$v::filter::not") {
+                                            operator("not")
+                                            ownedRelationshipOrderedSet {
+                                                ParameterMembership("$v::filter::not::pm") {
+                                                    ownedRelatedElementOrderedSet {
+                                                        Feature("$v::filter::not::x") {
+                                                            ownedRelationshipOrderedSet {
+                                                                FeatureValue("$v::filter::not::x::value") {
+                                                                    ownedRelatedElementOrderedSet {
+                                                                        OperatorExpression("$v::filter::@") {
+                                                                            operator("@")
+                                                                            ownedRelationshipOrderedSet {
+                                                                                ParameterMembership("$v::filter::@::pm") {
+                                                                                    ownedRelatedElementOrderedSet {
+                                                                                        Feature("$v::filter::@::type") {
+                                                                                            ownedRelationshipOrderedSet { FeatureTyping("$v::filter::@::type:Hidden") { } }
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                OwningMembership("m.$v.approved") {
+                                    ownedRelatedElementOrderedSet {
+                                        MetadataUsage("$v::approved") {
+                                            ownedRelationshipOrderedSet { FeatureTyping("$v::approved:Approved") { } }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        resolveReferences(p)
+        val elements = allElements(p)
+        elements.filterIsInstance<NamespaceExpose>().forEach { it.importedNamespaceReference.mutable.set(vehicles.name!!, vehicles) }
+        return elements.first { it._identity.toString() == v } as ViewUsage
     }
 
     /**
@@ -300,18 +393,24 @@ object SysmlExamples {
      *         action generate { in fuel : Fuel; out power : Power; }
      *         fork split;
      *         action amplify { in power : Power; out torque : Torque; }
-     *         action monitor;
+     *         action monitor { action check; first start then check; then done; }
      *         action distribute { in torque : Torque; }
+     *         first start then generate;
      *         first generate then split;
      *         first split then amplify;
      *         first split then monitor;
      *         first amplify then distribute;
+     *         first distribute then done;
+     *         first monitor then done;
      *         flow fuelIn from fuel to generate.fuel;
      *         flow powerFlow from generate.power to amplify.power;
      *         flow torqueFlow from amplify.torque to distribute.torque;
      *     }
      * }
      * ```
+     * `start` and `done` are features every action inherits from the library action definition Actions::Action. The
+     * library is not loaded, so the example has a stand-in for it: a package Actions with `action def Action { action
+     * start; action done; }`, which ProvidePower specializes.
      */
     fun actionFlow(): Example {
         val factory = SysML_ModelFactoryRam("actionFlow")
@@ -319,6 +418,27 @@ object SysmlExamples {
         val p = SysML_ModelBuilder.Package(factory, "ActionFlow") {
             declaredName("ActionFlow")
             ownedRelationshipOrderedSet {
+                // stand-in for the library's Actions::Action and its start and done
+                OwningMembership("m.Actions") {
+                    ownedRelatedElementOrderedSet {
+                        Package("Actions") {
+                            declaredName("Actions")
+                            ownedRelationshipOrderedSet {
+                                OwningMembership("m.Actions::Action") {
+                                    ownedRelatedElementOrderedSet {
+                                        ActionDefinition("Actions::Action") {
+                                            declaredName("Action")
+                                            ownedRelationshipOrderedSet {
+                                                action("Actions::Action", "start") { }
+                                                action("Actions::Action", "done") { }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 listOf("Fuel", "Power", "Torque").forEach { t ->
                     OwningMembership("m.$t") { ownedRelatedElementOrderedSet { ItemDefinition(t) { declaredName(t) } } }
                 }
@@ -327,6 +447,7 @@ object SysmlExamples {
                         ActionDefinition(a) {
                             declaredName(a)
                             ownedRelationshipOrderedSet {
+                                Subclassification("$a:>Actions::Action") { }
                                 param(a, "fuel", FeatureDirectionKind.in_, "Fuel")
                                 param(a, "torque", FeatureDirectionKind.out, "Torque")
                                 action(a, "generate") {
@@ -338,10 +459,17 @@ object SysmlExamples {
                                     param("$a::amplify", "power", FeatureDirectionKind.in_, "Power")
                                     param("$a::amplify", "torque", FeatureDirectionKind.out, "Torque")
                                 }
-                                action(a, "monitor") { }
+                                action(a, "monitor") {
+                                    action("$a::monitor", "check") { }
+                                    then("$a::monitor", "Actions::Action::start", "$a::monitor::check")
+                                    then("$a::monitor", "$a::monitor::check", "Actions::Action::done")
+                                }
                                 action(a, "distribute") {
                                     param("$a::distribute", "torque", FeatureDirectionKind.in_, "Torque")
                                 }
+                                then(a, "Actions::Action::start", "$a::generate")
+                                then(a, "$a::distribute", "Actions::Action::done")
+                                then(a, "$a::monitor", "Actions::Action::done")
                                 listOf("generate" to "split", "split" to "amplify", "split" to "monitor", "amplify" to "distribute").forEach { (x, y) ->
                                     val id = "$a::$x-then-$y"
                                     FeatureMembership("fm.$id") {
@@ -441,23 +569,49 @@ object SysmlExamples {
      *     part def Driver; part def Vehicle; part def Engine;
      *     part def Driving {
      *         part driver : Driver { event occurrence pushPedal; event occurrence seeSpeed; }
-     *         part vehicle : Vehicle { event occurrence receivePedal; event occurrence startEngine; event occurrence showSpeed; }
+     *         part vehicle : Vehicle {
+     *             event occurrence receivePedal; then event occurrence startEngine; then event occurrence showSpeed;
+     *         }
      *         part engine : Engine { event occurrence start; }
      *         message accelerate from driver.pushPedal to vehicle.receivePedal;
-     *         message ignite from vehicle.startEngine to engine.start;
      *         message speed from vehicle.showSpeed to driver.seeSpeed;
+     *         message ignite from vehicle.startEngine to engine.start;
      *     }
      * }
      * ```
+     * The messages are owned out of time order: the vehicle's successions put 'ignite' before 'speed'.
+     * With [vehicleSuccessions] false the vehicle has no `then`s; [messageSuccessions] adds `first a then b;` between
+     * messages (by name), owned by Driving. With [vehicleEventsInSupertype] the vehicle's events and `then`s are owned by
+     * `part def Machine` instead, which Vehicle specialises (`part def Vehicle :> Machine`), and the messages refer to
+     * them through `vehicle`.
      */
-    fun sequence(): Example {
+    fun sequence(vehicleSuccessions: Boolean = true, messageSuccessions: List<Pair<String, String>> = emptyList(), vehicleEventsInSupertype: Boolean = false): Example {
         val factory = SysML_ModelFactoryRam("sequence")
         val d = "Driving"
         val p = SysML_ModelBuilder.Package(factory, "Sequence") {
             declaredName("Sequence")
             ownedRelationshipOrderedSet {
+                // the owner of the vehicle's events: the part usage vehicle, or part def Machine
+                val ve = if (vehicleEventsInSupertype) "Machine" else "$d::vehicle"
                 listOf("Driver", "Vehicle", "Engine").forEach { t ->
-                    OwningMembership("m.$t") { ownedRelatedElementOrderedSet { PartDefinition(t) { declaredName(t) } } }
+                    OwningMembership("m.$t") {
+                        ownedRelatedElementOrderedSet {
+                            PartDefinition(t) {
+                                declaredName(t)
+                                if (vehicleEventsInSupertype && t == "Vehicle") ownedRelationshipOrderedSet { Subclassification("Vehicle:>Machine") { } }
+                            }
+                        }
+                    }
+                }
+                if (vehicleEventsInSupertype) {
+                    OwningMembership("m.Machine") {
+                        ownedRelatedElementOrderedSet {
+                            PartDefinition("Machine") {
+                                declaredName("Machine")
+                                ownedRelationshipOrderedSet { vehicleEvents(ve, vehicleSuccessions) }
+                            }
+                        }
+                    }
                 }
                 OwningMembership("m.$d") {
                     ownedRelatedElementOrderedSet {
@@ -465,12 +619,13 @@ object SysmlExamples {
                             declaredName(d)
                             ownedRelationshipOrderedSet {
                                 part(d, "driver", "Driver") { event("$d::driver", "pushPedal"); event("$d::driver", "seeSpeed") }
-                                part(d, "vehicle", "Vehicle") { event("$d::vehicle", "receivePedal"); event("$d::vehicle", "startEngine"); event("$d::vehicle", "showSpeed") }
+                                part(d, "vehicle", "Vehicle") { if (!vehicleEventsInSupertype) vehicleEvents(ve, vehicleSuccessions) }
                                 part(d, "engine", "Engine") { event("$d::engine", "start") }
+                                // owned out of time order: the successions put 'speed' after 'ignite'
                                 listOf(
                                     Triple("accelerate", "driver" to "pushPedal", "vehicle" to "receivePedal"),
-                                    Triple("ignite", "vehicle" to "startEngine", "engine" to "start"),
                                     Triple("speed", "vehicle" to "showSpeed", "driver" to "seeSpeed"),
+                                    Triple("ignite", "vehicle" to "startEngine", "engine" to "start"),
                                 ).forEach { (name, from, to) ->
                                     val m = "$d::$name"
                                     FeatureMembership("fm.$m") {
@@ -478,13 +633,15 @@ object SysmlExamples {
                                             FlowUsage(m) {
                                                 declaredName(name)
                                                 ownedRelationshipOrderedSet {
-                                                    end(m, 1, listOf("$d::${from.first}", "$d::${from.first}::${from.second}"))
-                                                    end(m, 2, listOf("$d::${to.first}", "$d::${to.first}::${to.second}"))
+                                                    fun owner(l: String) = if (l == "vehicle") ve else "$d::$l"
+                                                    end(m, 1, listOf("$d::${from.first}", "${owner(from.first)}::${from.second}"))
+                                                    end(m, 2, listOf("$d::${to.first}", "${owner(to.first)}::${to.second}"))
                                                 }
                                             }
                                         }
                                     }
                                 }
+                                messageSuccessions.forEach { (a, b) -> then(d, "$d::$a", "$d::$b") }
                             }
                         }
                     }
@@ -496,10 +653,34 @@ object SysmlExamples {
         return Example("Sequence View", factory, p, subject)
     }
 
+    /** `event occurrence receivePedal; then event occurrence startEngine; then event occurrence showSpeed;` in [v] */
+    private fun Relationship_ContentBuilder.vehicleEvents(v: String, successions: Boolean) {
+        event(v, "receivePedal"); event(v, "startEngine"); event(v, "showSpeed")
+        if (successions) {
+            then(v, "$v::receivePedal", "$v::startEngine")
+            then(v, "$v::startEngine", "$v::showSpeed")
+        }
+    }
+
     /** an event occurrence usage '[owner]::[name]' */
     private fun Relationship_ContentBuilder.event(owner: String, name: String) {
         FeatureMembership("fm.$owner.$name") {
             ownedRelatedElementOrderedSet { EventOccurrenceUsage("$owner::$name") { declaredName(name) } }
+        }
+    }
+
+    /** `first [from] then [to];` in [owner]: a succession '[owner]::[from]-then-[to]' between two features (element ids) */
+    private fun Relationship_ContentBuilder.then(owner: String, from: String, to: String) {
+        val id = "$owner::${from.substringAfterLast("::")}-then-${to.substringAfterLast("::")}"
+        FeatureMembership("fm.$id") {
+            ownedRelatedElementOrderedSet {
+                SuccessionAsUsage(id) {
+                    ownedRelationshipOrderedSet {
+                        end(id, 1, listOf(from))
+                        end(id, 2, listOf(to))
+                    }
+                }
+            }
         }
     }
 
@@ -651,7 +832,7 @@ object SysmlExamples {
         }
     }
 
-    val examples: List<() -> Example> = listOf(::vehicles, ::interconnection, ::actionFlow, ::states, ::sequence)
+    val examples: List<() -> Example> = listOf(::vehicles, ::interconnection, ::actionFlow, ::states, { sequence() })
 
     /** all elements owned (through relationships) by [root], and [root] */
     fun allElements(root: Element): List<Element> {

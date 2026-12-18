@@ -43,7 +43,33 @@ interface Framed {
 
     /** The heading text, e.g. "sd Checkout"; empty when there is none. */
     val frameHeading: String get() = listOf(frameKind, frameName).filter { it.isNotEmpty() }.joinToString(" ")
+
+    /**
+     * The lines of the info compartment in the frame's top right corner; empty for none.
+     * SysML v2.0 8.2.3.26 framed-view: `view-frame-info-compartment-tr`, holding `view-frame-info-contents`
+     * (the view's expose, its filter and annotating elements such as comments).
+     */
+    var frameInfoTopRight: List<String>
+
+    /** As [frameInfoTopRight], for the bottom left corner (`view-frame-info-compartment-bl`). */
+    var frameInfoBottomLeft: List<String>
+
+    /** As [frameInfoTopRight], for the bottom right corner (`view-frame-info-compartment-br`). */
+    var frameInfoBottomRight: List<String>
+
+    /** The lines of the info compartment in [corner]. */
+    fun frameInfo(corner: FrameCorner): List<String> = when (corner) {
+        FrameCorner.TOP_RIGHT -> frameInfoTopRight
+        FrameCorner.BOTTOM_LEFT -> frameInfoBottomLeft
+        FrameCorner.BOTTOM_RIGHT -> frameInfoBottomRight
+    }
+
+    /** True when any corner has an info compartment. */
+    val hasFrameInfo: Boolean get() = FrameCorner.entries.any { frameInfo(it).isNotEmpty() }
 }
+
+/** The corners of a frame that may hold an info compartment (the top left one holds the heading). */
+enum class FrameCorner { TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT }
 
 @Serializable
 @SerialName("Diagram")
@@ -51,11 +77,34 @@ class Diagram : Framed {
 
     override var frameKind: String = ""
     override var frameName: String = ""
+    override var frameInfoTopRight: List<String> = emptyList()
+    override var frameInfoBottomLeft: List<String> = emptyList()
+    override var frameInfoBottomRight: List<String> = emptyList()
     /** Shown as the diagram's title. */
     var name: String = ""
 
     /** The kind of diagram, e.g. 'ClassDiagram'. Used to choose how to lay it out. */
     var kind: String = ""
+
+    /**
+     * The id of the top level node that the frame stands for, or empty when the frame stands for no node.
+     * UML 2.5.1 Annex A: the frame may be the element the diagram shows, e.g. "class Car" for a composite structure
+     * diagram, "stm Door" or "act ProcessOrder"; that element's border elements (ports, entry and exit points,
+     * activity parameter nodes) are then drawn on the frame (UML 11.3.4, 14.2.4, 15.2.4).
+     * When the diagram is drawn in a frame, that node is drawn as the frame: its children inside the frame,
+     * its ports on the frame's border. Drawn without a frame, it is an ordinary node.
+     */
+    var frameNodeId: String = ""
+
+    /**
+     * When true, the frame is drawn as a round-cornered rectangle with only [frameName] at its upper left, no kind
+     * and no name tab, instead of the rectangle with the heading in a tab (UML 2.5.1 15.2.4 activity notation and
+     * Annex B UMLActivityDiagram::isActivityFrame). The frame still stands for the [frameNodeId] node, if any.
+     */
+    var frameRounded: Boolean = false
+
+    /** The text drawn in the frame: [frameName] for a [frameRounded] frame, else the [frameHeading]. */
+    val frameLabel: String get() = if (frameRounded) frameName else frameHeading
 
     /** The top level nodes. Nested nodes are in [Node.child]. */
     var node: List<Node> = emptyList()
@@ -69,7 +118,8 @@ class Diagram : Framed {
     /**
      * Keeps only the nodes whose id is in [ids], and the edges between them (or their ports).
      * A kept node keeps its ports and its kept children; a kept node inside a node that is not kept moves up to the
-     * nearest kept container (or the top level). Returns this diagram, changed.
+     * nearest kept container (or the top level). When the [frameNodeId] node is not kept, the frame stands for no node.
+     * Returns this diagram, changed.
      */
     fun showOnly(ids: Set<String>): Diagram {
         fun keep(nodes: List<Node>): List<Node> = nodes.flatMap { n ->
@@ -80,6 +130,7 @@ class Diagram : Framed {
             }
         }
         node = keep(node)
+        if (node.none { it.id == frameNodeId }) frameNodeId = ""
         edge = edgesWithEnds(allNode.map { it.id }.toSet()).first
         return this
     }

@@ -107,4 +107,54 @@ class test_DiagramToLayoutGraph {
         assertEquals(listOf("a.p"), d.node[0].port.map { it.id })
         assertEquals(listOf("AC"), d.edge.map { it.id })
     }
+
+    @Test
+    fun a_frame_gets_the_ports_and_children_of_the_node_it_stands_for() {
+        val d = Diagram().apply {
+            name = "d"; frameKind = "class"; frameName = "Car"; frameNodeId = "Car"
+            node = listOf(node("Car", node("engine"), node("wheels"), port = listOf(node("ignition"))), node("note"))
+            edge = listOf(edge("start", "ignition", "engine"), edge("axle", "engine", "wheels"))
+        }
+        val root = d.toCompoundGraphState(NoShapes, frame = true).root
+        assertEquals(setOf("Car"), root.nodes.keys)
+        assertEquals(listOf("ignition"), root.nodes.getValue("Car").ports.map { it.id })
+        val inside = root.children.getValue("Car")
+        assertEquals(setOf("engine", "wheels", "note"), inside.nodes.keys)
+        // an edge from a frame port to a node inside goes in the graph that holds the frame, as for any port of a container
+        assertEquals(setOf("start"), root.edges.keys)
+        assertEquals(setOf("axle"), inside.edges.keys)
+    }
+
+    @Test
+    fun without_a_frame_the_frame_node_is_an_ordinary_node() {
+        val d = Diagram().apply {
+            name = "d"; frameKind = "class"; frameName = "Car"; frameNodeId = "Car"
+            node = listOf(node("Car", node("engine"), port = listOf(node("ignition"))))
+        }
+        val root = d.toCompoundGraphState(NoShapes, frame = false).root
+        assertEquals(setOf("Car"), root.nodes.keys)
+        assertEquals(listOf("ignition"), root.nodes.getValue("Car").ports.map { it.id })
+        assertEquals(setOf("engine"), root.children.getValue("Car").nodes.keys)
+    }
+
+    @Test
+    fun a_frame_without_a_frame_node_holds_all_nodes() {
+        val d = Diagram().apply { name = "d"; frameKind = "pkg"; frameName = "P"; node = listOf(node("A"), node("B")) }
+        val root = d.toCompoundGraphState(NoShapes, frame = true).root
+        assertEquals(setOf(FRAME_NODE_ID), root.nodes.keys)
+        assertEquals(setOf("A", "B"), root.children.getValue(FRAME_NODE_ID).nodes.keys)
+    }
+
+    @Test
+    fun a_frameNodeId_that_is_not_a_top_level_node_fails() {
+        val d = Diagram().apply { name = "d"; frameKind = "class"; frameName = "X"; frameNodeId = "A1"; node = listOf(node("A", node("A1"))) }
+        assertFailsWith<IllegalStateException> { d.toCompoundGraphState(NoShapes, frame = true) }
+    }
+
+    @Test
+    fun showOnly_without_the_frame_node_clears_frameNodeId() {
+        val d = Diagram().apply { name = "d"; frameNodeId = "Car"; node = listOf(node("Car", node("engine"))) }.showOnly(setOf("engine"))
+        assertEquals("", d.frameNodeId)
+        assertEquals(listOf("engine"), d.node.map { it.id })
+    }
 }
