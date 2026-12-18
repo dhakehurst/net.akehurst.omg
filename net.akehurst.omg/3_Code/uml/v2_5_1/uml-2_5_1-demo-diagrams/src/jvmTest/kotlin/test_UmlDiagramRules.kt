@@ -3,11 +3,14 @@ package net.akehurst.omg.uml.v2_5_1.demo
 
 import net.akehurst.omg.uml.v2_5_1.diagrams.UmlToDiagram
 import net.akehurst.omg.uml.v2_5_1.diagrams.UmlDiagramRules
+import net.akehurst.omg.uml.v2_5_1.diagrams.isActivityFrame
 
 import net.akehurst.omg.diagram.Diagram
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.test.assertFalse
+import kotlin.test.assertFailsWith
 
 class test_UmlDiagramRules {
 
@@ -99,6 +102,29 @@ class test_UmlDiagramRules {
         val edges = d.edge.associateBy { it.id }
         assertEquals("pOrder" to "placeOrder.order", edges["o1"]!!.let { it.sourceId to it.targetId })
         assertEquals("ship.parcel" to "pParcel", edges["o2"]!!.let { it.sourceId to it.targetId })
+    }
+
+    @Test
+    fun activity_diagram_with_activity_frame() {
+        val d = run(DemoDiagrams.activityDiagram)
+        assertFalse(d.isActivityFrame)
+        assertEquals("act ProcessOrder", d.frameLabel)
+        d.isActivityFrame = true
+        assertTrue(d.isActivityFrame)
+        assertTrue(d.frameRounded)
+        // UMLDI: the activity's name without the diagram kind; the frame still stands for the activity
+        assertEquals("ProcessOrder", d.frameLabel)
+        assertEquals("act ProcessOrder", d.frameHeading)
+        assertEquals("ProcessOrder", d.frameNodeId)
+        d.isActivityFrame = false
+        assertEquals("act ProcessOrder", d.frameLabel)
+    }
+
+    @Test
+    fun isActivityFrame_only_for_activity_diagrams() {
+        val d = run(DemoDiagrams.stateMachineDiagram)
+        assertFailsWith<IllegalArgumentException> { d.isActivityFrame = true }
+        assertFalse(d.frameRounded)
     }
 
     @Test

@@ -29,8 +29,11 @@ import net.akehurst.omg.uml.v2_5_1.xmi.UmlXmiReader
  */
 object DemoDiagrams {
 
-    /** an example model; [elementId] is the xmi:id of the element the diagram shows (a Package, or an Interaction) */
-    class Example(val title: String, val elementId: String, val xmi: String, val view: View = View.GRAPH)
+    /**
+     * an example model; [elementId] is the xmi:id of the element the diagram shows (a Package, or an Interaction);
+     * [activityFrame]: an activity diagram drawn with the round-cornered activity frame (UMLDI isActivityFrame)
+     */
+    class Example(val title: String, val elementId: String, val xmi: String, val view: View = View.GRAPH, val activityFrame: Boolean = false)
 
     /** how an example is shown: as a node/edge graph, a ladder (sequence diagram), a communication diagram, a tree or a table */
     enum class View { GRAPH, LADDER, COMMUNICATION, TREE, TABLE }
@@ -568,6 +571,9 @@ $TAIL""")
     /** The sequence diagram's interaction, drawn as a communication diagram. */
     val communicationDiagram = Example("Communication", sequenceDiagram.elementId, sequenceDiagram.xmi, View.COMMUNICATION)
 
+    /** The activity diagram, drawn with the round-cornered activity frame instead of the 'act' frame (UMLDI isActivityFrame). */
+    val activityFrameDiagram = Example("Activity frame", activityDiagram.elementId, activityDiagram.xmi, activityFrame = true)
+
     val containmentTree = Example("Containment tree", classDiagram.elementId, classDiagram.xmi, View.TREE)
 
     /** the class diagram's model, shown as a table of attributes ([UmlTreeTableRules.attributeTable]) */
@@ -575,7 +581,7 @@ $TAIL""")
 
     val examples = listOf(
         classDiagram, packageDiagram, objectDiagram, componentDiagram,
-        compositeStructureDiagram, deploymentDiagram, profileDiagram, activityDiagram, useCaseDiagram, stateMachineDiagram, sequenceDiagram, sequenceGatesDiagram, communicationDiagram, interactionOverviewDiagram,
+        compositeStructureDiagram, deploymentDiagram, profileDiagram, activityDiagram, activityFrameDiagram, useCaseDiagram, stateMachineDiagram, sequenceDiagram, sequenceGatesDiagram, communicationDiagram, interactionOverviewDiagram,
         containmentTree, attributeTable
     )
 

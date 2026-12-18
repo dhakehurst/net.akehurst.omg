@@ -22,9 +22,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -102,14 +104,27 @@ fun FrameTab(heading: String, line: Color, lineWidth: Dp = 1.dp, cornerCut: Dp =
 /**
  * The content of the frame node that [Diagram.toCompoundGraphState] adds round a framed diagram:
  * a rectangle with the [heading] tab at the top left and the diagram's nodes ([children]) below it.
+ * With [rounded] true it is instead a round-cornered rectangle with [heading] (then just the name) at its upper left
+ * and no tab (UML 2.5.1 activity frame, [net.akehurst.omg.diagram.Diagram.frameRounded]).
  */
 @Composable
 fun FrameNodeView(
     heading: String,
     stroke: Color = DiagramStyle.stroke,
     fill: Color = DiagramStyle.fill,
+    rounded: Boolean = false,
     children: @Composable () -> Unit,
-) = Column(Modifier.diagramNode().diagramOutline(RectangleShape, stroke, fill)) {
-    FrameTab(heading, stroke, DiagramStyle.strokeWidth)
-    ChildrenCompartment(children)
+) = when {
+    rounded -> Column(Modifier.diagramNode().diagramOutline(RoundedFrameShape, stroke, fill)) {
+        DiagramText(heading, Modifier.align(Alignment.Start).padding(start = 10.dp, top = 6.dp, end = 10.dp), stroke, bold = true)
+        ChildrenCompartment(children)
+    }
+
+    else -> Column(Modifier.diagramNode().diagramOutline(RectangleShape, stroke, fill)) {
+        FrameTab(heading, stroke, DiagramStyle.strokeWidth)
+        ChildrenCompartment(children)
+    }
 }
+
+/** The outline of a [FrameNodeView] drawn with rounded corners. */
+val RoundedFrameShape = RoundedCornerShape(16.dp)

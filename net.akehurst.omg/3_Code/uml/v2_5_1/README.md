@@ -174,7 +174,8 @@ model in XMI (`DemoDiagrams`):
      an activity, ...) to a `Diagram` whose frame stands for it (`class Car`, `stm Door`, `act ProcessOrder`;
      `Diagram.frameNodeId`), so its ports, entry and exit points or activity parameter nodes are drawn on the frame
      (UML Annex A, 11.3.4, 14.2.4, 15.2.4); the composite structure, activity and state machine examples are drawn
-     this way (a classifier that is the subject of use cases is drawn as the
+     this way; `Diagram.isActivityFrame = true` (UMLDI `UMLActivityDiagram::isActivityFrame`, only for an 'act' frame)
+     draws an activity's frame as the round-cornered activity frame with just its name, see the `Activity frame` example (a classifier that is the subject of use cases is drawn as the
      subject rectangle holding the use cases whose first subject it is; an Extend's condition is a comment note
      anchored on its arrow, as in UML 18.1.4; a state machine shows its states, the regions only when there are more than one,
      entry and exit points as border ports, activity parameter nodes as border ports of their activity, internal transitions in the state's internal compartment; in an activity,
