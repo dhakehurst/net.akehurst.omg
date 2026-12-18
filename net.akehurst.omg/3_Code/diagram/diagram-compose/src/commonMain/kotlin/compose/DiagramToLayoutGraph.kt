@@ -77,7 +77,7 @@ interface ShapeRegistry {
  * each edge is placed in the innermost graph that contains both of its ends.
  * With [frame] true and a [Diagram.frameHeading], all nodes are put in one outer container node with id [FRAME_NODE_ID],
  * drawn as the diagram's frame ([FrameNodeView]) with the heading in its name tab, so the frame moves and zooms with
- * the diagram.
+ * the diagram. A [Diagram.frameRounded] frame is a round-cornered rectangle with just the [Diagram.frameName].
  * When the diagram has a [Diagram.frameNodeId], that node is the frame (the frame node has its id, not [FRAME_NODE_ID]):
  * its ports are on the frame's border and its children inside the frame, beside the other top level nodes; its own
  * [ShapeRegistry.nodeContent] is not used. Without [frame], it is drawn as an ordinary node.
@@ -162,8 +162,9 @@ fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name, 
     val routing = if (busGroups.values.any { it != null }) EdgeRouting.BUS else EdgeRouting.RECTILINEAR
     return GraphLayoutCompoundGraphState(id = stateId, routing = routing, root = root).also { state ->
         if (framed) {
-            val heading = frameHeading
-            state.addNodeContent(frameId) { children -> FrameNodeView(heading, children = children) }
+            val heading = frameLabel
+            val rounded = frameRounded
+            state.addNodeContent(frameId) { children -> FrameNodeView(heading, rounded = rounded, children = children) }
         }
         allNode.filter { it !== frameNode }.forEach { n -> state.addNodeContent(n.id, shapes.nodeContent(n)) }
         edge.forEach { e -> state.addEdgeContent(e.id, shapes.edgeContent(e)) }

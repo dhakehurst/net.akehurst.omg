@@ -17,6 +17,8 @@
 
 package net.akehurst.omg.uml.v2_5_1.diagrams
 
+import net.akehurst.omg.diagram.Diagram
+
 /**
  * The agl-m2m transform from UML model elements to the generic diagram model.
  *
@@ -24,7 +26,8 @@ package net.akehurst.omg.uml.v2_5_1.diagrams
  * below it become edges; its frame is 'pkg'. A diagram may also be made from a Classifier (e.g. a structured class,
  * a state machine or an activity): the frame then stands for that classifier (UML 2.5.1 Annex A, e.g. 'class Car',
  * 'stm Door', 'act ProcessOrder'; [net.akehurst.omg.diagram.Diagram.frameNodeId]), its ports, entry and exit points
- * or activity parameter nodes are on the frame's border and its contents inside. The shape of each node and edge is chosen from the type of the UML element;
+ * or activity parameter nodes are on the frame's border and its contents inside. An activity's frame may be drawn as a
+ * round-cornered activity frame instead, see [isActivityFrame]. The shape of each node and edge is chosen from the type of the UML element;
  * the shape names are those known by [net.akehurst.omg.uml.v2_5_1.diagrams.compose.UmlShapeRegistry].
  *
  * Notes on the agl-m2m expression language as it is now:
@@ -402,3 +405,17 @@ object UmlDiagramRules {
         }
     """.trimIndent()
 }
+
+/**
+ * UML 2.5.1 Annex B UMLActivityDiagram::isActivityFrame (default false): whether the frame of an activity diagram
+ * ('act' frame, made by [UmlDiagramRules] from an Activity) is drawn as a round-cornered rectangle with the activity's
+ * name at its upper left, without the diagram kind and without the pentagonal name tab (15.2.4 activity notation).
+ * The activity parameter nodes stay on the frame's border. Setting it true on a diagram that is not an activity
+ * diagram fails (UMLDI: UMLActivityDiagrams only).
+ */
+var Diagram.isActivityFrame: Boolean
+    get() = frameRounded && frameKind == "act"
+    set(value) {
+        require(!value || frameKind == "act") { "Diagram '$name': isActivityFrame needs an activity diagram ('act' frame), not '$frameKind'" }
+        frameRounded = value
+    }

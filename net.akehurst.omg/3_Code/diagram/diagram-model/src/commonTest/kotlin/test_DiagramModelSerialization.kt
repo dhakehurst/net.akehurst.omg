@@ -220,6 +220,17 @@ class test_DiagramModelSerialization {
     }
 
     @Test
+    fun rounded_frame_round_trip() {
+        val g = graph().apply { frameKind = "act"; frameName = "Vehicle"; frameNodeId = "n1"; frameRounded = true }
+        val doc = Document().apply { block = listOf(DiagramBlock().also { it.id = "db"; it.diagram = g }) }
+        val d = assertIs<Diagram>((roundTrip(doc).allBlock.first { it.id == "db" } as DiagramBlock).diagram)
+        assertTrue(d.frameRounded)
+        assertEquals("Vehicle", d.frameLabel)
+        assertEquals("act Vehicle", d.frameHeading)
+        assertEquals("n1", d.frameNodeId)
+    }
+
+    @Test
     fun diagram_block_with_ladder_round_trip() {
         val after = roundTrip(document())
         val l = assertIs<Ladder>((after.allBlock.first { it.id == "db2" } as DiagramBlock).diagram)

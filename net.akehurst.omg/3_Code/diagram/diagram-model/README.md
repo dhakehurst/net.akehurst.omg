@@ -28,7 +28,7 @@ val diagram = Diagram().apply {
 | Type | Use |
 |---|---|
 | `Framed` | `Diagram`, `Ladder`, `Tree` and `Table` carry a frame heading: `frameKind` and `frameName` (UML 2.5.1 Annex A, e.g. "sd Checkout", "pkg Shopping"; SysML v2.0 view-frame, e.g. "«view» Vehicles : GeneralView"); `frameHeading` joins them; empty means no heading |
-| `Diagram` | `name`, `kind`, the top-level `node`s and all `edge`s; `frameNodeId`, when set, names the top-level node the frame stands for (UML Annex A, e.g. "class Car", "stm Door", "act ProcessOrder"): drawn framed, its ports (ports, entry/exit points, activity parameter nodes) are on the frame and its children inside |
+| `Diagram` | `name`, `kind`, the top-level `node`s and all `edge`s; `frameNodeId`, when set, names the top-level node the frame stands for (UML Annex A, e.g. "class Car", "stm Door", "act ProcessOrder"): drawn framed, its ports (ports, entry/exit points, activity parameter nodes) are on the frame and its children inside; `frameRounded` draws the frame as a round-cornered rectangle with only `frameName` at its upper left, no tab (UML activity frame, UMLDI `isActivityFrame`); `frameLabel` is the text the frame shows |
 | `Node` | A box-like shape. `child` nodes make it a container; `port` nodes sit on its border; `compartment`s are named lists of texts |
 | `Edge` | A line from `sourceId` to `targetId` (node or port ids), with an `EdgeEnd` (`decoration`, `label`) at each end |
 | `DiagramElement` | What nodes and edges share: `id`, `shape`, `label`, `keyword` (e.g. stereotypes), `option` (e.g. `abstract`). The `id` is the only link to what is shown: the code that made the diagram maps it back |

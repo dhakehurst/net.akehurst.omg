@@ -67,6 +67,16 @@ class Diagram : Framed {
      */
     var frameNodeId: String = ""
 
+    /**
+     * When true, the frame is drawn as a round-cornered rectangle with only [frameName] at its upper left, no kind
+     * and no name tab, instead of the rectangle with the heading in a tab (UML 2.5.1 15.2.4 activity notation and
+     * Annex B UMLActivityDiagram::isActivityFrame). The frame still stands for the [frameNodeId] node, if any.
+     */
+    var frameRounded: Boolean = false
+
+    /** The text drawn in the frame: [frameName] for a [frameRounded] frame, else the [frameHeading]. */
+    val frameLabel: String get() = if (frameRounded) frameName else frameHeading
+
     /** The top level nodes. Nested nodes are in [Node.child]. */
     var node: List<Node> = emptyList()
 

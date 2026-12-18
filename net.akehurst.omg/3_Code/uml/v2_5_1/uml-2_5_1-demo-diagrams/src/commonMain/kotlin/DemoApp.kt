@@ -23,6 +23,7 @@ import net.akehurst.omg.uml.v2_5_1.diagrams.UmlCommunicationRules
 import net.akehurst.omg.uml.v2_5_1.diagrams.UmlDiagramRules
 import net.akehurst.omg.uml.v2_5_1.diagrams.UmlSequenceRules
 import net.akehurst.omg.uml.v2_5_1.diagrams.UmlTreeTableRules
+import net.akehurst.omg.uml.v2_5_1.diagrams.isActivityFrame
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -214,7 +215,10 @@ class DemoDiagramView(
                     val res = umlToDiagram.transform(rules, listOf(read.element), read.idOf)
                     when (val d = res.diagrams.firstOrNull()) {
                         null -> DemoDiagramView(problems = read.issues + res.issues.errors.map { it.toString() })
-                        else -> DemoDiagramView(graph = d.toCompoundGraphState(UmlShapeRegistry, frame = true), heading = d.frameHeading)
+                        else -> {
+                            if (example.activityFrame) d.isActivityFrame = true
+                            DemoDiagramView(graph = d.toCompoundGraphState(UmlShapeRegistry, frame = true), heading = d.frameHeading)
+                        }
                     }
                 }
             }
