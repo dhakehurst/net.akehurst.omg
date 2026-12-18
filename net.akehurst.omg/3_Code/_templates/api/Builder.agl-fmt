@@ -41,7 +41,7 @@ format BuilderClassAssignment(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE
    MofProperty -> when {
        isSingle -> when {
          isComposite -> "_${validName}?.let{ self.${validName}Value.mutable.set(it) }"
-         isReference -> "_${validName}?.let{ self.${validName}Reference.mutable.set(it) }"
+         isReference -> "_${validName}?.let{ self.${validName}Reference.set(it) }"
          else -> 'ERROR'
        }
        else -> when {
@@ -156,7 +156,6 @@ format ApiPackageBuilderFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_
             import net.akehurst.kotlinx.collections.SetExt.mutable
             import net.akehurst.kotlinx.collections.OrderedSetExt.mutable
             import net.akehurst.kotlinx.utils.Builder
-            import net.akehurst.kotlinx.utils.ReferenceExt.mutable
             import net.akehurst.kotlinx.utils.ValueExt.mutable
             import ${TARGET_PACKAGE}.api.${model.name}DslMarker
             import ${TARGET_PACKAGE}.api.${model.name}_ModelBuilder

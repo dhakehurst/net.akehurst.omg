@@ -103,13 +103,13 @@ class UmlXmiMetamodel(
 
         private fun setReference(obj: Any, value: Any?): Boolean = when (value) {
             null -> true
-            is Reference<*, *> -> value.reference?.let { reflective.setReference(obj, name, it, value.resolved) } ?: true
+            is Reference<*, *> -> reflective.setReference(obj, name, value.reference, value.resolved)
             else -> reflective.setReference(obj, name, identityOf(value) ?: value, value)
         }
 
         private fun addReference(obj: Any, value: Any?): Boolean = when (value) {
             null -> true
-            is Reference<*, *> -> value.reference?.let { reflective.addReference(obj, name, it, value.resolved) } ?: true
+            is Reference<*, *> -> reflective.addReference(obj, name, value.reference, value.resolved)
             else -> reflective.addReference(obj, name, identityOf(value) ?: value, value)
         }
 

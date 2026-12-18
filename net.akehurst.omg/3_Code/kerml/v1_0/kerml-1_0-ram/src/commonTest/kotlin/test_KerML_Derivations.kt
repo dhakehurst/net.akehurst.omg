@@ -17,7 +17,7 @@
 
 package net.akehurst.omg.kerml.v1_0.api
 
-import net.akehurst.kotlinx.utils.ReferenceExt.mutable
+import net.akehurst.omg.kerml.v1_0.api.setChecked
 import net.akehurst.omg.kerml.v1_0.api.KerML.Core.Classifiers.Classifier
 import net.akehurst.omg.kerml.v1_0.api.KerML.Core.Classifiers.Subclassification
 import net.akehurst.omg.kerml.v1_0.api.KerML.Core.Features.Feature
@@ -94,20 +94,20 @@ class test_KerML_Derivations {
         val (y, bx) = b.ownedElementOrderedSet.filterIsInstance<Feature>().let { Pair(it[0], it[1]) }
         // the references, which the builder does not set
         (b.ownedRelationshipOrderedSet.first() as Subclassification).let {
-            it.subclassifierReference.mutable.set("B", b)
-            it.superclassifierReference.mutable.set("A", a)
+            it.subclassifierReference.setChecked("B", b)
+            it.superclassifierReference.setChecked("A", a)
         }
         (y.ownedRelationshipOrderedSet.first() as FeatureTyping).let {
-            it.typedFeatureReference.mutable.set("B::y", y)
-            it.typeReference.mutable.set("A", a)
+            it.typedFeatureReference.setChecked("B::y", y)
+            it.typeReference.setChecked("A", a)
         }
         (y.ownedRelationshipOrderedSet.last() as Subsetting).let {
-            it.subsettingFeatureReference.mutable.set("B::y", y)
-            it.subsettedFeatureReference.mutable.set("A::x", x)
+            it.subsettingFeatureReference.setChecked("B::y", y)
+            it.subsettedFeatureReference.setChecked("A::x", x)
         }
         (bx.ownedRelationshipOrderedSet.single() as Redefinition).let {
-            it.redefiningFeatureReference.mutable.set("B::x", bx)
-            it.redefinedFeatureReference.mutable.set("A::x", x)
+            it.redefiningFeatureReference.setChecked("B::x", bx)
+            it.redefinedFeatureReference.setChecked("A::x", x)
         }
         return Model(p, a, b, x, y, bx)
     }
@@ -153,7 +153,7 @@ class test_KerML_Derivations {
         assertSame(m.a, s.general)
         assertTrue(m.a.ownedSpecializationOrderedSet.isEmpty())
         // a Specialization owned by B whose specific is not B is not one of its ownedSpecializations
-        (s as Subclassification).subclassifierReference.mutable.set("A", m.a)
+        (s as Subclassification).subclassifierReference.setChecked("A", m.a)
         assertTrue(m.b.ownedSpecializationOrderedSet.isEmpty())
     }
 

@@ -67,6 +67,8 @@ format PropertyMutator(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAG
 // a stored reference property ('ref') is read as its Reference (a collection of References for a collection property):
 // AGL reads x.p as the resolved object(s) (\$nothing while unset or unresolved, where the Kotlin property would throw),
 // x.&p as the Reference(s), and its reference resolver sets the resolved objects.
+// A single-valued property holds a MutableReference, which is not a Reference: it is read as a view of the holder
+// (a ResolvableReference, so the resolver can set its resolved object), or null while the holder is unset.
 format PropertyAccessor(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
         owner := parentType.validName
@@ -74,6 +76,7 @@ format PropertyAccessor(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
         when {
             isComputed -> "{ s: $owner -> s.$validName }"
             isComposite -> "{ s: $owner -> s.$validName }"
+            isSingle -> "{ s: $owner -> ${model.name}TypesMutation.asReference(s.${validName}Reference) }"
             else -> "{ s: $owner -> s.${validName}Reference }"
         }
     }
@@ -126,10 +129,13 @@ format ApiPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE
         package ${TARGET_PACKAGE}.agl.types
 
         import net.akehurst.kotlinx.collections.CollectionExt.mutable
+        import net.akehurst.kotlinx.utils.MutableReference
         import net.akehurst.kotlinx.utils.Reference
-        import net.akehurst.kotlinx.utils.ReferenceExt.mutable
         import net.akehurst.kotlinx.utils.ReferenceImmutable
         import net.akehurst.kotlinx.utils.ResolvableReference
+        import net.akehurst.kotlinx.utils.ResolutionState
+        import net.akehurst.kotlinx.utils.referenceEquals
+        import net.akehurst.kotlinx.utils.referenceHashCode
         import net.akehurst.kotlinx.utils.ValueExt.mutable
         import ${TARGET_PACKAGE}.api.${name}_ModelFactory
         import ${TARGET_PACKAGE}.ram.${validName}_ModelFactoryRam
@@ -180,6 +186,20 @@ format ApiPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE
          * added (at the end), values in both are left as they are, so nothing cascades to subsets for them.
          * A reference may be given as an object or as a [Reference], e.g. one whose identity is an unresolved proxy.
          */
+        /** A set [holder] seen as a ResolvableReference: its key, and its resolved object, which can be set. */
+        internal class HeldReference<T : Any>(val holder: MutableReference<Any, T>) : ResolvableReference<Any, T> {
+            override val reference: Any get() = holder.reference
+            override var resolved: T?
+                get() = holder.resolved
+                set(value) { holder.resolved = value }
+            override val resolution: ResolutionState get() = holder.resolution
+            override fun resolutionFailed() = holder.resolutionFailed()
+            override fun resetResolution() = holder.resetResolution()
+            override fun equals(other: Any?): Boolean = referenceEquals(other)
+            override fun hashCode(): Int = referenceHashCode()
+            override fun toString(): String = holder.toString()
+        }
+
         object ${name}TypesMutation {
             fun setCollection(target: Collection<*>, value: Any?) {
                 val t = (target as Collection<Any?>).mutable
@@ -194,31 +214,41 @@ format ApiPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE
                 new.forEach { if (it !in existing) t.add(it) }
             }
 
-            fun <T : Any> setReference(target: Reference<Any, T>, value: Any?, cast: (Any?) -> T?) {
+            fun <T : Any> setReference(holder: MutableReference<Any, out T>, value: Any?, cast: (Any?) -> T?) {
+                @Suppress(\"UNCHECKED_CAST\")
+                val target = holder as MutableReference<Any, T>
                 when (value) {
-                    null -> target.mutable.clear()
-                    is Reference<*, *> -> target.mutable.set(value.reference as Any?, cast(value.resolved))
-                    else -> target.mutable.set(identityOf(value), cast(value))
+                    null -> target.clear()
+                    is Reference<*, *> -> target.set(value.reference, cast(value.resolved))
+                    is MutableReference<*, *> -> value.current?.let { target.set(it.reference, cast(it.resolved)) } ?: target.clear()
+                    else -> target.set(identityOf(value), cast(value))
                 }
             }
+
+            /** a view of [holder] as a ResolvableReference (setting its resolved object sets the holder's), or null while it is unset */
+            fun <T : Any> asReference(holder: MutableReference<Any, out T>): ResolvableReference<Any, T>? =
+                @Suppress(\"UNCHECKED_CAST\")
+                if (holder.isSet) HeldReference(holder as MutableReference<Any, T>) else null
 
             fun <T : Any> setReferences(target: Collection<Reference<Any, T>>, value: Any?, cast: (Any?) -> T?) {
                 val new = when (value) {
                     null -> emptyList()
                     is Collection<*> -> value
                     else -> listOf(value)
-                }.map { v ->
+                }.mapNotNull { v ->
                     when (v) {
+                        null -> null
                         // a reference that can still be resolved (e.g. a name, resolved later by AGL's reference resolver) is kept
                         is ResolvableReference<*, *> -> v as Reference<Any, T>
-                        is Reference<*, *> -> ReferenceImmutable<Any, T>(v.reference as Any?, cast(v.resolved))
+                        is Reference<*, *> -> ReferenceImmutable<Any, T>(v.reference, cast(v.resolved))
+                        is MutableReference<*, *> -> v.current?.let { ReferenceImmutable<Any, T>(it.reference, cast(it.resolved)) }
                         else -> ReferenceImmutable<Any, T>(identityOf(v), cast(v))
                     }
                 }
                 setCollection(target, new)
             }
 
-            private fun identityOf(obj: Any?): Any? = when (obj) {
+            private fun identityOf(obj: Any): Any = when (obj) {
                 $[classList.filter({it -> 0 == it.superTypes.size}).filter({it -> false == EXCLUDE_PACKAGE.contains(it.parentPackage.qualifiedName)}) sep $EOL via IdentityCase]
                 else -> obj
             }

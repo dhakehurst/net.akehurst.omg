@@ -53,7 +53,6 @@ format PackageFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PAC
                 import net.akehurst.kotlinx.utils.HierarchicalReferenceStore
                 import net.akehurst.kotlinx.utils.HierarchicalReferenceStoreByHashMap
         import net.akehurst.kotlinx.utils.Reference
-        import net.akehurst.kotlinx.utils.ReferenceExt.mutable
         import net.akehurst.kotlinx.utils.Value
         import net.akehurst.kotlinx.utils.ValueExt.mutable
                 import ${TARGET_PACKAGE}.api.${qualifiedName}.${validName}_PackageFactory
@@ -107,8 +106,10 @@ format ModelFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
         import net.akehurst.kotlinx.utils.HierarchicalFactory
         import net.akehurst.kotlinx.utils.HierarchicalReferenceStore
         import net.akehurst.kotlinx.utils.HierarchicalReferenceStoreByHashMap
+        import net.akehurst.kotlinx.utils.MutableReference
         import net.akehurst.kotlinx.utils.Reference
-        import net.akehurst.kotlinx.utils.ReferenceExt.mutable
+        import net.akehurst.kotlinx.utils.ReferenceImmutable
+        import net.akehurst.kotlinx.utils.ResolutionState
         import net.akehurst.kotlinx.utils.Value
         import net.akehurst.kotlinx.utils.ValueExt.mutable
         import ${TARGET_PACKAGE}.api.*
@@ -137,9 +138,46 @@ format ModelFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
          * A subclass may narrow the type of the superset by redefinition, so a value is set only if it has
          * the type of the superset (T); in a valid model a value of another type cannot be in that subset.
          */
+        /**
+         * The reference of a single-valued reference property that a subclass redefines by a computed property:
+         * it holds the computed object (unset when that is null) and can't be changed, as a computed collection can't.
+         */
+        internal class ComputedReference<T : Any>(key: Any?, value: T?) : MutableReference<Any, T> {
+            private val _key: Any? = key
+            private val _value: T? = if (null == key) null else value
+            override val isSet: Boolean get() = null != _key
+            override val referenceOrNull: Any? get() = _key
+            override var reference: Any
+                get() = _key ?: throw IllegalStateException(\"Computed reference is not set\")
+                set(value) = readOnly()
+            override var resolved: T?
+                get() = _value
+                set(value) = readOnly()
+            override val resolution: ResolutionState get() = if (null != _value) ResolutionState.RESOLVED else ResolutionState.NOT_ATTEMPTED
+            override val current: Reference<Any, T>? get() = _key?.let { ReferenceImmutable(it, _value) }
+            override fun set(ref: Any?, value: T?) = readOnly()
+            override fun clear() = readOnly()
+            override fun resolutionFailed() = readOnly()
+            override fun resetResolution() {}
+            override fun equals(other: Any?): Boolean = other is MutableReference<*, *> && other.referenceOrNull == _key
+            override fun hashCode(): Int = _key?.hashCode() ?: 0
+            override fun toString(): String = \"ComputedReference(\" + (_key ?: \"<unset>\") + \")\"
+            private fun readOnly(): Nothing = throw UnsupportedOperationException(\"A computed (redefined) reference cannot be changed\")
+        }
+
         internal object SubsetExt {
-            inline fun <reified T : Any> Reference<Any, T>.setIfInstance(reference: Any?, resolved: Any?) {
-                if (null == resolved || resolved is T) this.mutable.set(reference, resolved as T?)
+            /**
+             * Sets a holder seen through an interface, whose type it gives as 'out T' (a subclass may narrow it by redefinition).
+             * The holder checks the type of [resolved] itself (a ManagedReference throws a 'Managed Reference violation').
+             */
+            fun MutableReference<Any, *>.setUnchecked(reference: Any?, resolved: Any?) {
+                @Suppress(\"UNCHECKED_CAST\")
+                (this as MutableReference<Any, Any>).set(reference, resolved)
+            }
+
+            // a null [reference] unsets the superset (its subset was unset)
+            inline fun <reified T : Any> MutableReference<Any, out T>.setIfInstance(reference: Any?, resolved: Any?) {
+                if (null == resolved || resolved is T) (this as MutableReference<Any, T>).set(reference, resolved as T?)
             }
             inline fun <reified T : Any> Value<T?>.setIfInstance(value: Any?) {
                 if (null == value || value is T) this.mutable.set(value as T?)
@@ -151,8 +189,8 @@ format ModelFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
              * its holder then rejects a value of the wider type; in a valid model that value cannot be there, so the
              * end is left as it is.
              */
-            fun <T : Any> Reference<Any, T>.setOpposite(reference: Any, resolved: T) {
-                try { this.mutable.set(reference, resolved) } catch (e: IllegalArgumentException) { if (e.message?.startsWith(\"Managed Reference violation\") != true) throw e }
+            fun MutableReference<Any, *>.setOpposite(reference: Any, resolved: Any) {
+                try { this.setUnchecked(reference, resolved) } catch (e: IllegalArgumentException) { if (e.message?.startsWith(\"Managed Reference violation\") != true) throw e }
             }
             fun <T : Any> Value<T?>.setOpposite(value: T) {
                 try { this.mutable.set(value) } catch (e: IllegalArgumentException) { if (e.message?.startsWith(\"Managed Value violation\") != true) throw e }

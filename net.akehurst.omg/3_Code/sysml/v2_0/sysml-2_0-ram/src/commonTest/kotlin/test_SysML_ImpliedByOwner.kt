@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import net.akehurst.kotlinx.utils.ReferenceExt.mutable
+import net.akehurst.omg.sysml.v2_0.api.setChecked
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Classifiers.Subclassification
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureTyping
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Redefinition
@@ -90,10 +90,10 @@ class test_SysML_ImpliedByOwner {
         val (engineDef, vehicle, car) = p.ownedElementOrderedSet.filterIsInstance<PartDefinition>()
         val (engine, spare, engine2) = car.ownedElementOrderedSet.filterIsInstance<PartUsage>()
         // only the general ends are set, as a parser does
-        (car.ownedRelationshipOrderedSet.first() as Subclassification).superclassifierReference.mutable.set("Vehicle", vehicle)
-        (engine.ownedRelationshipOrderedSet.single() as FeatureTyping).typeReference.mutable.set("Engine", engineDef)
-        (spare.ownedRelationshipOrderedSet.single() as Subsetting).subsettedFeatureReference.mutable.set("engine", engine)
-        (engine2.ownedRelationshipOrderedSet.single() as Redefinition).redefinedFeatureReference.mutable.set("engine", engine)
+        (car.ownedRelationshipOrderedSet.first() as Subclassification).superclassifierReference.setChecked("Vehicle", vehicle)
+        (engine.ownedRelationshipOrderedSet.single() as FeatureTyping).typeReference.setChecked("Engine", engineDef)
+        (spare.ownedRelationshipOrderedSet.single() as Subsetting).subsettedFeatureReference.setChecked("engine", engine)
+        (engine2.ownedRelationshipOrderedSet.single() as Redefinition).redefinedFeatureReference.setChecked("engine", engine)
         return Model(p, engineDef, vehicle, car, engine, spare, engine2)
     }
 
@@ -143,7 +143,7 @@ class test_SysML_ImpliedByOwner {
     fun a_set_value_is_kept() {
         val m = model()
         val t = m.engine.ownedRelationshipOrderedSet.single() as FeatureTyping
-        t.typedFeatureReference.mutable.set("Car::spare", m.spare)
+        t.typedFeatureReference.setChecked("Car::spare", m.spare)
         assertSame(m.spare, t.typedFeature)
         assertSame(m.spare, t.specific)
         assertTrue(m.engine.ownedTypingOrderedSet.isEmpty())   // its specific is not engine

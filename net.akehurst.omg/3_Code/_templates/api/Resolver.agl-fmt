@@ -18,7 +18,8 @@ namespace net.akehurst.omg.mof.gen.template
 
 format ResolvePropertyReference(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> when {
-        isSingle -> "store.rootReferenceStore.resolve(obj.${validName}Reference)"
+        // the holder's type is given as 'out T' (a subclass may narrow it by redefinition): resolve it as the declared type
+        isSingle -> "store.rootReferenceStore.resolve(obj.${validName}Reference as MutableReference<Any, ${type.validName}>)"
         else -> "obj.${validName}Reference.forEach { store.rootReferenceStore.resolve(it) }"
     }
 }
@@ -97,6 +98,7 @@ format ApiPackageResolverFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE
 
             import net.akehurst.kotlinx.utils.HierarchicalResolver
             import net.akehurst.kotlinx.utils.HierarchicalReferenceStoreExt.resolve
+            import net.akehurst.kotlinx.utils.MutableReference
             import ${TARGET_PACKAGE}.api.${model.name}_ModelResolver
             $[genSubPackages sep $EOL via ResolverImport]
             $[allImportWithSubtypes sep $EOL via PackageImport]

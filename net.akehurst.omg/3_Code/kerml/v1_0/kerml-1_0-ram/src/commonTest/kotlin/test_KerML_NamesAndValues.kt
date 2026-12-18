@@ -17,7 +17,7 @@
 
 package net.akehurst.omg.kerml.v1_0.api
 
-import net.akehurst.kotlinx.utils.ReferenceExt.mutable
+import net.akehurst.omg.kerml.v1_0.api.setChecked
 import net.akehurst.omg.kerml.v1_0.api.KerML.Core.Classifiers.Classifier
 import net.akehurst.omg.kerml.v1_0.api.KerML.Core.Features.Feature
 import net.akehurst.omg.kerml.v1_0.api.KerML.Core.Features.Redefinition
@@ -192,11 +192,11 @@ class test_KerML_NamesAndValues {
         val c = p.ownedElementOrderedSet.first() as Classifier
         val e = p.ownedElementOrderedSet.last() as ConstructorExpression
         val cx = c.ownedElementOrderedSet.first() as Feature
-        (e.ownedRelationshipOrderedSet.first() as Membership).memberElementReference.mutable.set("C", c)
+        (e.ownedRelationshipOrderedSet.first() as Membership).memberElementReference.setChecked("C", c)
         val rx = e.result.ownedFeatureOrderedSet.single()
         (rx.ownedRelationshipOrderedSet.first() as Redefinition).let {
-            it.redefiningFeatureReference.mutable.set("r::x", rx)
-            it.redefinedFeatureReference.mutable.set("C::x", cx)
+            it.redefiningFeatureReference.setChecked("r::x", rx)
+            it.redefinedFeatureReference.setChecked("C::x", cx)
         }
 
         assertSame(c, e.instantiatedType)

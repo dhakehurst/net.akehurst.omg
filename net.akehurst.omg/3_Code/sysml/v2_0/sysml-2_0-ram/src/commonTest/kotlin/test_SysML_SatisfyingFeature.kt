@@ -15,7 +15,7 @@
  */
 
 
-import net.akehurst.kotlinx.utils.ReferenceExt.mutable
+import net.akehurst.omg.sysml.v2_0.api.setChecked
 import net.akehurst.omg.sysml.v2_0.api.SysML_ModelBuilder
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Feature
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.ReferenceSubsetting
@@ -99,15 +99,15 @@ class test_SysML_SatisfyingFeature {
         val s = p.ownedElementOrderedSet.filterIsInstance<SatisfyRequirementUsage>().single()
         val subj = s.subjectParameter
         val ref = subj.valuation!!.value as FeatureReferenceExpression
-        (ref.ownedRelationshipOrderedSet.single() as Membership).memberElementReference.mutable.set("x", x)
+        (ref.ownedRelationshipOrderedSet.single() as Membership).memberElementReference.setChecked("x", x)
         if (withBinding) {
             val b = s.ownedMemberOrderedSet.filterIsInstance<BindingConnector>().single()
             val (end1, end2) = b.ownedElementOrderedSet.map { it as Feature }
             (end1.ownedRelationshipOrderedSet.single() as ReferenceSubsetting).let {
-                it.referencedFeatureReference.mutable.set("subj", subj)
+                it.referencedFeatureReference.setChecked("subj", subj)
             }
             (end2.ownedRelationshipOrderedSet.single() as ReferenceSubsetting).let {
-                it.referencedFeatureReference.mutable.set("y", y)
+                it.referencedFeatureReference.setChecked("y", y)
             }
         }
         return Model(p, x, y, s)

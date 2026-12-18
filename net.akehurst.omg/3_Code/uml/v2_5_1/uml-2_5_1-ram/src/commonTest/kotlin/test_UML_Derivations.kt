@@ -17,7 +17,7 @@
 package net.akehurst.omg.uml.v2_5_1
 
 import net.akehurst.kotlinx.collections.SetExt.mutable
-import net.akehurst.kotlinx.utils.ReferenceExt.mutable
+import net.akehurst.omg.uml.v2_5_1.api.setChecked
 import net.akehurst.kotlinx.utils.ReferenceImmutable
 import net.akehurst.omg.uml.v2_5_1.api.UML.CommonStructure.Dependency
 import net.akehurst.omg.uml.v2_5_1.api.UML.Classification.AggregationKind
@@ -91,7 +91,7 @@ class test_UML_Derivations {
         // the reference, which the builder does not set
         val car = m.allOwnedElements().filterIsInstance<Class>().first { it.name == "Car" }
         val vehicle = m.allOwnedElements().filterIsInstance<Class>().first { it.name == "Vehicle" }
-        car.generalizationSet.single().generalReference.mutable.set("Vehicle", vehicle)
+        car.generalizationSet.single().generalReference.setChecked("Vehicle", vehicle)
         return m
     }
 
