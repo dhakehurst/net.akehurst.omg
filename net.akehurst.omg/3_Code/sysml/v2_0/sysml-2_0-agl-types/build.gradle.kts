@@ -47,6 +47,7 @@ tasks.named<Test>("jvmTest") {
     (project.findProperty("sysml.valid.dir") as String?)?.let {
         systemProperty("sysml.valid.dir", it)
         (project.findProperty("sysml.valid.limit") as String?)?.let { n -> systemProperty("sysml.valid.limit", n) }
+        (project.findProperty("sysml.valid.issues.dir") as String?)?.let { d -> systemProperty("sysml.valid.issues.dir", d) }
         maxHeapSize = "4g"
         testLogging.showStandardStreams = true // progress per file
     }

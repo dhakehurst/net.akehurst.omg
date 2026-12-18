@@ -172,6 +172,12 @@ class test_SysMLText_toOmgObjects {
         val issueCounts = mutableMapOf<String, Int>()
         val examples = mutableMapOf<String, String>()
         var ok = 0
+        // 'sysml.valid.issues.dir': each file's issues are written to <dir>/<file name>.txt (to compare runs)
+        val issuesDir = System.getProperty("sysml.valid.issues.dir")?.let { java.io.File(it).also { d -> d.mkdirs() } }
+        // the processor is built on its first use: build it first, so the file times do not include it
+        val s0 = System.currentTimeMillis()
+        process("package P;")
+        System.err.println("processor set-up: ${System.currentTimeMillis() - s0} ms")
         val start = System.currentTimeMillis()
         for ((i, f) in files.withIndex()) {
             try {
@@ -179,6 +185,7 @@ class test_SysMLText_toOmgObjects {
                 val (roots, issues) = process(f.readText())
                 System.err.println("[${i + 1}/${files.size}] ${System.currentTimeMillis() - t0} ms ${f.relativeTo(dir)}")
                 if (roots.size == 1) ok++
+                issuesDir?.let { java.io.File(it, f.name + ".txt").writeText(issues) }
                 issues.lines().filter { it.contains("ERROR") || it.contains("WARNING") }.forEach { l ->
                     val key = l.substringAfter("message=").replace(Regex("'[^']*'"), "'_'").take(110)
                     issueCounts[key] = (issueCounts[key] ?: 0) + 1
