@@ -16,6 +16,7 @@
 
 package net.akehurst.omg.sysml.v2_0.demo
 
+import net.akehurst.language.api.processor.ResolvedReferenceHandling
 import net.akehurst.language.agl.semanticAnalyser.contextFromTypesDomain
 import net.akehurst.language.agl.simple.SemanticAnalyserSimple
 import net.akehurst.language.agl.simple.contextAsmSimple
@@ -77,7 +78,7 @@ class test_SysmlTextToDiagrams {
             }
         }
         val pres = Agl.processorFromString(File(dir, "grammar.agl-grm").readText(), config)
-        val result = pres.processor!!.process(text, Agl.options { semanticAnalysis { sentenceContext(contextAsmSimple()) } })
+        val result = pres.processor!!.process(text, Agl.options { semanticAnalysis { sentenceContext(contextAsmSimple()); resolvedReferenceHandling(ResolvedReferenceHandling.SKIP_RESOLVED_IN_OBJECTS) } })
         return result.asm!!.root.single() as Namespace
     }
 
