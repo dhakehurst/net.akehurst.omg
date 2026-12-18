@@ -41,6 +41,7 @@ class test_UmlDiagramRules {
     fun package_diagram() {
         val d = run(DemoDiagrams.packageDiagram)
         assertEquals("pkg ${d.name}", d.frameHeading)
+        assertEquals("", d.frameNodeId)
         assertEquals(setOf("Catalog", "Orders", "Payments", "Offers"), d.node.map { it.label }.toSet())
         assertEquals(listOf("Dependency", "PackageImport", "PackageImport", "PackageMerge"), d.edge.map { it.shape }.sorted())
     }
@@ -62,6 +63,9 @@ class test_UmlDiagramRules {
     @Test
     fun composite_structure_diagram() {
         val d = run(DemoDiagrams.compositeStructureDiagram)
+        // the frame is the class: its port is drawn on the frame
+        assertEquals("class Car", d.frameHeading)
+        assertEquals("Car", d.frameNodeId)
         assertEquals(listOf("Car"), d.node.map { it.id })
         assertEquals(3, d.node[0].child.size)
         assertEquals(1, d.node[0].port.size)
@@ -85,9 +89,16 @@ class test_UmlDiagramRules {
     @Test
     fun activity_diagram() {
         val d = run(DemoDiagrams.activityDiagram)
+        assertEquals("act ProcessOrder", d.frameHeading)
+        assertEquals("ProcessOrder", d.frameNodeId)
         assertEquals(listOf("ProcessOrder"), d.node.map { it.id })
         assertEquals(2, d.node[0].child.size)
-        assertEquals(11, d.edge.size)
+        // the activity parameter nodes are on the border (ports), not inside
+        assertEquals(setOf("pOrder" to "ActivityParameterNode", "pParcel" to "ActivityParameterNode"), d.node[0].port.map { it.id to it.shape }.toSet())
+        assertEquals(13, d.edge.size)
+        val edges = d.edge.associateBy { it.id }
+        assertEquals("pOrder" to "placeOrder.order", edges["o1"]!!.let { it.sourceId to it.targetId })
+        assertEquals("ship.parcel" to "pParcel", edges["o2"]!!.let { it.sourceId to it.targetId })
     }
 
     @Test
@@ -112,8 +123,12 @@ class test_UmlDiagramRules {
     @Test
     fun state_machine_diagram() {
         val d = run(DemoDiagrams.stateMachineDiagram)
+        assertEquals("stm Door", d.frameHeading)
+        assertEquals("Door", d.frameNodeId)
         assertEquals(listOf("Door" to "StateMachine"), d.node.map { it.id to it.shape })
         val door = d.node[0]
+        // the entry point is on the border of the state machine, so on the frame
+        assertEquals(listOf("Door.service" to "EntryPoint"), door.port.map { it.id to it.shape })
         assertEquals(
             setOf("init" to "Initial", "Closed" to "State", "Opened" to "State", "Locked" to "State", "final" to "FinalState"),
             door.child.map { it.id to it.shape }.toSet()
@@ -124,7 +139,7 @@ class test_UmlDiagramRules {
         val locked = door.child.first { it.id == "Locked" }
         assertEquals(listOf("entry / lightOn", "exit / lightOff", "tick / blink"), locked.compartment.first { it.name == "internal" }.item)
         // the internal transition t5 is not an edge
-        assertEquals(setOf("t0", "t1", "t2", "t3", "t4", "t6", "t7", "t8", "t9", "t10"), d.edge.map { it.id }.toSet())
+        assertEquals(setOf("t0", "t1", "t2", "t3", "t4", "t6", "t7", "t8", "t9", "t10", "t11"), d.edge.map { it.id }.toSet())
         assertTrue(d.edge.all { it.shape == "Transition" })
         val labels = d.edge.associate { it.id to it.label }
         assertEquals("lock [keyPresent] / engageBolt", labels["t3"])

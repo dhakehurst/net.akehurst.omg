@@ -78,6 +78,9 @@ interface ShapeRegistry {
  * With [frame] true and a [Diagram.frameHeading], all nodes are put in one outer container node with id [FRAME_NODE_ID],
  * drawn as the diagram's frame ([FrameNodeView]) with the heading in its name tab, so the frame moves and zooms with
  * the diagram.
+ * When the diagram has a [Diagram.frameNodeId], that node is the frame (the frame node has its id, not [FRAME_NODE_ID]):
+ * its ports are on the frame's border and its children inside the frame, beside the other top level nodes; its own
+ * [ShapeRegistry.nodeContent] is not used. Without [frame], it is drawn as an ordinary node.
  */
 fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name, frame: Boolean = false): GraphLayoutCompoundGraphState {
     val framed = frame && frameHeading.isNotEmpty()
@@ -104,14 +107,21 @@ fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name, 
             node.child.forEach { addNode(g, it) }
         }
     }
+    // the node the frame stands for (its ports go on the frame, its children inside), if any
+    val frameNode = if (framed && frameNodeId.isNotEmpty()) {
+        node.firstOrNull { it.id == frameNodeId } ?: error("Diagram '$name': frameNodeId '$frameNodeId' is not a top level node")
+    } else null
+    val frameId = frameNode?.id ?: FRAME_NODE_ID
     if (framed) {
-        checkUnique(FRAME_NODE_ID)
-        root.nodes[FRAME_NODE_ID] = GraphLayoutCompoundNode(id = FRAME_NODE_ID)
-        graphOfNode[FRAME_NODE_ID] = root.id
-        val g = GraphLayoutCompoundGraph(id = FRAME_NODE_ID)
-        root.children[FRAME_NODE_ID] = g
+        checkUnique(frameId)
+        frameNode?.port?.flatMap { it.allNode }?.forEach { checkUnique(it.id) }
+        root.nodes[frameId] = GraphLayoutCompoundNode(id = frameId, ports = frameNode?.port?.map { it.toPort() } ?: emptyList())
+        graphOfNode[frameId] = root.id
+        frameNode?.port?.flatMap { it.allNode }?.forEach { graphOfNode[it.id] = root.id }
+        val g = GraphLayoutCompoundGraph(id = frameId)
+        root.children[frameId] = g
         parentOfGraph[g.id] = root.id
-        node.forEach { addNode(g, it) }
+        node.forEach { n -> if (n === frameNode) n.child.forEach { addNode(g, it) } else addNode(g, n) }
     } else {
         node.forEach { addNode(root, it) }
     }
@@ -153,15 +163,15 @@ fun Diagram.toCompoundGraphState(shapes: ShapeRegistry, stateId: String = name, 
     return GraphLayoutCompoundGraphState(id = stateId, routing = routing, root = root).also { state ->
         if (framed) {
             val heading = frameHeading
-            state.addNodeContent(FRAME_NODE_ID) { children -> FrameNodeView(heading, children = children) }
+            state.addNodeContent(frameId) { children -> FrameNodeView(heading, children = children) }
         }
-        allNode.forEach { n -> state.addNodeContent(n.id, shapes.nodeContent(n)) }
+        allNode.filter { it !== frameNode }.forEach { n -> state.addNodeContent(n.id, shapes.nodeContent(n)) }
         edge.forEach { e -> state.addEdgeContent(e.id, shapes.edgeContent(e)) }
         allNode.flatMap { it.port }.forEach { p -> shapes.portLabelContent(p)?.let { state.addPortLabelContent(p.id, it) } }
     }
 }
 
-/** The id of the frame node added by [toCompoundGraphState] when asked for a frame. */
+/** The id of the frame node added by [toCompoundGraphState] when asked for a frame, unless the diagram has a [Diagram.frameNodeId]. */
 const val FRAME_NODE_ID = "#frame"
 
 private fun Node.toPort(): GraphLayoutCompoundPort = GraphLayoutCompoundPort(id = id, ports = port.map { it.toPort() })

@@ -21,7 +21,10 @@ package net.akehurst.omg.uml.v2_5_1.diagrams
  * The agl-m2m transform from UML model elements to the generic diagram model.
  *
  * A diagram is made from a Package: its packaged elements become nodes, and the relationships found anywhere
- * below it become edges. The shape of each node and edge is chosen from the type of the UML element;
+ * below it become edges; its frame is 'pkg'. A diagram may also be made from a Classifier (e.g. a structured class,
+ * a state machine or an activity): the frame then stands for that classifier (UML 2.5.1 Annex A, e.g. 'class Car',
+ * 'stm Door', 'act ProcessOrder'; [net.akehurst.omg.diagram.Diagram.frameNodeId]), its ports, entry and exit points
+ * or activity parameter nodes are on the frame's border and its contents inside. The shape of each node and edge is chosen from the type of the UML element;
  * the shape names are those known by [net.akehurst.omg.uml.v2_5_1.diagrams.compose.UmlShapeRegistry].
  *
  * Notes on the agl-m2m expression language as it is now:
@@ -69,6 +72,41 @@ object UmlDiagramRules {
                     }
                     relate all RelationshipToEdge {
                         uml := p.ownedElement.map({it -> it})
+                            .transitiveClosure({it -> it.ownedElement.map({it -> it})})
+                            .filter({it -> (when { it is Constraint -> it.owner is Extend  else -> false }) or (it is Relationship) or (it is ActivityEdge) or (it is Connector) or (when { it is Transition -> (it.kindText == 'internal') == false  else -> false }) or (when { it is EnumerationLiteral -> false  it is InstanceSpecification -> it.classifier.map({it -> it}).first is Association  else -> false })})
+                        dgm := d_edges
+                    }
+                }
+            }
+
+            // a diagram of one classifier or behavior: the frame stands for it ('class Car', 'stm Door', 'act ProcessOrder'),
+            // so its border elements (ports, entry and exit points, activity parameter nodes) are drawn on the frame
+            top relation ClassifierToDiagram {
+                pivot n: String
+                domain uml c: Classifier { name == n }
+                domain dgm d: Diagram {
+                    name == n
+                    kind == 'UML'
+                    frameKind == (when {
+                        c is StateMachine -> 'stm'
+                        c is Activity -> 'act'
+                        c is Interaction -> 'sd'
+                        c is Component -> 'cmp'
+                        c is UseCase -> 'uc'
+                        else -> 'class'
+                    })
+                    frameName == n
+                    frameNodeId == c.diagramId
+                    node == d_nodes
+                    edge == d_edges
+                }
+                where {
+                    relate all ElementToNode {
+                        uml := List(c)
+                        dgm := d_nodes
+                    }
+                    relate all RelationshipToEdge {
+                        uml := c.ownedElement.map({it -> it})
                             .transitiveClosure({it -> it.ownedElement.map({it -> it})})
                             .filter({it -> (when { it is Constraint -> it.owner is Extend  else -> false }) or (it is Relationship) or (it is ActivityEdge) or (it is Connector) or (when { it is Transition -> (it.kindText == 'internal') == false  else -> false }) or (when { it is EnumerationLiteral -> false  it is InstanceSpecification -> it.classifier.map({it -> it}).first is Association  else -> false })})
                         dgm := d_edges
@@ -208,7 +246,7 @@ object UmlDiagramRules {
                             e is Package -> e.packagedElement.map({it -> it}).filter({it -> (it is Relationship) == false})
                             e is Activity -> (when {
                                 e.partition.isNotEmpty == true -> e.partition.map({it -> it})
-                                else -> e.node.map({it -> it})
+                                else -> e.node.map({it -> it}).filter({it -> (it is ActivityParameterNode) == false})
                             })
                             e is ActivityPartition -> e.node.map({it -> it})
                             e is UML.Deployments.Node -> e.nestedNode.map({it -> it})
@@ -227,6 +265,8 @@ object UmlDiagramRules {
                             // entry and exit points on the border
                             e is StateMachine -> e.connectionPoint.map({it -> it})
                             e is State -> e.connectionPoint.map({it -> it})
+                            // activity parameter nodes straddle the activity's border (an Activity is also an EncapsulatedClassifier)
+                            e is Activity -> e.node.map({it -> it}).filter({it -> it is ActivityParameterNode})
                             e is EncapsulatedClassifier -> e.ownedAttribute.filter({it -> it is Port})
                             // input pins then output pins: an input pin leads (via its action) to the output pins
                             e is Action -> List(e).transitiveClosure({it -> when {

@@ -170,10 +170,14 @@ model in XMI (`DemoDiagrams`):
 
 1. the XMI is read with `UmlXmiReader`;
 2. an agl-m2m transform from `uml-2_5_1-diagrams` maps the UML element to a generic model (`UmlToDiagram`):
-   - `UmlDiagramRules`: a package to a `Diagram` (a classifier that is the subject of use cases is drawn as the
+   - `UmlDiagramRules`: a package to a `Diagram` framed 'pkg', or a classifier (a structured class, a state machine,
+     an activity, ...) to a `Diagram` whose frame stands for it (`class Car`, `stm Door`, `act ProcessOrder`;
+     `Diagram.frameNodeId`), so its ports, entry and exit points or activity parameter nodes are drawn on the frame
+     (UML Annex A, 11.3.4, 14.2.4, 15.2.4); the composite structure, activity and state machine examples are drawn
+     this way (a classifier that is the subject of use cases is drawn as the
      subject rectangle holding the use cases whose first subject it is; an Extend's condition is a comment note
      anchored on its arrow, as in UML 18.1.4; a state machine shows its states, the regions only when there are more than one,
-     entry and exit points as border ports, internal transitions in the state's internal compartment; in an activity,
+     entry and exit points as border ports, activity parameter nodes as border ports of their activity, internal transitions in the state's internal compartment; in an activity,
      a CallBehaviorAction that calls an Interaction is drawn as a 'ref' frame, which makes an interaction overview);
    - `UmlSequenceRules`: an interaction to a `Ladder` (formal and fragment gates become `LadderGate`s; a found or lost
      message has an empty source or target; see the `Sequence gates` example);

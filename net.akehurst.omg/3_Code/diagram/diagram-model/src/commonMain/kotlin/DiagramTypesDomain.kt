@@ -72,6 +72,7 @@ object DiagramTypesDomain {
                 propertyOfWithBinding<Diagram, Any?>(setOf(CMP, VAR, STR), "kind", "String", accessor = { s: Diagram -> s.kind }, mutator = { s: Diagram, v: Any? -> s.kind = (v as? String) ?: "" })
                 propertyOfWithBinding<Diagram, Any?>(setOf(CMP, VAR, STR), "frameKind", "String", accessor = { s: Diagram -> s.frameKind }, mutator = { s: Diagram, v: Any? -> s.frameKind = (v as? String) ?: "" })
                 propertyOfWithBinding<Diagram, Any?>(setOf(CMP, VAR, STR), "frameName", "String", accessor = { s: Diagram -> s.frameName }, mutator = { s: Diagram, v: Any? -> s.frameName = (v as? String) ?: "" })
+                propertyOfWithBinding<Diagram, Any?>(setOf(CMP, VAR, STR), "frameNodeId", "String", accessor = { s: Diagram -> s.frameNodeId }, mutator = { s: Diagram, v: Any? -> s.frameNodeId = (v as? String) ?: "" })
                 propertyOfWithBinding<Diagram, Any?>(setOf(CMP, VAR, STR), "node", "List", accessor = { s: Diagram -> s.node }, mutator = { s: Diagram, v: Any? -> s.node = (v as? Collection<*>)?.filterIsInstance<Node>() ?: emptyList() }) { typeArgument("Node") }
                 propertyOfWithBinding<Diagram, Any?>(setOf(CMP, VAR, STR), "edge", "List", accessor = { s: Diagram -> s.edge }, mutator = { s: Diagram, v: Any? -> s.edge = (v as? Collection<*>)?.filterIsInstance<Edge>() ?: emptyList() }) { typeArgument("Edge") }
             }

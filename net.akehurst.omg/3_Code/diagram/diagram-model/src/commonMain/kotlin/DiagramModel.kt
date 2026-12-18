@@ -57,6 +57,16 @@ class Diagram : Framed {
     /** The kind of diagram, e.g. 'ClassDiagram'. Used to choose how to lay it out. */
     var kind: String = ""
 
+    /**
+     * The id of the top level node that the frame stands for, or empty when the frame stands for no node.
+     * UML 2.5.1 Annex A: the frame may be the element the diagram shows, e.g. "class Car" for a composite structure
+     * diagram, "stm Door" or "act ProcessOrder"; that element's border elements (ports, entry and exit points,
+     * activity parameter nodes) are then drawn on the frame (UML 11.3.4, 14.2.4, 15.2.4).
+     * When the diagram is drawn in a frame, that node is drawn as the frame: its children inside the frame,
+     * its ports on the frame's border. Drawn without a frame, it is an ordinary node.
+     */
+    var frameNodeId: String = ""
+
     /** The top level nodes. Nested nodes are in [Node.child]. */
     var node: List<Node> = emptyList()
 
@@ -69,7 +79,8 @@ class Diagram : Framed {
     /**
      * Keeps only the nodes whose id is in [ids], and the edges between them (or their ports).
      * A kept node keeps its ports and its kept children; a kept node inside a node that is not kept moves up to the
-     * nearest kept container (or the top level). Returns this diagram, changed.
+     * nearest kept container (or the top level). When the [frameNodeId] node is not kept, the frame stands for no node.
+     * Returns this diagram, changed.
      */
     fun showOnly(ids: Set<String>): Diagram {
         fun keep(nodes: List<Node>): List<Node> = nodes.flatMap { n ->
@@ -80,6 +91,7 @@ class Diagram : Framed {
             }
         }
         node = keep(node)
+        if (node.none { it.id == frameNodeId }) frameNodeId = ""
         edge = edgesWithEnds(allNode.map { it.id }.toSet()).first
         return this
     }

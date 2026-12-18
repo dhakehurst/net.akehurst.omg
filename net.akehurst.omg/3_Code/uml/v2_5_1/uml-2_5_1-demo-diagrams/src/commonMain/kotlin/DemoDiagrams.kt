@@ -174,7 +174,7 @@ $TAIL""")
   </uml:Model>
 $TAIL""")
 
-    val compositeStructureDiagram = Example("Composite structure", "carStructure", """$HEAD
+    val compositeStructureDiagram = Example("Composite structure", "Car", """$HEAD
   <uml:Model xmi:id="m" name="Demo">
     <packagedElement xmi:type="uml:Package" xmi:id="parts" name="Parts">
       <packagedElement xmi:type="uml:Class" xmi:id="Engine" name="Engine"/>
@@ -251,18 +251,26 @@ $TAIL""")
   </uml:Model>
 $TAIL""")
 
-    val activityDiagram = Example("Activity", "ordering", """$HEAD
+    val activityDiagram = Example("Activity", "ProcessOrder", """$HEAD
   <uml:Model xmi:id="m" name="Demo">
     <packagedElement xmi:type="uml:Package" xmi:id="ordering" name="Ordering">
       <packagedElement xmi:type="uml:Activity" xmi:id="ProcessOrder" name="ProcessOrder" partition="customer shop">
+        <ownedParameter xmi:type="uml:Parameter" xmi:id="ProcessOrder.order" name="order" direction="in"/>
+        <ownedParameter xmi:type="uml:Parameter" xmi:id="ProcessOrder.parcel" name="parcel" direction="out"/>
         <group xmi:type="uml:ActivityPartition" xmi:id="customer" name="Customer" node="start placeOrder pay"/>
         <group xmi:type="uml:ActivityPartition" xmi:id="shop" name="Shop" node="check ok fork ship invoice join done"/>
         <node xmi:type="uml:InitialNode" xmi:id="start" name="start" inPartition="customer"/>
-        <node xmi:type="uml:OpaqueAction" xmi:id="placeOrder" name="place order" inPartition="customer"/>
+        <node xmi:type="uml:ActivityParameterNode" xmi:id="pOrder" name="order" parameter="ProcessOrder.order"/>
+        <node xmi:type="uml:ActivityParameterNode" xmi:id="pParcel" name="parcel" parameter="ProcessOrder.parcel"/>
+        <node xmi:type="uml:OpaqueAction" xmi:id="placeOrder" name="place order" inPartition="customer">
+          <inputValue xmi:type="uml:InputPin" xmi:id="placeOrder.order" name="order"/>
+        </node>
         <node xmi:type="uml:OpaqueAction" xmi:id="check" name="check stock" inPartition="shop"/>
         <node xmi:type="uml:DecisionNode" xmi:id="ok" name="in stock?" inPartition="shop"/>
         <node xmi:type="uml:ForkNode" xmi:id="fork" name="fork" inPartition="shop"/>
-        <node xmi:type="uml:OpaqueAction" xmi:id="ship" name="ship" inPartition="shop"/>
+        <node xmi:type="uml:OpaqueAction" xmi:id="ship" name="ship" inPartition="shop">
+          <outputValue xmi:type="uml:OutputPin" xmi:id="ship.parcel" name="parcel"/>
+        </node>
         <node xmi:type="uml:OpaqueAction" xmi:id="invoice" name="send invoice" inPartition="shop"/>
         <node xmi:type="uml:AcceptEventAction" xmi:id="pay" name="payment received" inPartition="customer"/>
         <node xmi:type="uml:JoinNode" xmi:id="join" name="join" inPartition="shop"/>
@@ -282,6 +290,8 @@ $TAIL""")
         <edge xmi:type="uml:ControlFlow" xmi:id="f9" source="ship" target="join"/>
         <edge xmi:type="uml:ControlFlow" xmi:id="f10" source="pay" target="join"/>
         <edge xmi:type="uml:ControlFlow" xmi:id="f11" source="join" target="done"/>
+        <edge xmi:type="uml:ObjectFlow" xmi:id="o1" source="pOrder" target="placeOrder.order"/>
+        <edge xmi:type="uml:ObjectFlow" xmi:id="o2" source="ship.parcel" target="pParcel"/>
       </packagedElement>
     </packagedElement>
   </uml:Model>
@@ -329,7 +339,7 @@ $TAIL""")
 $TAIL""")
 
     /** A state machine diagram: initial, simple and composite states, internal behaviors, triggers, guard, effect, final state. */
-    val stateMachineDiagram = Example("State machine", "doors", """$HEAD
+    val stateMachineDiagram = Example("State machine", "Door", """$HEAD
   <uml:Model xmi:id="m" name="Demo">
     <packagedElement xmi:type="uml:Package" xmi:id="events" name="Events">
       <packagedElement xmi:type="uml:Signal" xmi:id="sOpen" name="open"/>
@@ -352,6 +362,7 @@ $TAIL""")
     </packagedElement>
     <packagedElement xmi:type="uml:Package" xmi:id="doors" name="Doors">
       <packagedElement xmi:type="uml:StateMachine" xmi:id="Door" name="Door">
+        <connectionPoint xmi:type="uml:Pseudostate" xmi:id="Door.service" name="afterService" kind="entryPoint"/>
         <region xmi:type="uml:Region" xmi:id="Door.r" name="main">
           <subvertex xmi:type="uml:Pseudostate" xmi:id="init" kind="initial"/>
           <subvertex xmi:type="uml:State" xmi:id="Closed" name="Closed"/>
@@ -403,6 +414,7 @@ $TAIL""")
             <effect xmi:type="uml:OpaqueBehavior" xmi:id="t5.ef" name="blink"/>
           </transition>
           <transition xmi:type="uml:Transition" xmi:id="t10" source="Opened.stuck" target="Locked"/>
+          <transition xmi:type="uml:Transition" xmi:id="t11" source="Door.service" target="Locked"/>
           <transition xmi:type="uml:Transition" xmi:id="t8" source="Closed" target="final">
             <trigger xmi:type="uml:Trigger" xmi:id="t8.tr" event="eRemove"/>
           </transition>

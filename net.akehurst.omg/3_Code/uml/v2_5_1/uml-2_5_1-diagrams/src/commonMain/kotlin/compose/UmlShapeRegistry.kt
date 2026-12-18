@@ -75,6 +75,8 @@ object UmlShapeRegistry : ShapeRegistry {
     )
 
     override fun portLabelContent(port: Node): (@Composable () -> Unit)? {
+        // an activity parameter node shows its name inside its rectangle
+        if (port.shape == "ActivityParameterNode") return null
         val text = CompositeStructureDiagram.portLabel(port.label, isBehavior = "behavior" in port.option)
         return if (text.isEmpty()) null else { -> DiagramText(text, textAlign = TextAlign.Start) }
     }
@@ -147,7 +149,8 @@ object UmlShapeRegistry : ShapeRegistry {
             "CentralBufferNode" -> { _ -> ActivityDiagram.CentralBufferNodeView(label) }
             "DataStoreNode" -> { _ -> ActivityDiagram.DataStoreNodeView(label) }
             "ActivityParameterNode" -> { _ -> ActivityDiagram.ActivityParameterNode(label) }
-            "Pin" -> { _ -> ActivityDiagram.PinView(label) }
+            // the name is drawn beside the pin as its port label (portLabelContent)
+            "Pin" -> { _ -> ActivityDiagram.PinView() }
             "ActivityPartition" -> { children -> ActivityDiagram.ActivityPartitionView(label, children = children) }
 
             "Actor" -> { _ -> UseCaseDiagram.ActorView(label, kw) }
