@@ -27,7 +27,10 @@ package net.akehurst.omg.sysml.v2_0.diagrams
  * - the successions and flows owned by the subject or by any action inside it are edges: a succession is a dashed
  *   line with an open arrow, a flow a solid line with a filled arrow, a succession flow a dashed line with a filled
  *   arrow. An end given by a feature chain (e.g. `generate.power`) is drawn at the last feature of the chain.
- * Only owned features are shown. Ends that refer to library features, such as `start` and `done`, are not drawn.
+ * - the `start` and `done` of an action (features it inherits from the library, see [SysmlStartDone]) are drawn
+ *   inside it as a start node (a filled circle) and a done node (a bull's eye), once each, when its successions
+ *   refer to them, e.g. `first start then generate;` or `then done;`.
+ * Only owned features are shown, besides `start` and `done`.
  * The shape names are those known by [net.akehurst.omg.sysml.v2_0.diagrams.compose.SysmlShapeRegistry].
  */
 object SysmlActionFlowViewRules {
@@ -68,20 +71,24 @@ object SysmlActionFlowViewRules {
 
             relation ActionToNode {
                 pivot en: String
-                domain sysml e: Type { diagramId == en }
+                domain sysml e: Type { flowNodeId == en }
                 domain dgm n: Node {
                     id == en
                     label == (when {
+                        (e.startDoneKind == '') == false -> ''
                         e is ControlNode -> ''
                         e is Feature -> e.name + e.typeText
                         else -> e.name
                     })
                     keyword == (when {
+                        (e.startDoneKind == '') == false -> List()
                         e is ControlNode -> List()
                         (e is Definition) or (e is Usage) -> List(e.keywordText)
                         else -> List()
                     })
                     shape == (when {
+                        e.startDoneKind == 'start' -> 'Start'
+                        e.startDoneKind == 'done' -> 'Done'
                         (e is ForkNode) or (e is JoinNode) -> 'ForkJoin'
                         (e is DecisionNode) or (e is MergeNode) -> 'DecisionMerge'
                         e is Definition -> 'Definition'
@@ -92,7 +99,7 @@ object SysmlActionFlowViewRules {
                 }
                 where {
                     relate all ActionToNode {
-                        sysml := e.ownedFeature.filter({it -> (it is ActionUsage) and ((it is Connector) == false)})
+                        sysml := e.flowNodes
                         dgm := n_children
                     }
                     relate all ParameterToPort {
@@ -122,8 +129,8 @@ object SysmlActionFlowViewRules {
                         c is SuccessionAsUsage -> 'Succession'
                         else -> 'Connector'
                     })
-                    sourceId == c.sourceFeature.featureTarget.diagramId
-                    targetId == c.targetFeature.map({it -> it.featureTarget.diagramId}).first
+                    sourceId == c.sourceEndId
+                    targetId == c.targetEndId
                     label == c.name
                 }
             }
