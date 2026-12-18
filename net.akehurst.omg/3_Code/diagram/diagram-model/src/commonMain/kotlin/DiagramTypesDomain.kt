@@ -301,7 +301,7 @@ object DiagramTypesDomain {
                 supertypes("Block")
                 constructor_ { execution { ChartBlock() } }
                 // a reference: the table is usually also shown in a TableBlock
-                propertyOfWithBinding<ChartBlock, Any?>(setOf(REF, VAR, STR), "table", "Table", accessor = { s: ChartBlock -> s.table }, mutator = { s: ChartBlock, v: Any? -> if (v is Table) s.table = v })
+                propertyOfWithBinding<ChartBlock, Any?>(setOf(VAR, STR), "table", "Table", accessor = { s: ChartBlock -> s.table }, mutator = { s: ChartBlock, v: Any? -> if (v is Table) s.table = v })
                 propertyOfWithBinding<ChartBlock, Any?>(setOf(CMP, VAR, STR), "kind", "ChartKind", accessor = { s: ChartBlock -> s.kind }, mutator = { s: ChartBlock, v: Any? -> s.kind = toEnum<ChartKind>(v) ?: ChartKind.BAR })
                 propertyOfWithBinding<ChartBlock, Any?>(setOf(CMP, VAR, STR), "categoryColumn", "Integer", accessor = { s: ChartBlock -> s.categoryColumn.toLong() }, mutator = { s: ChartBlock, v: Any? -> s.categoryColumn = (v as? Number)?.toInt() ?: 0 })
                 propertyOfWithBinding<ChartBlock, Any?>(setOf(CMP, VAR, STR), "valueColumn", "List", accessor = { s: ChartBlock -> s.valueColumn.map { it.toLong() } }, mutator = { s: ChartBlock, v: Any? -> s.valueColumn = (v as? Collection<*>)?.filterIsInstance<Number>()?.map { it.toInt() } ?: emptyList() }) { typeArgument("Integer") }

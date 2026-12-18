@@ -25,7 +25,7 @@ object SimpleMof {
         namespace("net.akehurst.omg.mof.gen.simple") {
             data("MofModel", implementation = MofModel::class) {
                 constructor_ {
-                    parameter(setOf(REF, VAL), "name", "String", accessor = MofModel::name)
+                    parameter(setOf(VAL), "name", "String", accessor = MofModel::name)
                 }
                 propertyOfWithBinding(setOf(CMP, VAL), "subPackages", "List", accessor = MofModel::subPackages) { typeArgument("MofPackage") }
                 propertyOfWithBinding(setOf(CMP, VAL), "packageList", "List", accessor = MofModel::packageList) { typeArgument("MofPackage") }
@@ -60,7 +60,7 @@ object SimpleMof {
                     parameter(setOf(CMP, VAL), "packageImport", "List", accessor = MofPackage::packageImport) {
                         typeArgument("String")
                     }
-                    parameter(setOf(REF, VAL), "parentPackage", "MofPackage", true, accessor = MofPackage::parentPackage)
+                    parameter(setOf(VAL), "parentPackage", "MofPackage", true, accessor = MofPackage::parentPackage)
                 }
                 propertyOf(setOf(DER), "qualifiedName", "String")
                 propertyOf(setOf(DER), "allImport", "List") { typeArgument("String") }
@@ -124,7 +124,7 @@ object SimpleMof {
                     parameter(setOf(CMP, VAL), "operations", "List", accessor = MofClass::operations) {
                         typeArgument("MofOperation")
                     }
-                    parameter(setOf(REF, VAL), "parentPackage", "MofPackage", true, accessor = MofClass::parentPackage) {}
+                    parameter(setOf(VAL), "parentPackage", "MofPackage", true, accessor = MofClass::parentPackage) {}
                 }
 
                 propertyOfWithBinding(setOf(DER), "allNormalisedOwnedAttribute", "List", accessor = MofClass::allNormalisedOwnedAttribute) {
@@ -173,16 +173,16 @@ object SimpleMof {
                 }
             }
             data("MofUnionImpl") {
-                propertyOf(setOf(VAL, REF), "union", "MofProperty")
-                propertyOf(setOf(VAL, REF), "subsetters", "List") { typeArgument("MofProperty") }
+                propertyOf(setOf(VAL), "union", "MofProperty")
+                propertyOf(setOf(VAL), "subsetters", "List") { typeArgument("MofProperty") }
             }
             data("MofReflectiveFeature") {
-                propertyOf(setOf(VAL, REF), "name", "String")
-                propertyOf(setOf(VAL, REF), "property", "MofProperty")
+                propertyOf(setOf(VAL), "name", "String")
+                propertyOf(setOf(VAL), "property", "MofProperty")
             }
             data("MofAttributeBridging") {
-                propertyOf(setOf(VAL, REF), "original", "MofProperty")
-                propertyOf(setOf(VAL, REF), "redefinedBy", "List") { typeArgument("MofProperty") }
+                propertyOf(setOf(VAL), "original", "MofProperty")
+                propertyOf(setOf(VAL), "redefinedBy", "List") { typeArgument("MofProperty") }
             }
             data("MofProperty", implementation = MofProperty::class) {
                 constructor_ {
@@ -278,7 +278,7 @@ object SimpleMof {
                 constructor_ {
                     parameter(setOf(CMP, VAL), "name", "String", accessor = MofAssociation::name)
                     parameter(setOf(CMP, VAL), "xmiId", "String", accessor = MofAssociation::xmiId)
-                    parameter(setOf(REF, VAL), "memberEnds", "List", accessor = MofAssociation::memberEnds) { typeArgument("MofProperty") }
+                    parameter(setOf(VAL), "memberEnds", "List", accessor = MofAssociation::memberEnds) { typeArgument("MofProperty") }
                 }
             }
             enum("MofAggregationKind", listOf("NONE", "SHARED", "COMPOSITE"), implementation = MofAggregationKind::class, literalImplementation = mapOf("SHARED" to "reference", "COMPOSITE" to "composite"))

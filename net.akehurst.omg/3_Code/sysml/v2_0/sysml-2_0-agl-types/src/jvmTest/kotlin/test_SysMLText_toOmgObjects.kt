@@ -16,6 +16,7 @@
 
 package net.akehurst.omg.sysml.v2_0.agl.types
 
+import net.akehurst.language.api.processor.ResolvedReferenceHandling
 import net.akehurst.language.agl.Agl
 import net.akehurst.language.agl.processor.ProcessResultDefault
 import net.akehurst.language.agl.processor.contextFromGrammarAndTypesDomain
@@ -93,7 +94,7 @@ class test_SysMLText_toOmgObjects {
 
     private fun process(text: String): Pair<List<Any>, String> {
         saIssues.clear()
-        val result = processor.process(text, Agl.options { semanticAnalysis { sentenceContext(contextAsmSimple()) } })
+        val result = processor.process(text, Agl.options { semanticAnalysis { sentenceContext(contextAsmSimple()); resolvedReferenceHandling(ResolvedReferenceHandling.SKIP_RESOLVED_IN_OBJECTS) } })
         return Pair(result.asm?.root ?: emptyList(), (result.allIssues.all + saIssues.all).joinToString("\n"))
     }
 

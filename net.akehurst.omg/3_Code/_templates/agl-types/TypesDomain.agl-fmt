@@ -64,9 +64,9 @@ format PropertyMutator(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAG
     }
 }
 
-// a single stored reference property is read as its Reference: AGL reads it as its resolved object (\$nothing while unset or
-// unresolved, where the Kotlin property would throw), and its reference resolver sets the resolved object.
-// A collection property is read as its objects: AGL does not (yet) read a collection of References as their resolved objects.
+// a stored reference property ('ref') is read as its Reference (a collection of References for a collection property):
+// AGL reads x.p as the resolved object(s) (\$nothing while unset or unresolved, where the Kotlin property would throw),
+// x.&p as the Reference(s), and its reference resolver sets the resolved objects.
 format PropertyAccessor(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
         owner := parentType.validName
@@ -92,7 +92,7 @@ format Property(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List
             "
             else -> "
                 propertyOfWithBinding<$owner, Any?>(${$self via PropertyChr}, \"$nameInXmi\", \"$colTypeName\", false,
-                    accessor = { s: $owner -> s.$validName }, mutator = ${$self via PropertyMutator}) { typeArgument(\"$tName\") }
+                    accessor = ${$self via PropertyAccessor}, mutator = ${$self via PropertyMutator}) { typeArgument(\"$tName\") }
             "
         }
     }
@@ -254,7 +254,7 @@ format ApiPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE
           data(\"$name\", implementation = ${validName}::class) {
             $[superTypes sep $EOL via Supertype]
             constructor_ {
-              parameter(setOf(REF, VAL), \"_identity\", \"Any\", false, accessor = ${validName}::_identity)
+              parameter(setOf(VAL), \"_identity\", \"Any\", false, accessor = ${validName}::_identity)
               execution { args -> factory.${parentPackage.qualifiedName}.${validName}_construct(uniqueIdentity(\"${parentPackage.qualifiedName}.${name}\", args[0] ?: error(\"${name} needs an identity\"))) }
             }
             constructor_ {
