@@ -71,7 +71,30 @@ class Table : Framed {
 
     /** The columns, in order. */
     var column: List<TableColumn> = emptyList()
+
+    /** The rows in the order the transform made them; views show [shownRow]. */
     var row: List<TableRow> = emptyList()
+
+    /**
+     * The column whose values give the order of the rows in every view of this table (table view, chart, ...), or null
+     * to show the rows in the order of [row]. An agl-m2m relation makes one row per source object but cannot sort, so the
+     * transform sets the order here. Rows without a value in this column come last (see [shownRow]).
+     */
+    var sortColumn: Int? = null
+
+    /** When true, [sortColumn] orders the rows from the largest value down; rows without a value still come last. */
+    var sortDescending: Boolean = false
+
+    /**
+     * The rows in the order to show them: by [sortColumn] (see [rowsSortedBy], rows without a value last) when it is a
+     * column of this table, else in the order of [row]. Every view of the table, including charts, shows these rows.
+     */
+    val shownRow: List<TableRow>
+        get() = when (val c = sortColumn) {
+            null -> row
+            !in column.indices -> row
+            else -> rowsSortedBy(c, ascending = !sortDescending, noValueLast = true)
+        }
 
     /** The value of column [col] of [row]; null when the row has no value there. */
     fun value(row: TableRow, col: Int): Any? = row.cell.getOrNull(col)
@@ -90,11 +113,23 @@ class Table : Framed {
         }
     }
 
-    /** The rows ordered by the values of column [col] (see [TableCellFormat.compare]). */
-    fun rowsSortedBy(col: Int, ascending: Boolean = true): List<TableRow> {
+    /**
+     * The rows ordered by the values of column [col] (see [TableCellFormat.compare]); rows with equal values keep their
+     * order. Rows without a value come first when [ascending] (last when not), unless [noValueLast]: then they come last
+     * either way.
+     */
+    fun rowsSortedBy(col: Int, ascending: Boolean = true, noValueLast: Boolean = false): List<TableRow> {
         val kind = column.getOrNull(col)?.kind ?: ColumnKind.TEXT
         val cmp = Comparator<TableRow> { a, b -> TableCellFormat.compare(value(a, col), value(b, col), kind) }
-        return row.sortedWith(if (ascending) cmp else cmp.reversed())
+        val directed = if (ascending) cmp else cmp.reversed()
+        return when {
+            noValueLast -> {
+                val (withValue, without) = row.partition { value(it, col) != null }
+                withValue.sortedWith(directed) + without
+            }
+
+            else -> row.sortedWith(directed)
+        }
     }
 }
 

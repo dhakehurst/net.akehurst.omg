@@ -175,6 +175,27 @@ class test_TableModelView {
     }
 
     @Test
+    fun the_rows_are_shown_in_the_order_of_the_tables_sort_column() {
+        for (lazy in listOf(false, true)) {
+            val t = table(4).also {
+                it.row[2].cell = listOf("no pages", null, 1.0)
+                it.sortColumn = 1
+                it.sortDescending = true
+            }
+            val order = mutableListOf<String>()
+            ImageComposeScene(400, 300, Density(1f)) {
+                MaterialTheme {
+                    TableModelView(t, modifier = if (lazy) Modifier.fillMaxSize() else Modifier, lazy = lazy) { r, c, text ->
+                        if (c == 0) order.add(r.id)
+                        Text(text)
+                    }
+                }
+            }.use { it.render() }
+            assertEquals(listOf("b3", "b1", "b0", "b2"), order.distinct(), "lazy=$lazy: by pages, largest first, no value last")
+        }
+    }
+
+    @Test
     fun a_table_that_is_not_lazy_composes_every_row() {
         val t = table(200)
         val composed = mutableSetOf<String>()

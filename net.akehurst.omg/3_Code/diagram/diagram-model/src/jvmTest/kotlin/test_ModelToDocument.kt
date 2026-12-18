@@ -240,6 +240,97 @@ class test_ModelToDocument {
         assertEquals(listOf("Kotlin", "Models", "Parsing"), diagram.node.map { it.id })
     }
 
+    private val sortedTransform = """
+        namespace test.documents
+        transform LibraryToSortedDocument(src: Lib, dgm: Diagram) {
+            import-types test.lib
+            import-types net.akehurst.omg.diagram
+
+            top relation LibraryToDocument {
+                pivot n: String
+                domain src l: Library { name == n  book == l_books }
+                domain dgm d: Document {
+                    title == n
+                    sortSections == true
+                    block == [
+                        TableOfContents { },
+                        Section {
+                            title == 'Books by date'
+                            sortKey == '0'
+                            sortSections == true
+                            block == d_sections
+                        },
+                        Section { title == 'Table'  sortKey == '1'  block == [ TableBlock { table == tb } ] }
+                    ]
+                }
+                where {
+                    relate all BookToSection { src := l_books  dgm := d_sections }
+                    relate LibraryToTable { src := l  dgm := tb }
+                }
+            }
+
+            relation BookToSection {
+                domain src b: Book { }
+                domain dgm s: Section {
+                    id == b.diagramId
+                    title == b.name
+                    sortKey == b.published
+                    block == [ Paragraph { run == List('Published ', TextRun(text := b.published) { style := Set('ITALIC') }) } ]
+                }
+            }
+
+            relation LibraryToTable {
+                domain src l: Library { book == l_books }
+                domain dgm t: Table {
+                    name == l.name
+                    column == List('Title', TableColumn(name := 'Pages', kind := 'INTEGER'.toEnum<ColumnKind>()) {})
+                    row == t_rows
+                    sortColumn == 1
+                    sortDescending == true
+                }
+                where {
+                    relate all BookToRow { src := l_books  dgm := t_rows }
+                }
+            }
+
+            relation BookToRow {
+                domain src b: Book { }
+                domain dgm r: TableRow { id == b.diagramId  cell == List(b.name, b.pages) }
+            }
+        }
+    """.trimIndent()
+
+    @Test
+    fun a_transform_sorts_the_table_rows_and_the_sections() {
+        val res = m2d().transform(sortedTransform, listOf(library), idOf)
+        println("sorted m2m issues: ${res.issues}")
+        assertEquals(1, res.documents.size, res.issues.toString())
+        val d = res.documents[0]
+
+        val table = d.allBlock.filterIsInstance<TableBlock>().single().table
+        assertEquals(1, table.sortColumn)
+        assertTrue(table.sortDescending)
+        assertEquals(listOf("Kotlin", "Models", "Parsing"), table.row.map { it.id }, "as the relation made them")
+        assertEquals(listOf("Parsing", "Kotlin", "Models"), table.shownRow.map { it.id }, "by pages, largest first")
+
+        assertEquals(listOf("Kotlin", "Models", "Parsing"), (d.block[1] as Section).block.map { (it as Section).title }, "as the relation made them")
+        assertEquals(
+            listOf("1 Books by date", "1.1 Models", "1.2 Parsing", "1.3 Kotlin", "2 Table"),
+            d.sectionNumbers().map { (s, n) -> "$n ${s.title}" }
+        )
+        assertEquals(listOf("Books by date", "Models", "Parsing", "Kotlin", "Table"), d.sectionOutline().map { it.first.title })
+        val models = d.allBlock.filterIsInstance<Section>().first { it.id == "Models" }
+        assertEquals("2019-11-20", models.sortKey)
+        assertEquals("Published 2019-11-20", (models.block[0] as Paragraph).text)
+        assertEquals(setOf(TextStyle.ITALIC), (models.block[0] as Paragraph).run[1].style)
+
+        // the order survives serialisation
+        val json = DiagramModelJson.default
+        val copy = json.decodeFromString(Document.serializer(), json.encodeToString(Document.serializer(), d))
+        assertEquals(d.sectionNumbers().map { (s, n) -> "$n ${s.title}" }, copy.sectionNumbers().map { (s, n) -> "$n ${s.title}" })
+        assertEquals(listOf("Parsing", "Kotlin", "Models"), copy.allBlock.filterIsInstance<TableBlock>().single().table.shownRow.map { it.id })
+    }
+
     private val xyChartTransform = """
         namespace test.documents
         transform LibraryToXyChart(src: Lib, dgm: Diagram) {

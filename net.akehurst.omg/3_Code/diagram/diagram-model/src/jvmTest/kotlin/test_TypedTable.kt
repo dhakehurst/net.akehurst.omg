@@ -79,6 +79,36 @@ class test_TypedTable {
     }
 
     @Test
+    fun without_a_sort_column_the_rows_are_shown_as_made() {
+        assertEquals(listOf("a", "b", "c"), table.shownRow.map { it.id })
+        val t = Table().apply { column = table.column; row = table.row; sortColumn = 99 }
+        assertEquals(listOf("a", "b", "c"), t.shownRow.map { it.id }, "a sort column that is not a column is ignored")
+    }
+
+    @Test
+    fun a_sort_column_orders_the_shown_rows_with_no_value_last() {
+        val t = Table().apply { column = table.column; row = table.row + row("d", "delta", 1L, 1.0, LocalDate(2027, 1, 1), true) }
+        t.sortColumn = 1
+        assertEquals(listOf("d", "b", "a", "c"), t.shownRow.map { it.id }, "ascending, 'c' has no value")
+        t.sortDescending = true
+        assertEquals(listOf("a", "b", "d", "c"), t.shownRow.map { it.id }, "descending, 'c' still last")
+        t.sortColumn = 3
+        t.sortDescending = false
+        assertEquals(listOf("b", "a", "d", "c"), t.shownRow.map { it.id }, "by date")
+        assertEquals(listOf("a", "b", "c", "d"), t.row.map { it.id }, "the rows as made are unchanged")
+    }
+
+    @Test
+    fun rows_with_equal_values_keep_their_order() {
+        val t = Table().apply {
+            column = listOf(TableColumn("Name"), TableColumn("Group", ColumnKind.INTEGER))
+            row = listOf(row("x", "x", 2L), row("y", "y", 1L), row("z", "z", 2L), row("w", "w", 1L))
+            sortColumn = 1
+        }
+        assertEquals(listOf("y", "w", "x", "z"), t.shownRow.map { it.id })
+    }
+
+    @Test
     fun numeric_columns_are_right_aligned() {
         assertEquals(listOf(false, true, true, false, false), table.column.map { it.kind.isNumeric })
     }

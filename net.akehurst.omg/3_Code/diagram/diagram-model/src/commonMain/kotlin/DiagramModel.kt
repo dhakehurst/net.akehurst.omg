@@ -136,6 +136,13 @@ class Diagram : Framed {
     }
 
     /**
+     * The ids that more than one node, port or edge of this diagram has, with how many have each. A diagram can only be
+     * drawn when this is empty. Edges made without an id with the same ends and label (see [Edge.derivedId]) show here.
+     */
+    fun duplicateIds(): Map<String, Int> =
+        (allNode.map { it.id } + edge.map { it.id }).groupingBy { it }.eachCount().filterValues { it > 1 }
+
+    /**
      * Splits [edge] into the edges whose ends are all present and the others. An end is present when it is one of
      * [nodeIds] (nodes and ports), or another present edge: an edge may end on an edge, e.g. a comment anchored to a
      * relationship.
@@ -158,8 +165,15 @@ class Diagram : Framed {
 @Serializable
 @SerialName("DiagramElement")
 abstract class DiagramElement {
-    /** Unique within the diagram; also used as the layout id. */
+    /**
+     * Unique within the diagram; also used as the layout id. When none is set (empty), the element's [derivedId], if
+     * it has one, e.g. an [Edge]'s.
+     */
     var id: String = ""
+        get() = field.ifEmpty { derivedId() }
+
+    /** The id of this element when none is set; empty by default. */
+    protected open fun derivedId(): String = ""
 
     /** Name of the shape that draws this element, looked up in a [ShapeRegistry]. */
     var shape: String = ""
@@ -203,10 +217,19 @@ class Compartment {
 
 /**
  * An edge: a line from the node [sourceId] to the node [targetId], with optional decorations and texts at each end.
+ * An edge made without an [id] gets one from its ends and [label] (see [derivedId]), so that a transform that knows only
+ * the two ends and the name of the link need not invent one. Two such edges with the same ends and label get the same
+ * id: that is reported (see [Diagram.duplicateIds]), not merged.
  */
 @Serializable
 @SerialName("Edge")
 class Edge : DiagramElement() {
+    /** `<sourceId>-<label>-><targetId>`, or `<sourceId>-><targetId>` when there is no label. */
+    override fun derivedId(): String = when {
+        label.isEmpty() -> "$sourceId->$targetId"
+        else -> "$sourceId-$label->$targetId"
+    }
+
     /** [Node.id] of the source node (or port). */
     var sourceId: String = ""
 

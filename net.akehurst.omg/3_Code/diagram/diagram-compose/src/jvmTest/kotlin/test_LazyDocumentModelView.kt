@@ -163,4 +163,20 @@ class test_LazyDocumentModelView {
         }.use { it.render() }
         assertEquals(30, charts.size)
     }
+
+    @Test
+    fun sorted_sections_are_listed_and_numbered_in_their_sort_order() {
+        fun sec(title: String, key: String) = Section().also { it.id = title; it.title = title; it.sortKey = key; it.block = listOf(para("$title.p", title)) }
+        val doc = Document().apply {
+            title = "Sorted"
+            sortSections = true
+            block = listOf(sec("C", "3"), TableOfContents(), sec("A", "1"), sec("B", "2"))
+        }
+        val items = DocumentLazyItems(doc)
+        assertEquals(listOf("A", "B", "C"), items.items.filterIsInstance<DocumentLazyItem.Heading>().map { it.section.title })
+        assertEquals(listOf("1 A", "2 B", "3 C"), doc.sectionNumbers().map { (s, n) -> "$n ${s.title}" })
+        val toc = items.items.indexOfFirst { it is DocumentLazyItem.Content && it.block is TableOfContents }
+        val firstHeading = items.items.indexOfFirst { it is DocumentLazyItem.Heading }
+        assertTrue(toc in 0 until firstHeading, "other blocks come before the sections")
+    }
 }

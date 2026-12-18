@@ -43,6 +43,51 @@ class test_DocumentModel {
         )
     }
 
+    private fun keyed(title: String, key: String?, vararg block: Block) = section(title, *block).also { it.sortKey = key }
+
+    @Test
+    fun sections_are_not_sorted_unless_the_holder_says_so() {
+        val d = Document().apply { block = listOf(keyed("B", "2"), keyed("A", "1")) }
+        assertEquals(listOf("1 B", "2 A"), d.sectionNumbers().map { (s, n) -> "$n ${s.title}" })
+    }
+
+    @Test
+    fun sorted_sections_are_shown_numbered_and_outlined_by_sort_key_then_title() {
+        val intro = Paragraph().also { it.text = "intro" }
+        val toc = TableOfContents()
+        val inner = keyed("Inner", "b",
+            keyed("z", "2"),
+            Paragraph().also { it.text = "p" },
+            keyed("y", "1"),
+            keyed("x", "1"),
+        ).also { it.sortSections = true }
+        val d = Document().apply {
+            sortSections = true
+            block = listOf(
+                keyed("No key", null),
+                intro,
+                inner,
+                keyed("First", "a"),
+                toc,
+            )
+        }
+        // blocks that are not sections keep their order, before the sections
+        assertEquals(listOf("Paragraph", "TableOfContents", "Section", "Section", "Section"), d.shownBlock.map { it::class.simpleName })
+        assertEquals(listOf("First", "Inner", "No key"), d.shownBlock.filterIsInstance<Section>().map { it.title })
+        assertEquals(listOf("Paragraph", "Section", "Section", "Section"), inner.shownBlock.map { it::class.simpleName })
+        // equal keys are ordered by title; no key last
+        assertEquals(
+            listOf("1 First", "2 Inner", "2.1 x", "2.2 y", "2.3 z", "3 No key"),
+            d.sectionNumbers().map { (s, n) -> "$n ${s.title}" }
+        )
+        assertEquals(
+            listOf("First" to 1, "Inner" to 1, "x" to 2, "y" to 2, "z" to 2, "No key" to 1),
+            d.sectionOutline().map { (s, depth) -> s.title to depth }
+        )
+        assertEquals(listOf("Paragraph", "TableOfContents", "Section", "Section", "Paragraph", "Section", "Section", "Section", "Section"), d.allBlock.map { it::class.simpleName })
+        assertEquals(listOf("No key", "intro", "Inner", "First", "toc"), d.block.map { (it as? Section)?.title ?: (it as? Paragraph)?.text ?: "toc" }, "the blocks as made are unchanged")
+    }
+
     @Test
     fun allBlock_reaches_into_sections_and_list_items() {
         val p = Paragraph().also { it.text = "in a list" }
