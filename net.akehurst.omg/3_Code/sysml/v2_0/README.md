@@ -109,6 +109,16 @@ each member that is a namespace, each with its keyword. The Grid View (`SysmlBro
 table with one row per feature owned by a type in the package: owner, feature, kind, types and whether it is
 composite. As for any tree or table, the transform decides what is shown; these are a starting point.
 
+Every view is drawn in a view-frame (SysML 2.0, 8.2.3.26 framed-view): the heading `«view» name : ViewDefinition` in
+the top left tab and, if the diagram is shown for a SysML view (`ViewUsage`), its info compartments in the other
+corners (`SysmlViewFrame`): `diagram.showView(view)` sets the heading from the view (a view without a view definition
+keeps the rules' one, e.g. GeneralView) and writes the view's exposes (`expose Vehicles::*::**`), filters
+(`filter not @Hidden`; common expressions only), comments and documentation (`doc /* ... */`) and metadata
+(`@Approved`) as in the textual notation. SysML does not say which corner holds what; by default expose and filter go
+top right, comments bottom left and metadata bottom right (`SysmlViewFrame.Placement`). In an agl-m2m transform the
+same texts are the ViewUsage properties `exposeText`, `filterText`, `commentText`, `metadataText` and `viewFrameName`.
+The ladder of the Sequence View does not draw them yet (its frame belongs to layout-graph).
+
 ## Tests
 
 ```sh
