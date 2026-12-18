@@ -393,18 +393,24 @@ object SysmlExamples {
      *         action generate { in fuel : Fuel; out power : Power; }
      *         fork split;
      *         action amplify { in power : Power; out torque : Torque; }
-     *         action monitor;
+     *         action monitor { action check; first start then check; then done; }
      *         action distribute { in torque : Torque; }
+     *         first start then generate;
      *         first generate then split;
      *         first split then amplify;
      *         first split then monitor;
      *         first amplify then distribute;
+     *         first distribute then done;
+     *         first monitor then done;
      *         flow fuelIn from fuel to generate.fuel;
      *         flow powerFlow from generate.power to amplify.power;
      *         flow torqueFlow from amplify.torque to distribute.torque;
      *     }
      * }
      * ```
+     * `start` and `done` are features every action inherits from the library action definition Actions::Action. The
+     * library is not loaded, so the example has a stand-in for it: a package Actions with `action def Action { action
+     * start; action done; }`, which ProvidePower specializes.
      */
     fun actionFlow(): Example {
         val factory = SysML_ModelFactoryRam("actionFlow")
@@ -412,6 +418,27 @@ object SysmlExamples {
         val p = SysML_ModelBuilder.Package(factory, "ActionFlow") {
             declaredName("ActionFlow")
             ownedRelationshipOrderedSet {
+                // stand-in for the library's Actions::Action and its start and done
+                OwningMembership("m.Actions") {
+                    ownedRelatedElementOrderedSet {
+                        Package("Actions") {
+                            declaredName("Actions")
+                            ownedRelationshipOrderedSet {
+                                OwningMembership("m.Actions::Action") {
+                                    ownedRelatedElementOrderedSet {
+                                        ActionDefinition("Actions::Action") {
+                                            declaredName("Action")
+                                            ownedRelationshipOrderedSet {
+                                                action("Actions::Action", "start") { }
+                                                action("Actions::Action", "done") { }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 listOf("Fuel", "Power", "Torque").forEach { t ->
                     OwningMembership("m.$t") { ownedRelatedElementOrderedSet { ItemDefinition(t) { declaredName(t) } } }
                 }
@@ -420,6 +447,7 @@ object SysmlExamples {
                         ActionDefinition(a) {
                             declaredName(a)
                             ownedRelationshipOrderedSet {
+                                Subclassification("$a:>Actions::Action") { }
                                 param(a, "fuel", FeatureDirectionKind.in_, "Fuel")
                                 param(a, "torque", FeatureDirectionKind.out, "Torque")
                                 action(a, "generate") {
@@ -431,10 +459,17 @@ object SysmlExamples {
                                     param("$a::amplify", "power", FeatureDirectionKind.in_, "Power")
                                     param("$a::amplify", "torque", FeatureDirectionKind.out, "Torque")
                                 }
-                                action(a, "monitor") { }
+                                action(a, "monitor") {
+                                    action("$a::monitor", "check") { }
+                                    then("$a::monitor", "Actions::Action::start", "$a::monitor::check")
+                                    then("$a::monitor", "$a::monitor::check", "Actions::Action::done")
+                                }
                                 action(a, "distribute") {
                                     param("$a::distribute", "torque", FeatureDirectionKind.in_, "Torque")
                                 }
+                                then(a, "Actions::Action::start", "$a::generate")
+                                then(a, "$a::distribute", "Actions::Action::done")
+                                then(a, "$a::monitor", "Actions::Action::done")
                                 listOf("generate" to "split", "split" to "amplify", "split" to "monitor", "amplify" to "distribute").forEach { (x, y) ->
                                     val id = "$a::$x-then-$y"
                                     FeatureMembership("fm.$id") {

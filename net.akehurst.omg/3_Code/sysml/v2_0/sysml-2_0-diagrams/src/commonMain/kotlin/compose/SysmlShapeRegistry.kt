@@ -17,6 +17,7 @@
 
 package net.akehurst.omg.sysml.v2_0.diagrams.compose
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import net.akehurst.kotlin.compose.layout.graph.FlowSide
 import androidx.compose.foundation.border
@@ -33,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeContent
 import net.akehurst.omg.diagram.Edge
@@ -46,7 +48,8 @@ import net.akehurst.omg.diagram.compose.*
  * Node shapes: 'Definition' (a rectangle), 'Usage' (a rectangle with rounded corners), 'Port' (a small rounded
  * square on the border of its owner, its name beside it, outside), 'Package' (a tabbed folder, holding its members when it has any). A definition or usage
  * with child nodes draws them inside, below its name. 'Parameter' (as a port), 'ForkJoin' (a thick bar),
- * 'DecisionMerge' (a diamond), 'Initial' (a filled circle).
+ * 'DecisionMerge' (a diamond), 'Initial' (a filled circle), 'Start' (a filled circle, start-node in SysML 2.0 Part 1,
+ * 8.2.3.17), 'Done' (a circle with a filled circle inside it, done-node).
  * Edge shapes: 'Subclassification' (hollow triangle), 'Subsetting' (hollow triangle, as subclassification),
  * 'Redefinition' (hollow triangle with a bar across the line), 'Composition' (filled diamond at the owner), 'Reference' (open arrow at the
  * referenced feature), 'Dependency' (dashed, open arrow), 'Connection', 'Interface' and 'Connector' (a plain line
@@ -65,7 +68,7 @@ object SysmlShapeRegistry : ShapeRegistry {
         close()
     }
 
-    val nodeShapes = setOf("Definition", "Usage", "Port", "Package", "Parameter", "ForkJoin", "DecisionMerge", "Initial")
+    val nodeShapes = setOf("Definition", "Usage", "Port", "Package", "Parameter", "ForkJoin", "DecisionMerge", "Initial", "Start", "Done")
     val edgeShapes = setOf("Subclassification", "Subsetting", "Redefinition", "Composition", "Reference", "Dependency", "Connection", "Interface", "Connector", "Binding", "Flow", "Succession", "SuccessionFlow", "Transition")
 
     override fun nodeContent(node: Node): @Composable (children: @Composable () -> Unit) -> Unit {
@@ -78,7 +81,8 @@ object SysmlShapeRegistry : ShapeRegistry {
             "Port", "Parameter" -> { _ -> PortView() }
             "ForkJoin" -> { _ -> ForkJoinView() }
             "DecisionMerge" -> { _ -> DecisionMergeView() }
-            "Initial" -> { _ -> InitialView() }
+            "Initial", "Start" -> { _ -> InitialView() }
+            "Done" -> { _ -> DoneView() }
             "Package" -> { children -> PackageView(node.label, if (hasChildren) children else null) }
             else -> { _ -> DefinitionView(node.label, listOf("unknown shape '${node.shape}'") + node.keyword, comps, false) }
         }
@@ -144,6 +148,16 @@ object SysmlShapeRegistry : ShapeRegistry {
     @Composable
     fun InitialView(stroke: Color = DiagramStyle.stroke) =
         Box(modifier = Modifier.requiredSize(14.dp).background(stroke, CircleShape))
+
+    /** A done node (the `done` of an action): a circle with a filled circle inside it. */
+    @Composable
+    fun DoneView(stroke: Color = DiagramStyle.stroke, fill: Color = DiagramStyle.fill) = Canvas(Modifier.requiredSize(18.dp)) {
+        val sw = DiagramStyle.strokeWidth.toPx()
+        val r = size.minDimension / 2f - sw / 2f
+        drawCircle(fill, radius = r)
+        drawCircle(stroke, radius = r, style = Stroke(sw))
+        drawCircle(stroke, radius = r * 0.6f)
+    }
 
     /** A package: a tab above a rectangle; the name is in the tab when the package shows its members. */
     @Composable

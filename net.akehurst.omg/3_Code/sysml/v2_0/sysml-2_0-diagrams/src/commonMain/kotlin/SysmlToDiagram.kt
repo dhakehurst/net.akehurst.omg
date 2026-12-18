@@ -21,10 +21,12 @@ import net.akehurst.omg.diagram.ModelToDiagram
 import net.akehurst.omg.sysml.v2_0.agl.types.SysMLTypesDomain
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.Feature
 import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Types.Type
+import net.akehurst.omg.sysml.v2_0.api.KerML.Kernel.Connectors.Connector
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
 import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.States.StateSubactionMembership
 import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.States.TransitionUsage
 import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Views.ViewUsage
+import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Actions.ActionUsage
 import net.akehurst.omg.sysml.v2_0.api.SysML_ModelFactory
 
 /**
@@ -45,7 +47,16 @@ import net.akehurst.omg.sysml.v2_0.api.SysML_ModelFactory
  *   occurrences, see [SysmlMessageOrder];
  * - `exposeText`, `filterText`, `commentText` and `metadataText` on ViewUsage: the view's info for the info compartments
  *   of its frame, as lines in the textual notation (e.g. 'expose Vehicles::**', 'filter @Safety'), see [SysmlViewFrame];
- *   `viewFrameName` on ViewUsage: its name and view definition, e.g. 'vehicleStructure : GeneralView'.
+ *   `viewFrameName` on ViewUsage: its name and view definition, e.g. 'vehicleStructure : GeneralView';
+ * - `flowNodes` on Type: the nodes inside an action in an Action Flow View: the action usages it owns (not the
+ *   successions and flows), and before and after them the connector ends that refer to its `start` and `done`,
+ *   one of each at most, see [SysmlStartDone];
+ * - `flowNodeId` on Element: for such a start/done connector end, the id of the start or done node
+ *   ('<action id>#start' or '<action id>#done'), else the element's `diagramId`;
+ * - `startDoneKind` on Element: 'start' or 'done' for a start/done connector end, else '';
+ * - `sourceEndId` and `targetEndId` on Connector: the `flowNodeId` of the node its source or (first) target end is
+ *   drawn at: the start or done node, else the last feature of a feature chain (e.g. `power` in `generate.power`),
+ *   else the referred feature.
  */
 class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
     SysMLTypesDomain(factory).types, listOf("KerML", "SysML"), "KerML.Root.Elements" to "Element", "sysml"
@@ -72,7 +83,43 @@ class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
         addTextListProperty("SysML.Systems.Views", "ViewUsage", "commentText", "the view's comments and documentation") { e -> SysmlViewFrame.infoOf(e as ViewUsage).comment }
         addTextListProperty("SysML.Systems.Views", "ViewUsage", "metadataText", "the view's metadata, e.g. '@Approved'") { e -> SysmlViewFrame.infoOf(e as ViewUsage).metadata }
         addTextProperty("SysML.Systems.Views", "ViewUsage", "viewFrameName", "the view's name and view definition") { e -> SysmlViewFrame.frameName(e as ViewUsage) }
+        addListProperty("KerML.Core.Types", "Type", "flowNodes", "the owned action usages and the start/done ends of an action", "KerML.Root.Elements" to "Element") { e ->
+            when {
+                e is Feature && null != SysmlStartDone.of(e) -> emptyList<Any>() // a start/done end is drawn as a start/done node
+                else -> {
+                    val ends = SysmlStartDone.endsOf(e as Type)
+                    ends.filter { it.kind == SysmlStartDone.START }.map { it.end } +
+                            e.ownedFeatureOrderedSet.filter { it is ActionUsage && it !is Connector } +
+                            ends.filter { it.kind == SysmlStartDone.DONE }.map { it.end }
+                }
+            }
+        }
+        addTextProperty("KerML.Root.Elements", "Element", "flowNodeId", "the id of the start/done node of a start/done end, else diagramId") { e -> flowNodeIdOf(e) }
+        addTextProperty("KerML.Root.Elements", "Element", "startDoneKind", "'start' or 'done' for a start/done connector end, else ''") { e ->
+            (e as? Feature)?.let { SysmlStartDone.of(it) }?.kind ?: ""
+        }
+        addTextProperty("KerML.Kernel.Connectors", "Connector", "sourceEndId", "the flowNodeId of the node the source end is drawn at") { e ->
+            val c = e as Connector
+            endId(c.connectorEndOrderedSet.elementAtOrNull(0)) { c.sourceFeature }
+        }
+        addTextProperty("KerML.Kernel.Connectors", "Connector", "targetEndId", "the flowNodeId of the node the first target end is drawn at") { e ->
+            val c = e as Connector
+            endId(c.connectorEndOrderedSet.elementAtOrNull(1)) { c.targetFeatureOrderedSet.firstOrNull() }
+        }
         addTextProperty("KerML.Core.Features", "Feature", "directionText", "the feature's direction: 'in', 'out', 'inout' or ''") { e -> (e as Feature).direction?.name?.removeSuffix("_") ?: "" }
+    }
+
+    private fun flowNodeIdOf(element: Any): String {
+        val sd = (element as? Feature)?.let { SysmlStartDone.of(it) }
+        return if (null == sd) diagramIdOf(element) else diagramIdOf(sd.action) + "#" + sd.kind
+    }
+
+    /** the flowNodeId of the node connector end [end] is drawn at; [related] is the connector's related feature for it */
+    private fun endId(end: Feature?, related: () -> Feature?): String {
+        val sd = end?.let { SysmlStartDone.of(it) }
+        if (null != sd) return diagramIdOf(sd.action) + "#" + sd.kind
+        val target = runCatching { related()?.featureTarget }.getOrNull() ?: return ""
+        return diagramIdOf(target)
     }
 
     companion object {
