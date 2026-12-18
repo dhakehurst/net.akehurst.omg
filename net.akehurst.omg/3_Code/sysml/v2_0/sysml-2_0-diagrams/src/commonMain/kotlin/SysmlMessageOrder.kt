@@ -34,7 +34,8 @@ import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Items.ItemUsage
  *   lifeline, or `first a then b` between messages (a message end stands for its source event).
  * Message a comes before message b when b's source event can be reached from a's.
  *
- * The successions looked at are those owned by the subject, by its lifelines, and by the types of its lifelines.
+ * The successions looked at are those owned by the subject, by its lifelines, and by the types of its lifelines and
+ * all their supertypes (so inherited successions count).
  * An event is identified by its lifeline and its feature: `vehicle.receivePedal` in a message end is the same event as
  * `receivePedal` in a succession owned by `vehicle` (or by its type).
  *
@@ -59,7 +60,8 @@ object SysmlMessageOrder {
         }
         subject.ownedFeatureOrderedSet.filterIsInstance<Succession>().forEach { graph.succession(it, null) }
         lifelinesOf(subject).forEach { l ->
-            val owners = listOf<Type>(l) + l.typeOrderedSet
+            // the lifeline, its types and all their supertypes (inherited successions too)
+            val owners = (listOf<Type>(l) + l.allSupertypes()).distinct()
             owners.forEach { o -> o.ownedFeatureOrderedSet.filterIsInstance<Succession>().forEach { graph.succession(it, l) } }
         }
         return graph.order()

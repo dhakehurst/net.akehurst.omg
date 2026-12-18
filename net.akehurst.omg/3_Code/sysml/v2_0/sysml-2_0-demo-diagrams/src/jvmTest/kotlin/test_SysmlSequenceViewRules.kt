@@ -79,6 +79,14 @@ class test_SysmlSequenceViewRules {
     }
 
     @Test
+    fun inherited_successions() {
+        // part def Vehicle :> Machine; Machine owns the events and the `then`s
+        val ex = SysmlExamples.sequence(vehicleEventsInSupertype = true)
+        assertEquals(listOf("accelerate", "ignite", "speed"), messageOrder(ex))
+        assertEquals(listOf("accelerate", "speed", "ignite"), messageOrder(SysmlExamples.sequence(vehicleSuccessions = false, vehicleEventsInSupertype = true)))
+    }
+
+    @Test
     fun messages_in_sequence_direct() {
         val ex = SysmlExamples.sequence()
         val order = SysmlMessageOrder.inSequence(ex.subject as Type).map { it.name }
