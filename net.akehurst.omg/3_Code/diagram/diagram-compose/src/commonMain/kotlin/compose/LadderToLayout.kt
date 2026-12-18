@@ -18,16 +18,19 @@
 package net.akehurst.omg.diagram.compose
 
 import net.akehurst.omg.diagram.Diagram
+import net.akehurst.omg.diagram.FrameCorner
 import net.akehurst.omg.diagram.Ladder
 import net.akehurst.omg.diagram.LadderBar
 import net.akehurst.omg.diagram.Operand
 import net.akehurst.omg.diagram.Rail
 import net.akehurst.omg.diagram.Step
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextAlign
 import net.akehurst.kotlin.compose.layout.graph.EdgeContentPosition
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeContent
 import net.akehurst.kotlin.compose.layout.graph.GraphLayoutEdgeText
 import net.akehurst.kotlin.compose.layout.ladder.LadderRungEnd
+import net.akehurst.kotlin.compose.layout.ladder.LadderFrameCorner
 import net.akehurst.kotlin.compose.layout.ladder.LadderSide
 import net.akehurst.kotlin.compose.layout.ladder.LadderBarEnd
 import net.akehurst.kotlin.compose.layout.ladder.LadderBarStart
@@ -63,7 +66,8 @@ fun operandId(step: Step, index: Int) = "${step.id}#$index"
  * Converts this ladder for the ladder view of layout-graph (LadderLayoutView).
  * A step with operands becomes a group; any other step a rung. A bar starts after the step [LadderBar.startId]
  * and ends after the step [LadderBar.finishId].
- * With [frame] true and a [Ladder.frameHeading], the view draws the diagram's frame with the heading in its tab.
+ * With [frame] true and a [Ladder.frameHeading], the view draws the diagram's frame with the heading in its tab, and the
+ * ladder's frame info compartments ([net.akehurst.omg.diagram.Framed.frameInfo]) in tabs at the other corners.
  *
  * A message end on a gate of the ladder ends on the frame, on the side nearer the rail at the message's other end;
  * one on a gate of a fragment ends on that side of the fragment. The gate's name is drawn by that end.
@@ -111,6 +115,14 @@ fun Ladder.toLadderLayoutState(shapes: LadderShapeRegistry, stateId: String = na
     if (frame && frameHeading.isNotEmpty()) {
         val heading = frameHeading
         state.addFrameLabel { DiagramText(heading, bold = true) }
+        listOf(
+            FrameCorner.TOP_RIGHT to LadderFrameCorner.TOP_RIGHT,
+            FrameCorner.BOTTOM_LEFT to LadderFrameCorner.BOTTOM_LEFT,
+            FrameCorner.BOTTOM_RIGHT to LadderFrameCorner.BOTTOM_RIGHT,
+        ).forEach { (c, lc) ->
+            val lines = frameInfo(c)
+            if (lines.isNotEmpty()) state.addFrameInfo(lc) { DiagramText(lines.joinToString("\n"), textAlign = TextAlign.Start) }
+        }
     }
     allStep.forEach { s ->
         when {

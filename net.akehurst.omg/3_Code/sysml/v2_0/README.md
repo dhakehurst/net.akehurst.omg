@@ -123,7 +123,7 @@ keeps the rules' one, e.g. GeneralView) and writes the view's exposes (`expose V
 (`@Approved`) as in the textual notation. SysML does not say which corner holds what; by default expose and filter go
 top right, comments bottom left and metadata bottom right (`SysmlViewFrame.Placement`). In an agl-m2m transform the
 same texts are the ViewUsage properties `exposeText`, `filterText`, `commentText`, `metadataText` and `viewFrameName`.
-The ladder of the Sequence View does not draw them yet (its frame belongs to layout-graph).
+The Sequence View draws them in layout-graph's ladder frame tabs (`LadderLayoutState.addFrameInfo`).
 
 ## Tests
 
