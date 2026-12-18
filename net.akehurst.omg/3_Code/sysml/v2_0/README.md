@@ -99,8 +99,10 @@ effects are shown by name (a trigger without a name by its payload types).
 
 The Sequence View (`SysmlSequenceViewRules`, given e.g. a part definition) makes a ladder: the parts it owns are
 lifelines, and the flows (messages) it owns are steps from the lifeline of the source end to that of the target end
-(the first feature of the end's chain, e.g. `driver` in `driver.pushPedal`). Messages are ordered as owned; the
-successions between event occurrences are not used yet.
+(the first feature of the end's chain, e.g. `driver` in `driver.pushPedal`). Messages are ordered by time
+(`SysmlMessageOrder`): a message comes after the event at its source end and before the event at its target end, and
+the successions owned by the subject, its lifelines and their types (`then` between event occurrences, `first a then b`
+between messages) order their ends. Messages these do not order, or that are on a cycle, keep their owned order.
 
 The Browser View (`SysmlBrowserGridRules.browserView`) makes a tree of a package's members, and of the members of
 each member that is a namespace, each with its keyword. The Grid View (`SysmlBrowserGridRules.gridView`) makes a

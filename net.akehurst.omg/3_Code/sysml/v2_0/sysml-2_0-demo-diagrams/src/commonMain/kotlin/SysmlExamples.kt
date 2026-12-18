@@ -441,16 +441,21 @@ object SysmlExamples {
      *     part def Driver; part def Vehicle; part def Engine;
      *     part def Driving {
      *         part driver : Driver { event occurrence pushPedal; event occurrence seeSpeed; }
-     *         part vehicle : Vehicle { event occurrence receivePedal; event occurrence startEngine; event occurrence showSpeed; }
+     *         part vehicle : Vehicle {
+     *             event occurrence receivePedal; then event occurrence startEngine; then event occurrence showSpeed;
+     *         }
      *         part engine : Engine { event occurrence start; }
      *         message accelerate from driver.pushPedal to vehicle.receivePedal;
-     *         message ignite from vehicle.startEngine to engine.start;
      *         message speed from vehicle.showSpeed to driver.seeSpeed;
+     *         message ignite from vehicle.startEngine to engine.start;
      *     }
      * }
      * ```
+     * The messages are owned out of time order: the vehicle's successions put 'ignite' before 'speed'.
+     * With [vehicleSuccessions] false the vehicle has no `then`s; [messageSuccessions] adds `first a then b;` between
+     * messages (by name), owned by Driving.
      */
-    fun sequence(): Example {
+    fun sequence(vehicleSuccessions: Boolean = true, messageSuccessions: List<Pair<String, String>> = emptyList()): Example {
         val factory = SysML_ModelFactoryRam("sequence")
         val d = "Driving"
         val p = SysML_ModelBuilder.Package(factory, "Sequence") {
@@ -465,12 +470,21 @@ object SysmlExamples {
                             declaredName(d)
                             ownedRelationshipOrderedSet {
                                 part(d, "driver", "Driver") { event("$d::driver", "pushPedal"); event("$d::driver", "seeSpeed") }
-                                part(d, "vehicle", "Vehicle") { event("$d::vehicle", "receivePedal"); event("$d::vehicle", "startEngine"); event("$d::vehicle", "showSpeed") }
+                                part(d, "vehicle", "Vehicle") {
+                                    // event occurrence receivePedal; then event occurrence startEngine; then event occurrence showSpeed;
+                                    val v = "$d::vehicle"
+                                    event(v, "receivePedal"); event(v, "startEngine"); event(v, "showSpeed")
+                                    if (vehicleSuccessions) {
+                                        then(v, "$v::receivePedal", "$v::startEngine")
+                                        then(v, "$v::startEngine", "$v::showSpeed")
+                                    }
+                                }
                                 part(d, "engine", "Engine") { event("$d::engine", "start") }
+                                // owned out of time order: the successions put 'speed' after 'ignite'
                                 listOf(
                                     Triple("accelerate", "driver" to "pushPedal", "vehicle" to "receivePedal"),
-                                    Triple("ignite", "vehicle" to "startEngine", "engine" to "start"),
                                     Triple("speed", "vehicle" to "showSpeed", "driver" to "seeSpeed"),
+                                    Triple("ignite", "vehicle" to "startEngine", "engine" to "start"),
                                 ).forEach { (name, from, to) ->
                                     val m = "$d::$name"
                                     FeatureMembership("fm.$m") {
@@ -485,6 +499,7 @@ object SysmlExamples {
                                         }
                                     }
                                 }
+                                messageSuccessions.forEach { (a, b) -> then(d, "$d::$a", "$d::$b") }
                             }
                         }
                     }
@@ -500,6 +515,21 @@ object SysmlExamples {
     private fun Relationship_ContentBuilder.event(owner: String, name: String) {
         FeatureMembership("fm.$owner.$name") {
             ownedRelatedElementOrderedSet { EventOccurrenceUsage("$owner::$name") { declaredName(name) } }
+        }
+    }
+
+    /** `first [from] then [to];` in [owner]: a succession '[owner]::[from]-then-[to]' between two features (element ids) */
+    private fun Relationship_ContentBuilder.then(owner: String, from: String, to: String) {
+        val id = "$owner::${from.substringAfterLast("::")}-then-${to.substringAfterLast("::")}"
+        FeatureMembership("fm.$id") {
+            ownedRelatedElementOrderedSet {
+                SuccessionAsUsage(id) {
+                    ownedRelationshipOrderedSet {
+                        end(id, 1, listOf(from))
+                        end(id, 2, listOf(to))
+                    }
+                }
+            }
         }
     }
 
@@ -651,7 +681,7 @@ object SysmlExamples {
         }
     }
 
-    val examples: List<() -> Example> = listOf(::vehicles, ::interconnection, ::actionFlow, ::states, ::sequence)
+    val examples: List<() -> Example> = listOf(::vehicles, ::interconnection, ::actionFlow, ::states, { sequence() })
 
     /** all elements owned (through relationships) by [root], and [root] */
     fun allElements(root: Element): List<Element> {
