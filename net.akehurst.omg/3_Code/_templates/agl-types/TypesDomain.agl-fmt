@@ -128,6 +128,7 @@ format ApiPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE
         import net.akehurst.kotlinx.collections.CollectionExt.mutable
         import net.akehurst.kotlinx.utils.Reference
         import net.akehurst.kotlinx.utils.ReferenceExt.mutable
+        import net.akehurst.kotlinx.utils.ReferenceHolder
         import net.akehurst.kotlinx.utils.ReferenceImmutable
         import net.akehurst.kotlinx.utils.ResolvableReference
         import net.akehurst.kotlinx.utils.ValueExt.mutable
@@ -194,31 +195,35 @@ format ApiPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE
                 new.forEach { if (it !in existing) t.add(it) }
             }
 
-            fun <T : Any> setReference(target: Reference<Any, T>, value: Any?, cast: (Any?) -> T?) {
+            fun <T : Any> setReference(target: ReferenceHolder<Any, T>, value: Any?, cast: (Any?) -> T?) {
                 when (value) {
                     null -> target.mutable.clear()
-                    is Reference<*, *> -> target.mutable.set(value.reference as Any?, cast(value.resolved))
+                    is Reference<*, *> -> target.mutable.set(value.reference, cast(value.resolved))
+                    is ReferenceHolder<*, *> -> value.current?.let { target.mutable.set(it.reference, cast(it.resolved)) } ?: target.mutable.clear()
                     else -> target.mutable.set(identityOf(value), cast(value))
                 }
             }
+
 
             fun <T : Any> setReferences(target: Collection<Reference<Any, T>>, value: Any?, cast: (Any?) -> T?) {
                 val new = when (value) {
                     null -> emptyList()
                     is Collection<*> -> value
                     else -> listOf(value)
-                }.map { v ->
+                }.mapNotNull { v ->
                     when (v) {
+                        null -> null
                         // a reference that can still be resolved (e.g. a name, resolved later by AGL's reference resolver) is kept
                         is ResolvableReference<*, *> -> v as Reference<Any, T>
-                        is Reference<*, *> -> ReferenceImmutable<Any, T>(v.reference as Any?, cast(v.resolved))
+                        is Reference<*, *> -> ReferenceImmutable<Any, T>(v.reference, cast(v.resolved))
+                        is ReferenceHolder<*, *> -> v.current?.let { ReferenceImmutable<Any, T>(it.reference, cast(it.resolved)) }
                         else -> ReferenceImmutable<Any, T>(identityOf(v), cast(v))
                     }
                 }
                 setCollection(target, new)
             }
 
-            private fun identityOf(obj: Any?): Any? = when (obj) {
+            private fun identityOf(obj: Any): Any = when (obj) {
                 $[classList.filter({it -> 0 == it.superTypes.size}).filter({it -> false == EXCLUDE_PACKAGE.contains(it.parentPackage.qualifiedName)}) sep $EOL via IdentityCase]
                 else -> obj
             }

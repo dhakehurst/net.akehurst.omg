@@ -66,8 +66,8 @@ class test_SysMLTypesDomain {
         val typing = construct("FeatureTyping", "engine:Engine")
         property("FeatureTyping", "type").mutator!!.invoke(typing, engineDef)
         property("PartUsage", "ownedRelationship").mutator!!.invoke(engine, listOf(typing))
-        // a stored reference property is read as its Reference (AGL reads its resolved object)
-        assertEquals<Any?>(engine, (property("FeatureTyping", "typedFeature").accessor!!.invoke(typing) as net.akehurst.kotlinx.utils.Reference<*, *>).resolved)
+        // a stored single reference property is read as its holder (AGL reads its resolved object)
+        assertEquals<Any?>(engine, (property("FeatureTyping", "typedFeature").accessor!!.invoke(typing) as net.akehurst.kotlinx.utils.ReferenceHolder<*, *>).resolved)
         assertEquals(engine, (typing as net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.FeatureTyping).specific)
     }
 }

@@ -53,7 +53,6 @@ format PackageFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PAC
                 import net.akehurst.kotlinx.utils.HierarchicalReferenceStore
                 import net.akehurst.kotlinx.utils.HierarchicalReferenceStoreByHashMap
         import net.akehurst.kotlinx.utils.Reference
-        import net.akehurst.kotlinx.utils.ReferenceExt.mutable
         import net.akehurst.kotlinx.utils.Value
         import net.akehurst.kotlinx.utils.ValueExt.mutable
                 import ${TARGET_PACKAGE}.api.${qualifiedName}.${validName}_PackageFactory
@@ -108,6 +107,7 @@ format ModelFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
         import net.akehurst.kotlinx.utils.HierarchicalReferenceStore
         import net.akehurst.kotlinx.utils.HierarchicalReferenceStoreByHashMap
         import net.akehurst.kotlinx.utils.Reference
+        import net.akehurst.kotlinx.utils.ReferenceHolder
         import net.akehurst.kotlinx.utils.ReferenceExt.mutable
         import net.akehurst.kotlinx.utils.Value
         import net.akehurst.kotlinx.utils.ValueExt.mutable
@@ -138,7 +138,8 @@ format ModelFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
          * the type of the superset (T); in a valid model a value of another type cannot be in that subset.
          */
         internal object SubsetExt {
-            inline fun <reified T : Any> Reference<Any, T>.setIfInstance(reference: Any?, resolved: Any?) {
+            // a null [reference] unsets the superset (its subset was unset)
+            inline fun <reified T : Any> ReferenceHolder<Any, T>.setIfInstance(reference: Any?, resolved: Any?) {
                 if (null == resolved || resolved is T) this.mutable.set(reference, resolved as T?)
             }
             inline fun <reified T : Any> Value<T?>.setIfInstance(value: Any?) {
@@ -151,7 +152,7 @@ format ModelFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
              * its holder then rejects a value of the wider type; in a valid model that value cannot be there, so the
              * end is left as it is.
              */
-            fun <T : Any> Reference<Any, T>.setOpposite(reference: Any, resolved: T) {
+            fun <T : Any> ReferenceHolder<Any, T>.setOpposite(reference: Any, resolved: T) {
                 try { this.mutable.set(reference, resolved) } catch (e: IllegalArgumentException) { if (e.message?.startsWith(\"Managed Reference violation\") != true) throw e }
             }
             fun <T : Any> Value<T?>.setOpposite(value: T) {

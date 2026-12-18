@@ -50,7 +50,7 @@ object SysmlStartDone {
         val referenced: Feature? = runCatching { rs.referencedFeature }.getOrNull()
         if (null == referenced) {
             // not resolved, e.g. the library is not loaded: go by the name that is referred to
-            val name = runCatching { rs.referencedFeatureReference.reference?.toString() }.getOrNull()?.substringAfterLast("::")?.substringAfterLast('.')
+            val name = runCatching { rs.referencedFeatureReference.referenceOrNull?.toString() }.getOrNull()?.substringAfterLast("::")?.substringAfterLast('.')
             val action = connector.owningType
             return if ((name == START || name == DONE) && null != action) End(name, action, end) else null
         }

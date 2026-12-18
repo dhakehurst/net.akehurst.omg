@@ -282,7 +282,7 @@ class StereotypeApplications internal constructor(
             is PrimitiveType -> TagKind.PRIMITIVE
             is Enumeration -> TagKind.ENUM
             null -> {
-                val proxy = ref.reference as? XmiProxy
+                val proxy = ref.referenceOrNull as? XmiProxy
                 when {
                     null == proxy -> TagKind.UNTYPED
                     XmiStandardResources.isUmlPrimitiveTypes(proxy.uri ?: "") -> TagKind.PRIMITIVE
@@ -296,7 +296,7 @@ class StereotypeApplications internal constructor(
 
     private fun primitiveTypeName(def: Property): String {
         val ref = def.typeReference
-        return (ref.resolved as? NamedElement)?.name ?: (ref.reference as? XmiProxy)?.fragment ?: "String"
+        return (ref.resolved as? NamedElement)?.name ?: (ref.referenceOrNull as? XmiProxy)?.fragment ?: "String"
     }
 
     private fun convertPrimitive(doc: XmiDocument, raw: XmiRawElement, def: Property, text: String): Any {

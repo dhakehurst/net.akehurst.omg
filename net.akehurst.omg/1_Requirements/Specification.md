@@ -112,10 +112,11 @@ It covers externally visible types, accessors, mutator surface, invariants, and 
 - [REQ-2.7.1] For stored (not derived) reference attributes of type `T`, two API properties SHALL be generated.
   - [REQ-2.7.1.1] A resolved-value API accessor.
   - [REQ-2.7.1.2] A `${propertyName}Reference` API accessor.
-- [REQ-2.7.2] API reference interfaces SHALL be read-only:
-  - [REQ-2.7.2.1] `Reference<Any, T>` with immutable properties `val reference: Any?` and `val resolved: T?`.
+- [REQ-2.7.2] API reference interfaces SHALL be read-only (kotlinx-utils):
+  - [REQ-2.7.2.1] `Reference<Any, T>` with immutable properties `val reference: Any` (never null) and `val resolved: T?`; used for the elements of reference collections.
   - [REQ-2.7.2.2] No `MutableReference` type SHALL appear in the API contract (mutation is a realisation concern).
-- [REQ-2.7.3] For single-valued references, API `${propertyName}Reference` type SHALL be `Reference<Any, T>`.
+  - [REQ-2.7.2.3] `ReferenceHolder<Any, T>` (read-only, covariant in `T`) for a single-valued reference, which may be unset: `isSet`, `referenceOrNull`, `reference` (throws when unset), `resolved`, `current` (a `Reference` snapshot, null when unset).
+- [REQ-2.7.3] For single-valued references, API `${propertyName}Reference` type SHALL be `ReferenceHolder<Any, T>`.
 - [REQ-2.7.4] For collection-valued references, API `${propertyName}Reference` type SHALL be a collection of `Reference<Any, T>`.
 - [REQ-2.7.5] For collection-valued references, `${propertyName}Reference` SHALL preserve collection kind from source semantics:
   - [REQ-2.7.5.1] non-unique/non-ordered -> `Bag<Reference<Any, T>>` (kotlinx `Bag`, an OCL Bag)
@@ -144,8 +145,8 @@ It covers externally visible types, accessors, mutator surface, invariants, and 
 - [REQ-2.8.3] Subsetting SHALL NOT imply Kotlin `override`.
 - [REQ-2.8.4] Collection attributes SHALL expose immutable collection types in the API.
   - [REQ-2.8.4.1] Collection properties return `Bag<T>` (non-unique/non-ordered, the kotlinx `Bag`), `Set<T>`, `List<T>`, or `OrderedSet<T>` (immutable contract).
-- [REQ-2.8.5] Single reference attributes SHALL expose `Reference<Any, T>` in the API (immutable contract).
-  - [REQ-2.8.5.1] No `MutableReference` type SHALL appear in API; only `Reference<Any, T>`.
+- [REQ-2.8.5] Single reference attributes SHALL expose `ReferenceHolder<Any, T>` in the API (immutable contract).
+  - [REQ-2.8.5.1] No `MutableReference` type SHALL appear in API; only `ReferenceHolder<Any, T>` (single) and `Reference<Any, T>` (collection elements).
 - [REQ-2.8.6] API SHALL NOT include mutator extension functions; mutation is the responsibility of the realisation via extensions.
  - [REQ-2.8.7] API SHALL be permitted to include read-only `Value<*>` holder properties for single-valued composite attributes (see REQ-2.7.9). These holder properties are part of the API contract but do not expose mutators; mutability is a realisation concern.
 
@@ -229,7 +230,7 @@ and generation-time derived values independent of any specific implementation pr
   - [REQ-3.3.2.5] Realisation implementations SHALL ensure the resolved-value getter (`{name}`) delegates to the corresponding `{name}Value` holder and enforces required/optional semantics (throwing `IllegalStateException` for uninitialized required values).
   - [REQ-3.3.2.6] RAM realisations that need to maintain opposite-end consistency SHALL use `ManagedValue` (or an equivalent implementation) as the backing `MutableValue` so that changes to composite holders can invoke callbacks and run opposite-end update logic.
 - [REQ-3.3.3] Composite and reference collections SHALL be backed by mutable implementation collections and exposed via immutable `override val` getters returning API types.
-- [REQ-3.3.4] Single references SHALL be backed by mutable reference holders (e.g., `MutableReference<Any, T>` in realisation) and exposed via immutable `Reference<Any, T>` API accessors.
+- [REQ-3.3.4] Single references SHALL be backed by mutable reference holders (e.g., `MutableReference<Any, T>` in realisation) and exposed via read-only `ReferenceHolder<Any, T>` API accessors. A single reference that a subclass redefines by a derived property is exposed as a fixed `ReferenceHolderImmutable` of the derived value (unset when it is null).
 - [REQ-3.3.5] For reference collections, implementation SHALL use mutable collections of mutable reference holders internally, exposed as immutable `Collection<Reference<Any, T>>` (or appropriate collection kind) in the API.
 
 ### 3.4 Mutator behavior and opposite-end consistency

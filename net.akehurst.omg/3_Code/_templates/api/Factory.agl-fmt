@@ -79,6 +79,7 @@ format ModelFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
         interface ${name}_ModelFactory: HierarchicalFactory, HierarchicalReferenceStore<Any> {
           $[genSubPackages sep $EOL via SubPackage]
         }
+
         ${packageList via PackageFactoryFile}
     "
 }
