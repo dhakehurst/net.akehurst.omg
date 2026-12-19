@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
+import net.akehurst.kotlin.compose.layout.graph.portKeepOut
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -182,13 +183,15 @@ private fun FrameLayout(
     Layout(
         modifier = modifier,
         content = {
-            Box(Modifier.layoutId("tab")) {
+            // in a graph frame node, ports (the frame's border elements) keep off the tabs (layout-graph portKeepOut;
+            // it does nothing outside a CompoundGraphLayoutView)
+            Box(Modifier.layoutId("tab").portKeepOut()) {
                 when {
                     rounded -> DiagramText(heading, Modifier.padding(start = 10.dp, top = 6.dp, end = 10.dp), line, bold = true)
                     else -> FrameTab(heading, line, lineWidth, cornerCut)
                 }
             }
-            corners.forEach { c -> Box(Modifier.layoutId(c)) { FrameInfoCompartment(c, info.getValue(c), line, lineWidth, cornerCut) } }
+            corners.forEach { c -> Box(Modifier.layoutId(c).portKeepOut()) { FrameInfoCompartment(c, info.getValue(c), line, lineWidth, cornerCut) } }
             Box(Modifier.layoutId("content")) { content() }
         }
     ) { measurables, constraints ->
