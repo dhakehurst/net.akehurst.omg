@@ -231,6 +231,31 @@ class test_DiagramModelSerialization {
     }
 
     @Test
+    fun sort_keys_round_trip() {
+        val t = typedTable().apply { sortColumn = 1; sortDescending = true }
+        val inner = section("s", "S", true, section("b", "B").also { it.sortKey = "2" }, section("a", "A").also { it.sortKey = "1" }).also { it.sortSections = true }
+        val doc = Document().apply { sortSections = true; block = listOf(inner, TableBlock().also { it.id = "tb"; it.table = t }) }
+        val after = roundTrip(doc)
+        assertTrue(after.sortSections)
+        val t2 = (after.allBlock.first { it.id == "tb" } as TableBlock).table
+        assertEquals(1, t2.sortColumn)
+        assertTrue(t2.sortDescending)
+        assertEquals(t.shownRow.map { it.id }, t2.shownRow.map { it.id })
+        assertEquals(listOf("1 S", "1.1 A", "1.2 B"), after.sectionNumbers().map { (s, n) -> "$n ${s.title}" })
+    }
+
+    @Test
+    fun derived_edge_id_round_trip() {
+        val g = Diagram().apply {
+            node = listOf(Node().also { it.id = "a" }, Node().also { it.id = "b" })
+            edge = listOf(Edge().also { it.sourceId = "a"; it.targetId = "b"; it.label = "owns" })
+        }
+        val doc = Document().apply { block = listOf(DiagramBlock().also { it.id = "db"; it.diagram = g }) }
+        val d = assertIs<Diagram>((roundTrip(doc).allBlock.first { it.id == "db" } as DiagramBlock).diagram)
+        assertEquals("a-owns->b", d.edge[0].id)
+    }
+
+    @Test
     fun diagram_block_with_ladder_round_trip() {
         val after = roundTrip(document())
         val l = assertIs<Ladder>((after.allBlock.first { it.id == "db2" } as DiagramBlock).diagram)

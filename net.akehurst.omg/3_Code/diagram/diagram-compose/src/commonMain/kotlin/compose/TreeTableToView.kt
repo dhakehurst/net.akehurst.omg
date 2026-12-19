@@ -147,7 +147,7 @@ object TableModelDefaults {
  * right aligned. Cells show [Table.text]. The [colors] default to the current `MaterialTheme`
  * (see [TableModelDefaults.colors]).
  * When [sortable], clicking a heading sorts the rows by that column's values (again: the other way round; a third time:
- * the transform's order). [onRowClick] is called with a clicked row (its id is the link to what it shows).
+ * the table's own order, [Table.shownRow]). [onRowClick] is called with a clicked row (its id is the link to what it shows).
  * [cell] draws one cell; by default its text.
  * When [lazy], only the rows on screen are composed and the rows scroll under a header that stays in place: give the
  * table a bounded height (e.g. `Modifier.height(..)`, `fillMaxSize()` or a `weight`), and do not put it in a
@@ -167,7 +167,7 @@ fun TableModelView(
     val state = remember(table, lazy) { TableState(isLazy = lazy) }
     // column to sort by (or null) and the direction
     var sort by remember(table) { mutableStateOf<Pair<Int, Boolean>?>(null) }
-    val rows = sort?.let { (c, asc) -> table.rowsSortedBy(c, asc) } ?: table.row
+    val rows = sort?.let { (c, asc) -> table.rowsSortedBy(c, asc) } ?: table.shownRow
     val cellPadding = 6.dp
     val cellModifier = Modifier.border(1.dp, colors.border).padding(horizontal = cellPadding, vertical = 2.dp)
     // each column is as wide as its widest text (heading or cell), not an equal share of the width
@@ -175,7 +175,9 @@ fun TableModelView(
     val headerStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
     val bodyStyle = LocalTextStyle.current
     val density = LocalDensity.current
-    val sortMark = { i: Int -> sort?.takeIf { it.first == i }?.let { if (it.second) " ▲" else " ▼" } ?: "" }
+    // the mark shows the clicked sort, else the table's own (Table.sortColumn)
+    val modelSort = table.sortColumn?.takeIf { it in table.column.indices }?.let { it to !table.sortDescending }
+    val sortMark = { i: Int -> (sort ?: modelSort)?.takeIf { it.first == i }?.let { if (it.second) " ▲" else " ▼" } ?: "" }
     val columnWidths = remember(table, headerStyle, bodyStyle, density) {
         table.column.indices.map { i ->
             val texts = table.row.map { table.text(it, i) }

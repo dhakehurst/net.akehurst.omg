@@ -35,15 +35,21 @@ class Document {
     /** Named texts about the document, e.g. 'version', 'date', 'author', in order. */
     var property: Map<String, String> = emptyMap()
 
-    /** The top level blocks. */
+    /** The top level blocks, in the order the transform made them; views show [shownBlock]. */
     var block: List<Block> = emptyList()
 
-    /** All blocks, depth first, including those in sections and list items. */
-    val allBlock: List<Block> get() = block.flatMap { it.allBlock }
+    /** When true, the top level sections are shown ordered by their [Section.sortKey] (see [shownBlock]). */
+    var sortSections: Boolean = false
+
+    /** The top level blocks in the order they are shown (see [Section.shownBlocks]). */
+    val shownBlock: List<Block> get() = Section.shownBlocks(block, sortSections)
+
+    /** All blocks, depth first and in the order they are shown, including those in sections and list items. */
+    val allBlock: List<Block> get() = shownBlock.flatMap { it.allBlock }
 
     /**
-     * The number of each numbered section, e.g. "2.3.1", by section (identity). An unnumbered section
-     * ([Section.numbered] false) gets no number and neither do the sections in it.
+     * The number of each numbered section, e.g. "2.3.1", by section (identity), in the order the sections are shown
+     * ([shownBlock]). An unnumbered section ([Section.numbered] false) gets no number and neither do the sections in it.
      */
     fun sectionNumbers(): Map<Section, String> {
         val result = LinkedHashMap<Section, String>()
@@ -54,20 +60,23 @@ class Document {
                     n++
                     val num = if (prefix.isEmpty()) "$n" else "$prefix.$n"
                     result[s] = num
-                    number(num, s.block)
+                    number(num, s.shownBlock)
                 }
             }
         }
-        number("", block)
+        number("", shownBlock)
         return result
     }
 
-    /** The sections in document order, each with its depth (1 for a top level section); for a table of contents. */
+    /**
+     * The sections in the order they are shown, each with its depth (1 for a top level section); for a table of
+     * contents.
+     */
     fun sectionOutline(): List<Pair<Section, Int>> = buildList {
         fun walk(blocks: List<Block>, depth: Int) {
-            blocks.filterIsInstance<Section>().forEach { s -> add(s to depth); walk(s.block, depth + 1) }
+            blocks.filterIsInstance<Section>().forEach { s -> add(s to depth); walk(s.shownBlock, depth + 1) }
         }
-        walk(block, 1)
+        walk(shownBlock, 1)
     }
 }
 
@@ -87,8 +96,43 @@ class Section : Block() {
 
     /** false for a section without a number (e.g. a preface); the sections in it are not numbered either. */
     var numbered: Boolean = true
+
+    /** The blocks of this section, in the order the transform made them; views show [shownBlock]. */
     var block: List<Block> = emptyList()
-    override val allBlock: List<Block> get() = listOf(this) + block.flatMap { it.allBlock }
+
+    /**
+     * Where this section goes among its sibling sections when its holder (the [Section] or [Document] whose block it
+     * is) has `sortSections` true. An agl-m2m relation makes one section per source object but cannot sort, so the
+     * transform gives each section a key here. Keys are compared as text (so give numbers the same width, e.g. '007');
+     * sections without a key come after those with one.
+     */
+    var sortKey: String? = null
+
+    /** When true, the sub-sections of this section are shown ordered by their [sortKey] (see [shownBlock]). */
+    var sortSections: Boolean = false
+
+    /** The blocks of this section in the order they are shown (see [shownBlocks]). */
+    val shownBlock: List<Block> get() = shownBlocks(block, sortSections)
+
+    override val allBlock: List<Block> get() = listOf(this) + shownBlock.flatMap { it.allBlock }
+
+    companion object {
+        /** Orders sections by [sortKey] (sections without one last), then by [title]. */
+        val SORT_ORDER: Comparator<Section> = compareBy<Section, String?>(nullsLast()) { it.sortKey }.thenBy { it.title }
+
+        /**
+         * [blocks] in the order they are shown: as they are when not [sortSections]; else the blocks that are not
+         * sections first, in their order, then the sections ordered by [SORT_ORDER] (sections that compare equal keep
+         * their order).
+         */
+        fun shownBlocks(blocks: List<Block>, sortSections: Boolean): List<Block> = when {
+            sortSections.not() -> blocks
+            else -> {
+                val (sections, others) = blocks.partition { it is Section }
+                others + sections.map { it as Section }.sortedWith(SORT_ORDER)
+            }
+        }
+    }
 }
 
 /** A paragraph of text [run]s. */
@@ -171,6 +215,9 @@ enum class ChartKind { BAR, STACKED_BAR, LINE, PIE, XY }
  * For [ChartKind.XY], column [categoryColumn] is the x axis and must be a [ColumnKind.NUMBER], [ColumnKind.INTEGER],
  * [ColumnKind.DATE] or [ColumnKind.DATETIME] column (see [isCategoryColumnValid]); each row is one point, at x = its value in
  * [categoryColumn], with one y value per series.
+ *
+ * A chart renderer takes the rows in [Table.shownRow] order, so that the order the transform gave the table
+ * ([Table.sortColumn]) is also the order of the categories or points.
  */
 @Serializable
 @SerialName("ChartBlock")

@@ -183,6 +183,9 @@ object DiagramTypesDomain {
                 // a plain String is a TEXT column
                 propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "column", "List", accessor = { s: Table -> s.column }, mutator = { s: Table, v: Any? -> s.column = (v as? Collection<*>)?.mapNotNull { c -> toColumn(c) } ?: emptyList() }) { typeArgument("TableColumn") }
                 propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "row", "List", accessor = { s: Table -> s.row }, mutator = { s: Table, v: Any? -> s.row = (v as? Collection<*>)?.filterIsInstance<TableRow>() ?: emptyList() }) { typeArgument("TableRow") }
+                // the column that orders the rows in every view, e.g. sortColumn == 1  sortDescending == true
+                propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "sortColumn", "Integer", isNullable = true, accessor = { s: Table -> s.sortColumn?.toLong() }, mutator = { s: Table, v: Any? -> s.sortColumn = (v as? Number)?.toInt() })
+                propertyOfWithBinding<Table, Any?>(setOf(CMP, VAR, STR), "sortDescending", "Boolean", accessor = { s: Table -> s.sortDescending }, mutator = { s: Table, v: Any? -> s.sortDescending = (v as? Boolean) ?: false })
             }
             enum("ColumnKind", ColumnKind.entries.map { it.name }, implementation = ColumnKind::class)
             data("TableColumn", implementation = TableColumn::class) {
@@ -250,6 +253,8 @@ object DiagramTypesDomain {
                     s.property = (v as? Map<*, *>)?.entries?.associate { (k, x) -> TableCellFormat.text(plain(k)) to TableCellFormat.text(plain(x)) } ?: emptyMap()
                 }) { typeArgument("String"); typeArgument("String") }
                 propertyOfWithBinding<Document, Any?>(setOf(CMP, VAR, STR), "block", "List", accessor = { s: Document -> s.block }, mutator = { s: Document, v: Any? -> s.block = blocks(v) }) { typeArgument("Block") }
+                // the top level sections are shown ordered by their sortKey
+                propertyOfWithBinding<Document, Any?>(setOf(CMP, VAR, STR), "sortSections", "Boolean", accessor = { s: Document -> s.sortSections }, mutator = { s: Document, v: Any? -> s.sortSections = (v as? Boolean) ?: false })
             }
             data("Block", implementation = Block::class) {
                 supertypes("DiagramElement")
@@ -260,6 +265,10 @@ object DiagramTypesDomain {
                 propertyOfWithBinding<Section, Any?>(setOf(CMP, VAR, STR), "title", "String", accessor = { s: Section -> s.title }, mutator = { s: Section, v: Any? -> s.title = (v as? String) ?: "" })
                 propertyOfWithBinding<Section, Any?>(setOf(CMP, VAR, STR), "numbered", "Boolean", accessor = { s: Section -> s.numbered }, mutator = { s: Section, v: Any? -> s.numbered = (v as? Boolean) ?: true })
                 propertyOfWithBinding<Section, Any?>(setOf(CMP, VAR, STR), "block", "List", accessor = { s: Section -> s.block }, mutator = { s: Section, v: Any? -> s.block = blocks(v) }) { typeArgument("Block") }
+                // where the section goes among its siblings when its holder has sortSections true
+                propertyOfWithBinding<Section, Any?>(setOf(CMP, VAR, STR), "sortKey", "String", isNullable = true, accessor = { s: Section -> s.sortKey }, mutator = { s: Section, v: Any? -> s.sortKey = plain(v)?.takeUnless { it == Unit }?.let { TableCellFormat.text(it) } })
+                // the sub-sections are shown ordered by their sortKey
+                propertyOfWithBinding<Section, Any?>(setOf(CMP, VAR, STR), "sortSections", "Boolean", accessor = { s: Section -> s.sortSections }, mutator = { s: Section, v: Any? -> s.sortSections = (v as? Boolean) ?: false })
             }
             data("Paragraph", implementation = Paragraph::class) {
                 supertypes("Block")

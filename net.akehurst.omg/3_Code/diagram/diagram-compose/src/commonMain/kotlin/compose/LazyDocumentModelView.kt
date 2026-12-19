@@ -77,15 +77,15 @@ class DocumentLazyItems(val document: Document) {
                         list.add(DocumentLazyItem.Heading(b, depth))
                         bySection.add(b to index)
                         id(b.id, index)
-                        walk(b.block, depth + 1)
+                        walk(b.shownBlock, depth + 1)
                     }
 
                     else -> {
                         list.add(DocumentLazyItem.Content(b, depth))
                         b.allBlock.forEach { id(it.id, index) }
                         when (b) {
-                            is TableBlock -> b.table.row.forEach { id(it.id, index) }
-                            is ListBlock -> b.allBlock.filterIsInstance<TableBlock>().forEach { t -> t.table.row.forEach { id(it.id, index) } }
+                            is TableBlock -> b.table.shownRow.forEach { id(it.id, index) }
+                            is ListBlock -> b.allBlock.filterIsInstance<TableBlock>().forEach { t -> t.table.shownRow.forEach { id(it.id, index) } }
                             else -> Unit
                         }
                     }
@@ -93,7 +93,7 @@ class DocumentLazyItems(val document: Document) {
             }
         }
         if (document.hasHeader) list.add(DocumentLazyItem.Header)
-        walk(document.block, 1)
+        walk(document.shownBlock, 1)
         items = list
         indexById = byId
         indexBySection = bySection

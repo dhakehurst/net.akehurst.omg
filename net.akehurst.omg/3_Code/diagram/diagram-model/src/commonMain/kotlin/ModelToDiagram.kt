@@ -135,6 +135,8 @@ open class ModelToDiagram(
      * [idOf] gives the id of a model element (e.g. its XMI id), or null to have one generated.
      * When [showOnly] is given, each diagram keeps only the nodes with those ids (see [Diagram.showOnly]).
      * Edges whose ends are not on a diagram are not shown, and reported as info issues.
+     * Ids that more than one element of a diagram has (see [Diagram.duplicateIds]), e.g. two edges made without an id
+     * with the same ends and label, are reported as errors.
      * Table cells whose value does not fit their column's kind (see [Table.check]), in tables made directly or inside
      * documents, are reported as warnings.
      * [transformName] chooses the transform to run when the text holds more than one.
@@ -167,8 +169,12 @@ open class ModelToDiagram(
             }
             d.edge = shown
         }
-        val tables = res.targets.mapNotNull { it.self as? Table }
         val documents = res.targets.mapNotNull { it.self as? Document }
+        val allDiagrams = diagrams + documents.flatMap { d -> d.allBlock.mapNotNull { (it as? DiagramBlock)?.diagram as? Diagram } }
+        allDiagrams.distinct().forEach { d ->
+            d.duplicateIds().forEach { (id, n) -> issues.error(null, "Diagram '${d.name}': $n elements have the id '$id'") }
+        }
+        val tables = res.targets.mapNotNull { it.self as? Table }
         val allTables = tables + documents.flatMap { d -> d.allBlock.mapNotNull { (it as? TableBlock)?.table } }
         allTables.distinct().forEach { t ->
             t.check().forEach { i -> issues.warn(null, "Table '${t.name}': row ${i.row} '${i.rowId}', column ${i.column}: ${i.message}") }

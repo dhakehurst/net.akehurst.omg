@@ -176,7 +176,7 @@ fun DocumentModelView(
     val ctx = DocumentViewContext(document, numbers, diagrams, chart, onElementClick, pageBreak, colors)
     Column(modifier = modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (document.hasHeader) DocumentHeader(document)
-        document.block.forEach { BlockView(ctx, it, 1) }
+        document.shownBlock.forEach { BlockView(ctx, it, 1) }
     }
 }
 
@@ -231,7 +231,7 @@ internal fun BlockView(ctx: DocumentViewContext, block: Block, depth: Int) {
     when (block) {
         is Section -> {
             SectionHeading(ctx, block, depth)
-            block.block.forEach { BlockView(ctx, it, depth + 1) }
+            block.shownBlock.forEach { BlockView(ctx, it, depth + 1) }
         }
 
         is Paragraph -> RunsText(ctx, block.run)
