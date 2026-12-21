@@ -157,7 +157,8 @@ format ModelFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
                 if (holder.accepts(resolved)) holder.set(reference, resolved)
             }
             fun <T : Any> Value<T?>.setOpposite(value: T) {
-                try { this.mutable.set(value) } catch (e: IllegalArgumentException) { if (e.message?.startsWith(\"Managed Value violation\") != true) throw e }
+                val holder = this.mutable
+                if (holder.accepts(value)) holder.set(value)
             }
 
             /*
