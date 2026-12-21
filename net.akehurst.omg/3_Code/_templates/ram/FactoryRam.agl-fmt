@@ -149,11 +149,12 @@ format ModelFactoryFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKA
             /*
              * Sets the opposite end of a single-valued property. A subclass of the opposite's owner may narrow the
              * type of that end by redefinition (e.g. Classifier.templateParameter: ClassifierTemplateParameter), and
-             * its holder then rejects a value of the wider type; in a valid model that value cannot be there, so the
-             * end is left as it is.
+             * its holder then does not accept a value of the wider type; in a valid model that value cannot be there,
+             * so the end is left as it is.
              */
             fun <T : Any> ReferenceHolder<Any, T>.setOpposite(reference: Any, resolved: T) {
-                try { this.mutable.set(reference, resolved) } catch (e: IllegalArgumentException) { if (e.message?.startsWith(\"Managed Reference violation\") != true) throw e }
+                val holder = this.mutable
+                if (holder.accepts(resolved)) holder.set(reference, resolved)
             }
             fun <T : Any> Value<T?>.setOpposite(value: T) {
                 try { this.mutable.set(value) } catch (e: IllegalArgumentException) { if (e.message?.startsWith(\"Managed Value violation\") != true) throw e }

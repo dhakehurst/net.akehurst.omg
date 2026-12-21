@@ -52,19 +52,44 @@ format BridgeImplOrgSglCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PA
     }
 }
 
+// a redefinition of a single reference that is computed from the redefining property (computed, or composite) is a
+// kotlinx ReferenceHolderComputed, made on first read and kept, so the property gives the same holder on every read
+format BridgeCacheOrgSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
+    MofAttributeBridging -> {
+        typeName := original.type.isPrimitive ? original.type.validName : original.type.validName+'_NN'
+        cache := "private var _${original.validName}ReferenceComputed: ReferenceHolderComputed<Any, ${typeName}>? = null"
+        in
+        when {
+            1 == redefinedBy.size -> when {
+                redefinedBy.first.isSingle -> when {
+                    redefinedBy.first.isComputed -> cache
+                    redefinedBy.first.isComposite -> cache
+                    else -> ''
+                }
+                else -> ''
+            }
+            else -> ''
+        }
+    }
+}
+
 format BridgeImplOrgSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
-    MofAttributeBridging -> when {
+    MofAttributeBridging -> {
+      typeName := original.type.isPrimitive ? original.type.validName : original.type.validName+'_NN'
+      in
+      when {
         1 == redefinedBy.size -> when {
             redefinedBy.first.isSingle -> when {
-               redefinedBy.first.isComputed -> "ReferenceHolderImmutable(${redefinedBy.first.validName}?._identity, ${redefinedBy.first.validName})"
+               redefinedBy.first.isComputed -> "_${original.validName}ReferenceComputed ?: ReferenceHolderComputed<Any, ${typeName}> { ${redefinedBy.first.validName}?.let { ReferenceImmutable(it._identity, it) } }.also { _${original.validName}ReferenceComputed = it }"
                redefinedBy.first.isReference -> "${redefinedBy.first.validName}Reference"
-               redefinedBy.first.isComposite -> "ReferenceHolderImmutable(${redefinedBy.first.validName}._identity, ${redefinedBy.first.validName})"
+               redefinedBy.first.isComposite -> "_${original.validName}ReferenceComputed ?: ReferenceHolderComputed<Any, ${typeName}> { ReferenceImmutable(${redefinedBy.first.validName}._identity, ${redefinedBy.first.validName}) }.also { _${original.validName}ReferenceComputed = it }"
                else -> 'ERROR'
             }
             redefinedBy.first.isCollection -> "${redefinedBy.first.validName}.first()"
             else -> 'ERROR'
         }
         else -> 'TODO'
+      }
     }
 }
 
@@ -135,12 +160,14 @@ format PropertyBridgeOrgSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUD
     // (redefining/new/to, redefined/original)
     MofAttributeBridging -> {
         typeName := original.type.isPrimitive ? original.type.validName : original.type.validName+'_NN'
+        cache := "${$self via BridgeCacheOrgSglRef}"
         mutatable := "override val ${original.validName}Reference: ReferenceHolder<Any, ${typeName}> get() = ${$self via BridgeImplOrgSglRef}"
         accessor := "${original via PropertyAccessorSglRef}"
         redef := redefinedBy.map({ it -> it.validName})
         in
         "
           // Bridging ${original.parentType.validName}.${original.validName} with $[redef sep ', ']
+          $cache
           $mutatable
           $accessor
         "
@@ -956,7 +983,7 @@ format RamPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE
         import net.akehurst.kotlinx.utils.Reference
         import net.akehurst.kotlinx.utils.ReferenceImmutable
         import net.akehurst.kotlinx.utils.ReferenceHolder
-        import net.akehurst.kotlinx.utils.ReferenceHolderImmutable
+        import net.akehurst.kotlinx.utils.ReferenceHolderComputed
         import net.akehurst.kotlinx.utils.ReferenceExt.mutable
         import net.akehurst.kotlinx.utils.Value
         import net.akehurst.kotlinx.utils.ValueImmutable

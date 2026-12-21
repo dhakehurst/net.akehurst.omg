@@ -17,7 +17,9 @@
 
 package net.akehurst.omg.kerml.v1_0.api
 
+import net.akehurst.kotlinx.collections.OrderedSetExt.mutable
 import net.akehurst.kotlinx.utils.ReferenceExt.mutable
+import net.akehurst.kotlinx.utils.ReferenceExt.mutableOrNull
 import net.akehurst.omg.kerml.v1_0.api.KerML.Core.Classifiers.Classifier
 import net.akehurst.omg.kerml.v1_0.api.KerML.Core.Classifiers.Subclassification
 import net.akehurst.omg.kerml.v1_0.api.KerML.Core.Features.Feature
@@ -170,5 +172,27 @@ class test_KerML_Derivations {
         assertSame(m.x, m.bx.ownedRedefinitionSet.single().redefinedFeature)
         assertEquals(m.bx.ownedRedefinitionSet, m.bx.ownedSubsettingSet)
         assertTrue(m.bx.ownedTypingOrderedSet.isEmpty())
+    }
+
+    // OwningMembership::ownedMemberElement redefines Membership::memberElement, so memberElementReference is computed
+    // from it: one read-only holder for the membership's lifetime, that follows ownedMemberElement
+    @Test
+    fun memberElement_computed_from_redefinition() {
+        val m = model()
+        val mA = m.p.ownedMembershipOrderedSet.first() as OwningMembership
+        val holder = mA.memberElementReference
+        assertSame(holder, mA.memberElementReference)
+        assertNull(holder.mutableOrNull)
+        assertTrue(holder.isSet)
+        assertEquals("A", holder.reference)
+        assertSame(m.a, holder.resolved)
+        assertSame(m.a, mA.memberElement)
+
+        mA.ownedRelatedElementOrderedSet.mutable.remove(m.a)
+        mA.ownedRelatedElementOrderedSet.mutable.add(m.b)
+        assertSame(holder, mA.memberElementReference)
+        assertEquals("B", holder.reference)
+        assertSame(m.b, holder.resolved)
+        assertSame(m.b, mA.memberElement)
     }
 }
