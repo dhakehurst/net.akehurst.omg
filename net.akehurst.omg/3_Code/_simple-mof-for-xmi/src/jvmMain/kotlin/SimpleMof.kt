@@ -63,6 +63,7 @@ object SimpleMof {
                     parameter(setOf(VAL), "parentPackage", "MofPackage", true, accessor = MofPackage::parentPackage)
                 }
                 propertyOf(setOf(DER), "qualifiedName", "String")
+                propertyOf(setOf(DER), "qualifiedPath", "String")
                 propertyOf(setOf(DER), "allImport", "List") { typeArgument("String") }
                 propertyOfWithBinding(setOf(CMP, VAL), "subPackages", "List", accessor = MofPackage::subPackages) { typeArgument("MofPackage") }
                 propertyOfWithBinding(setOf(DER), "genSubPackages", "List", accessor = MofPackage::genSubPackages) { typeArgument("MofPackage") }

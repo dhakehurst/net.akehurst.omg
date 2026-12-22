@@ -41,6 +41,9 @@ format AglTypeName(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: L
 format PropertyChr(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> when {
         isComputed -> 'setOf(DER)'
+        // 'cmp' and 'ref' are only for properties whose type is a data or interface type (AGL TP4)
+        type is MofEnum -> 'setOf(VAR, STR)'
+        type.isPrimitive -> 'setOf(VAR, STR)'
         isComposite -> 'setOf(CMP, VAR, STR)'
         else -> 'setOf(REF, VAR, STR)'
     }
