@@ -153,6 +153,7 @@ object SimpleMof {
                 propertyOf(setOf(DER), "allSuperTypesMostSpecificFirst", "List") { typeArgument("MofType") }
                 propertyOf(setOf(DER), "reflectiveFeatures", "List") { typeArgument("MofReflectiveFeature") }
                 propertyOf(setOf(DER), "unionImpls", "List") { typeArgument("MofUnionImpl") }
+                propertyOf(setOf(DER), "ownedRedefinedByDerived", "List") { typeArgument("MofRedefinedByDerived") }
 
             }
             data("MofClassAttributeImplInfo") {
@@ -171,6 +172,11 @@ object SimpleMof {
                         }
                     }
                 }
+            }
+            data("MofRedefinedByDerived") {
+                propertyOf(setOf(VAL), "owner", "MofType")
+                propertyOf(setOf(VAL), "redefined", "MofProperty")
+                propertyOf(setOf(VAL), "by", "MofProperty")
             }
             data("MofUnionImpl") {
                 propertyOf(setOf(VAL), "union", "MofProperty")

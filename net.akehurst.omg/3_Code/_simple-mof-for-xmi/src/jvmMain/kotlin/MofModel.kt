@@ -354,6 +354,18 @@ abstract class MofAbstractType() : MofType {
     override val ownedRedefiningAttribute get() = ownedAttribute.filter { it.isRedefining }
     val allRedefiningAttribute by lazy { (allSuperTypes.flatMap { it.ownedRedefiningAttribute } + ownedRedefiningAttribute).toSet() }
 
+    /**
+     * The inherited stored properties that an owned derived property of this type redefines under another name
+     * (e.g. KerML Connector::sourceFeature redefines Relationship::source): for this type they are derived too.
+     */
+    val ownedRedefinedByDerived: List<MofRedefinedByDerived> by lazy {
+        val ownedNames = ownedAttribute.map { it.nameInXmi }.toSet()
+        ownedAttribute.filter { it.isComputed }.flatMap { d ->
+            d.allRedefinedProperty.filter { r -> r.isComputed.not() && r.nameInXmi != d.nameInXmi && r.nameInXmi !in ownedNames }
+                .map { r -> MofRedefinedByDerived(this, r, d) }
+        }.distinctBy { it.redefined.nameInXmi }
+    }
+
     override val allNormalisedOwnedAttribute: List<MofClassAttributeImplInfo> by lazy {
         // 2. Recursively get the normalized properties from all superclasses
         val inheritedProperties = superTypes.flatMap { st -> st.allNormalisedOwnedAttribute.flatMap { c -> c.attributes.map { r -> r.attribute } } }.toSet()
@@ -1257,6 +1269,13 @@ data class MofAssociation(
 ) {
     var parentPackage: MofPackage? = null
 }
+
+/** a stored property [redefined] that the derived property [by] of [owner] redefines (under another name) */
+data class MofRedefinedByDerived(
+    val owner: MofAbstractType,
+    val redefined: MofProperty,
+    val by: MofProperty
+)
 
 data class MofUnionImpl(
     val union: MofProperty,

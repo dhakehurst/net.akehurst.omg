@@ -98,6 +98,28 @@ format Property(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List
     }
 }
 
+// an inherited stored property that a derived property of this class redefines under another name
+// (e.g. KerML Connector::sourceFeature redefines Relationship::source) is derived for this class: AGL does not read or set it
+format RedefinedByDerived(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
+    MofRedefinedByDerived -> {
+        owner := owner.validName
+        p := redefined
+        nullable := p.isOptional ? 'true' : 'false'
+        tName := "${p via AglTypeName}"
+        in
+        when {
+            p.isSingle -> "
+                propertyOfWithBinding<$owner, Any?>(setOf(DER), \"${p.nameInXmi}\", \"$tName\", $nullable,
+                    accessor = { s: $owner -> s.${p.validName} }, mutator = null)
+            "
+            else -> "
+                propertyOfWithBinding<$owner, Any?>(setOf(DER), \"${p.nameInXmi}\", \"${p.colTypeName}\", false,
+                    accessor = { s: $owner -> s.${p.validName} }, mutator = null) { typeArgument(\"$tName\") }
+            "
+        }
+    }
+}
+
 format NamespaceName(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofPackage -> "\"${qualifiedName}\","
 }
@@ -253,6 +275,7 @@ format ApiPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE
           interface_(\"$name\", implementation = ${validName}::class) {
             $[superTypes sep $EOL via Supertype]
             $[ownedAttribute sep $EOL via Property]
+            $[ownedRedefinedByDerived sep $EOL via RedefinedByDerived]
           }
         "
         else -> "
@@ -266,6 +289,7 @@ format ApiPackageFile(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE
               execution { _ -> factory.${parentPackage.qualifiedName}.${validName}_construct(generatedIdentity()) }
             }
             $[ownedAttribute sep $EOL via Property]
+            $[ownedRedefinedByDerived sep $EOL via RedefinedByDerived]
           }
         "
     }
