@@ -18,6 +18,7 @@ package net.akehurst.omg.kerml.v1_0.agl.types
 
 import net.akehurst.language.types.api.DataType
 import net.akehurst.language.types.api.InterfaceType
+import net.akehurst.language.types.api.PropertyName
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -32,10 +33,10 @@ class test_KerMLTypesDomain {
         assertTrue(defs.isNotEmpty())
         for (d in defs) {
             // resolves supertypes and property types, which are in other namespaces
-            d.type().allResolvedProperty.values.forEach { it.typeInstance.resolvedDefinition }
+            d.type().allResolvedProperty.forEach { it.typeInstance.resolvedDefinition }
         }
         val feature = defs.first { it.name.value == "Feature" }
-        val names = feature.type().allResolvedProperty.keys.map { it.value }
+        val names = feature.type().allResolvedProperty.map { it.name.value }
         // declaredName is owned by KerML Element
         assertTrue("declaredName" in names, "$names")
         assertTrue("featuringType" in names, "$names")
@@ -46,7 +47,7 @@ class test_KerMLTypesDomain {
         val feature = defs.first { it.name.value == "Feature" } as DataType
         val ctor = feature.constructors.first { it.parameters.size == 1 }
         val obj = ctor.execution!!.invoke(listOf("_f1"))!!
-        val declaredName = feature.type().allResolvedProperty.entries.first { it.key.value == "declaredName" }.value.original
+        val declaredName = feature.type().findAllResolvedPropertyOrNull(PropertyName("declaredName"))!!.original
         declaredName.mutator!!.invoke(obj, "mass")
         assertEquals("mass", declaredName.accessor!!.invoke(obj))
     }

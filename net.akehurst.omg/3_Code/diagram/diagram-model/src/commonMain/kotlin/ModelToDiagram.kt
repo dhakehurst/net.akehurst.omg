@@ -121,7 +121,7 @@ open class ModelToDiagram(
 
     private fun sourceStructuredType(namespace: String, type: String): StructuredType {
         val ns = sourceTypes.namespace.firstOrNull { it.qualifiedName.value == namespace } ?: error("No namespace '$namespace' in the source types")
-        return ns.findOwnedTypeNamed(SimpleName(type)) as? StructuredType ?: error("No structured type '$type' in '$namespace'")
+        return ns.findOwnedTypeOrNull(SimpleName(type)) as? StructuredType ?: error("No structured type '$type' in '$namespace'")
     }
 
     private fun addComputedProperty(namespace: String, type: String, property: String, description: String, propertyType: TypeInstance, accessor: (Any) -> Any) {

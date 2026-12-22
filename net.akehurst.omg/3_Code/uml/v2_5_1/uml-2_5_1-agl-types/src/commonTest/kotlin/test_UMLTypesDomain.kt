@@ -30,10 +30,10 @@ class test_UMLTypesDomain {
         assertTrue(defs.isNotEmpty())
         for (d in defs) {
             // resolves supertypes and property types, which are in other namespaces
-            d.type().allResolvedProperty.values.forEach { it.typeInstance.resolvedDefinition }
+            d.type().allResolvedProperty.forEach { it.typeInstance.resolvedDefinition }
         }
         val pkg = defs.first { it.name.value == "Package" }
-        val names = pkg.type().allResolvedProperty.keys.map { it.value }
+        val names = pkg.type().allResolvedProperty.map { it.name.value }
         assertTrue("name" in names, "Package inherits 'name' from NamedElement (UML.CommonStructure): $names")
         assertTrue("packagedElement" in names)
     }

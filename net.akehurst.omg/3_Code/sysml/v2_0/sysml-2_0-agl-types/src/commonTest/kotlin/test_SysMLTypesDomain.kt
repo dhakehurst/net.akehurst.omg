@@ -18,6 +18,7 @@ package net.akehurst.omg.sysml.v2_0.agl.types
 
 import net.akehurst.language.types.api.DataType
 import net.akehurst.language.types.api.InterfaceType
+import net.akehurst.language.types.api.PropertyName
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -32,10 +33,10 @@ class test_SysMLTypesDomain {
         assertTrue(defs.isNotEmpty())
         for (d in defs) {
             // resolves supertypes and property types, which are in other namespaces
-            d.type().allResolvedProperty.values.forEach { it.typeInstance.resolvedDefinition }
+            d.type().allResolvedProperty.forEach { it.typeInstance.resolvedDefinition }
         }
         val partUsage = defs.first { it.name.value == "PartUsage" }
-        val names = partUsage.type().allResolvedProperty.keys.map { it.value }
+        val names = partUsage.type().allResolvedProperty.map { it.name.value }
         // declaredName is owned by KerML Element
         assertTrue("declaredName" in names, "$names")
         assertTrue("partDefinition" in names)
@@ -46,7 +47,7 @@ class test_SysMLTypesDomain {
         val partUsage = defs.first { it.name.value == "PartUsage" } as DataType
         val ctor = partUsage.constructors.first { it.parameters.size == 1 }
         val obj = ctor.execution!!.invoke(listOf("_p1"))!!
-        val declaredName = partUsage.type().allResolvedProperty.entries.first { it.key.value == "declaredName" }.value.original
+        val declaredName = partUsage.type().findAllResolvedPropertyOrNull(PropertyName("declaredName"))!!.original
         declaredName.mutator!!.invoke(obj, "engine")
         assertEquals("engine", declaredName.accessor!!.invoke(obj))
     }
@@ -56,7 +57,7 @@ class test_SysMLTypesDomain {
     }
 
     private fun property(name: String, prop: String) =
-        defs.first { it.name.value == name }.type().allResolvedProperty.entries.first { it.key.value == prop }.value.original
+        defs.first { it.name.value == name }.type().findAllResolvedPropertyOrNull(PropertyName(prop))!!.original
 
     // as the asm-transform does: the FeatureTyping is put in ownedRelationship of the feature, only its type is set
     @Test

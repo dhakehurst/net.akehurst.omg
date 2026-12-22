@@ -47,7 +47,7 @@ class test_UML_ReadAllProperties {
         for (o in elements) {
             val mc = reflective.metaclassOf(o) ?: continue
             val def = defs[mc] ?: fail("no AGL type for metaclass $mc")
-            for (p in def.type().allResolvedProperty.values) {
+            for (p in def.type().allResolvedProperty) {
                 val key = "$mc.${p.name.value}"
                 if (key in failures || p.name.value in skip) continue
                 // a resolved (inherited) property does not carry the accessor, its original does
