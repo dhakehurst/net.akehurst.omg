@@ -29,8 +29,6 @@ import net.akehurst.language.agl.simple.SyntaxAnalyserSimple
 import net.akehurst.language.api.processor.AsmTransformString
 import net.akehurst.language.asmTransform.asm.AsmTransformDomainDefault
 import net.akehurst.language.expressions.processor.reflection
-import net.akehurst.language.issues.api.LanguageProcessorPhase
-import net.akehurst.language.issues.ram.IssueHolder
 import net.akehurst.language.objectgraph.api.ObjectMappingPolicy
 import net.akehurst.omg.diagram.Diagram
 import net.akehurst.omg.sysml.v2_0.agl.types.SysMLTypesDomain
@@ -64,7 +62,7 @@ class test_SysmlTextToDiagrams {
             syntaxAnalyserResolver { p ->
                 val tg = p.targetGrammar!!
                 val trs = p.transformDomain.findNamespaceOrNull(tg.namespace.qualifiedName)!!.findOwnedDefinitionOrNull(tg.name)!!
-                ProcessResultDefault(SyntaxAnalyserSimple(p.typesDomain, p.transformDomain, trs.qualifiedName, ObjectMappingPolicy.reflection(p.typesDomain, IssueHolder(LanguageProcessorPhase.SYNTAX_ANALYSIS))))
+                ProcessResultDefault(SyntaxAnalyserSimple(p.typesDomain, p.transformDomain, trs.qualifiedName, ObjectMappingPolicy.reflection(p.typesDomain)))
             }
             crossReferenceResolver { p ->
                 val ctx = contextFromTypesDomain(p.typesDomain)
@@ -74,7 +72,7 @@ class test_SysmlTextToDiagrams {
                 res
             }
             semanticAnalyserResolver { p ->
-                ProcessResultDefault(SemanticAnalyserSimple(p.typesDomain, p.crossReferenceDomain, ObjectMappingPolicy.reflection(p.typesDomain, IssueHolder(LanguageProcessorPhase.SEMANTIC_ANALYSIS))))
+                ProcessResultDefault(SemanticAnalyserSimple(p.typesDomain, p.crossReferenceDomain, ObjectMappingPolicy.reflection(p.typesDomain)))
             }
         }
         val pres = Agl.processorFromString(File(dir, "grammar.agl-grm").readText(), config)

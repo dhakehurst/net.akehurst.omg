@@ -29,8 +29,6 @@ import net.akehurst.language.reference.asm.CrossReferenceDomainDefault
 import net.akehurst.language.api.processor.AsmTransformString
 import net.akehurst.language.asmTransform.asm.AsmTransformDomainDefault
 import net.akehurst.language.expressions.processor.reflection
-import net.akehurst.language.issues.api.LanguageProcessorPhase
-import net.akehurst.language.issues.ram.IssueHolder
 import net.akehurst.language.objectgraph.api.ObjectMappingPolicy
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Namespaces.Namespace
@@ -54,9 +52,6 @@ class test_SysMLText_toOmgObjects {
         val kermlReferencesStr by lazy { resource("kerml-references.agl-ref") }
     }
 
-    /** the issues of the syntax analysis (the object graph's own issue holder) */
-    private val saIssues = IssueHolder(LanguageProcessorPhase.SYNTAX_ANALYSIS)
-
     /** one processor for all the texts of a test (building it is slow); its objects are made by one factory */
     private val processor by lazy { processor() }
 
@@ -72,7 +67,7 @@ class test_SysMLText_toOmgObjects {
             syntaxAnalyserResolver { p ->
                 val tg = p.targetGrammar!!
                 val trs = p.transformDomain.findNamespaceOrNull(tg.namespace.qualifiedName)!!.findOwnedDefinitionOrNull(tg.name)!!
-                ProcessResultDefault(SyntaxAnalyserSimple(p.typesDomain, p.transformDomain, trs.qualifiedName, ObjectMappingPolicy.reflection(p.typesDomain, saIssues)))
+                ProcessResultDefault(SyntaxAnalyserSimple(p.typesDomain, p.transformDomain, trs.qualifiedName, ObjectMappingPolicy.reflection(p.typesDomain)))
             }
             // the SysML references, with the KerML ones merged in (as AGL's own tests of this variant do)
             crossReferenceResolver { p ->
@@ -84,7 +79,7 @@ class test_SysMLText_toOmgObjects {
             }
             // resolve the names in the Kotlin objects: AGL sets the resolved object of each kotlinx reference
             semanticAnalyserResolver { p ->
-                ProcessResultDefault(SemanticAnalyserSimple(p.typesDomain, p.crossReferenceDomain, ObjectMappingPolicy.reflection(p.typesDomain, saIssues)))
+                ProcessResultDefault(SemanticAnalyserSimple(p.typesDomain, p.crossReferenceDomain, ObjectMappingPolicy.reflection(p.typesDomain)))
             }
         }
         val pres = Agl.processorFromString(grammarStr, config)
@@ -93,9 +88,8 @@ class test_SysMLText_toOmgObjects {
     }
 
     private fun process(text: String): Pair<List<Any>, String> {
-        saIssues.clear()
         val result = processor.process(text, Agl.options { semanticAnalysis { sentenceContext(contextAsmSimple()); resolvedReferenceHandling(ResolvedReferenceHandling.SKIP_RESOLVED_IN_OBJECTS) } })
-        return Pair(result.asm?.root ?: emptyList(), (result.allIssues.all + saIssues.all).joinToString("\n"))
+        return Pair(result.asm?.root ?: emptyList(), result.allIssues.all.joinToString("\n"))
     }
 
     private fun Element.tree(indent: String = ""): String {
