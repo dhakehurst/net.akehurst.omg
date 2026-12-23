@@ -49,6 +49,17 @@ format PropertyChr(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: L
     }
 }
 
+// a 'ref' property's Kotlin value is a kotlinx Reference (ReferenceHolder; a collection of References for a collection property)
+format KotlinHoldsReference(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
+    MofProperty -> when {
+        isComputed -> ''
+        type is MofEnum -> ''
+        type.isPrimitive -> ''
+        isComposite -> ''
+        else -> 'kotlinHoldsReference = true, '
+    }
+}
+
 // the mutator sets the value; for a collection it sets the whole content (see ${model.name}TypesMutation)
 format PropertyMutator(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
     MofProperty -> {
@@ -91,11 +102,11 @@ format Property(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List
         when {
             isSingle -> "
                 propertyOfWithBinding<$owner, Any?>(${$self via PropertyChr}, \"$nameInXmi\", \"$tName\", $nullable,
-                    accessor = ${$self via PropertyAccessor}, mutator = ${$self via PropertyMutator})
+                    ${$self via KotlinHoldsReference}accessor = ${$self via PropertyAccessor}, mutator = ${$self via PropertyMutator})
             "
             else -> "
                 propertyOfWithBinding<$owner, Any?>(${$self via PropertyChr}, \"$nameInXmi\", \"$colTypeName\", false,
-                    accessor = ${$self via PropertyAccessor}, mutator = ${$self via PropertyMutator}) { typeArgument(\"$tName\") }
+                    ${$self via KotlinHoldsReference}accessor = ${$self via PropertyAccessor}, mutator = ${$self via PropertyMutator}) { typeArgument(\"$tName\") }
             "
         }
     }
