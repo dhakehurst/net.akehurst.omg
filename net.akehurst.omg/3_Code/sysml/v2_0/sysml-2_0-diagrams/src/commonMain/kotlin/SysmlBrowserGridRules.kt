@@ -117,8 +117,7 @@ object SysmlBrowserGridRules {
                                 it is Namespace -> it.ownedMember.map({it -> it})
                                 else -> List()
                             }})
-                            .filter({it -> it is Feature})
-                            .filter({it -> it.owningType is Type})
+                            .filter({it -> when { it is Feature -> it.owningType is Type  else -> false }})
                         dgm := t_rows
                     }
                 }

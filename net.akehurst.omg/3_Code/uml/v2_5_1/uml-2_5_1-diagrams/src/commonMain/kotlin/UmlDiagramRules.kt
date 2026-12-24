@@ -129,7 +129,7 @@ object UmlDiagramRules {
                         e is Pin -> e.name
                         e is ControlNode -> ''
                         e is Constraint -> e.noteText
-                        (when { e is CallBehaviorAction -> e.behavior is Interaction  else -> false }) -> e.behavior.name
+                        e is CallBehaviorAction -> (when { e.behavior is Interaction -> e.behavior.name  else -> e.name })
                         e is FinalState -> ''
                         e is Pseudostate -> (when { e.pseudostateShape == 'EntryPoint' -> e.name  e.pseudostateShape == 'ExitPoint' -> e.name  else -> '' })
                         else -> e.name
@@ -145,7 +145,7 @@ object UmlDiagramRules {
                         e is Pseudostate -> e.pseudostateShape
                         // a classifier that is the subject of UseCases
                         (when { e is Classifier -> e.useCase.isNotEmpty == true  else -> false }) -> 'Subject'
-                        (e is Class) and (e.owner.name == 'UML') -> 'Metaclass'
+                        (e is Class) and (when { e.owner is NamedElement -> e.owner.name == 'UML'  else -> false }) -> 'Metaclass'
                         e is Stereotype -> 'Stereotype'
                         e is Profile -> 'Profile'
                         e is Model -> 'Model'
@@ -173,8 +173,7 @@ object UmlDiagramRules {
                         e is ForkNode -> 'ForkNode'
                         e is JoinNode -> 'JoinNode'
                         // an interaction overview: an action that calls an Interaction is an interaction use
-                        (when { e is CallBehaviorAction -> e.behavior is Interaction  else -> false }) -> 'InteractionUse'
-                        e is CallBehaviorAction -> 'CallBehaviorAction'
+                        e is CallBehaviorAction -> (when { e.behavior is Interaction -> 'InteractionUse'  else -> 'CallBehaviorAction' })
                         e is SendSignalAction -> 'SendSignalAction'
                         e is AcceptEventAction -> 'AcceptEventAction'
                         e is Action -> 'Action'
@@ -243,7 +242,7 @@ object UmlDiagramRules {
                             e is State -> (when { e.region.size == 1 -> e.region.map({it -> it}).first.subvertex.map({it -> it})  else -> e.region.map({it -> it}) })
                             e is Region -> e.subvertex.map({it -> it})
                             // the UseCases whose first subject is this classifier
-                            (when { e is Classifier -> e.useCase.isNotEmpty == true  else -> false }) -> e.useCase.map({it -> it}).filter({it -> it.subject.map({it -> it}).first == e})
+                            (when { e is Classifier -> e.useCase.isNotEmpty == true  else -> false }) -> (when { e is Classifier -> e.useCase.map({it -> it}).filter({it -> it.subject.map({it -> it}).first == e})  else -> List() })
                                 // with the condition notes of their extends
                                 .transitiveClosure({it -> when { it is UseCase -> it.extend.map({it -> it.condition}).filter({it -> it is Constraint})  else -> List() }})
                             e is Package -> e.packagedElement.map({it -> it}).filter({it -> (it is Relationship) == false})
@@ -274,7 +273,7 @@ object UmlDiagramRules {
                             // input pins then output pins: an input pin leads (via its action) to the output pins
                             e is Action -> List(e).transitiveClosure({it -> when {
                                 it is Action -> (when { it.input.isNotEmpty == true -> it.input.map({it -> it})  else -> it.output.map({it -> it}) })
-                                it is InputPin -> it.owner.output.map({it -> it})
+                                it is InputPin -> (when { it.owner is Action -> it.owner.output.map({it -> it})  else -> List() })
                                 else -> List()
                             }}).filter({it -> it is Pin})
                             else -> List()
@@ -338,7 +337,7 @@ object UmlDiagramRules {
                         r is ActivityEdge -> r.source.diagramId
                         r is Transition -> r.source.diagramId
                         r is Connector -> r.end.map({it -> it.role.diagramId}).first
-                        r is InstanceSpecification -> r.slot.map({it -> it.value.map({it -> it.instance.diagramId}).first}).first
+                        r is InstanceSpecification -> r.slot.map({it -> it.value.map({it -> when { it is InstanceValue -> it.instance.diagramId  else -> '' }}).first}).first
                         else -> ''
                     })
                     targetId == (when {
@@ -357,7 +356,7 @@ object UmlDiagramRules {
                         r is ActivityEdge -> r.target.diagramId
                         r is Transition -> r.target.diagramId
                         r is Connector -> r.end.map({it -> it.role.diagramId}).last
-                        r is InstanceSpecification -> r.slot.map({it -> it.value.map({it -> it.instance.diagramId}).first}).last
+                        r is InstanceSpecification -> r.slot.map({it -> it.value.map({it -> when { it is InstanceValue -> it.instance.diagramId  else -> '' }}).first}).last
                         else -> ''
                     })
                     keyword == (when {

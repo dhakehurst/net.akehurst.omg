@@ -66,8 +66,8 @@ object UmlCommunicationRules {
                     id == m.diagramId
                     shape == 'MessageLink'
                     label == m.communicationText
-                    sourceId == m.sendEvent.covered.diagramId
-                    targetId == m.receiveEvent.covered.diagramId
+                    sourceId == (when { m.sendEvent is MessageOccurrenceSpecification -> m.sendEvent.covered.diagramId  else -> '' })
+                    targetId == (when { m.receiveEvent is MessageOccurrenceSpecification -> m.receiveEvent.covered.diagramId  else -> '' })
                 }
             }
         }

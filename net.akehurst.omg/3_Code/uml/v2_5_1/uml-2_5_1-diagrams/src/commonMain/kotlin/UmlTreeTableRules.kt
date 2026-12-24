@@ -132,7 +132,7 @@ object UmlTreeTableRules {
                 domain dgm r: TableRow {
                     id == a.diagramId
                     cell == List(
-                        a.owner.name,
+                        (when { a.owner is NamedElement -> a.owner.name  else -> '' }),
                         a.name,
                         (when { a.type is Type -> a.type.name  else -> '' }),
                         (('' + a.lower) + '..') + (when { a.upper == -1 -> '*'  else -> '' + a.upper }),

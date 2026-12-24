@@ -84,18 +84,18 @@ object UmlSequenceRules {
                     })
                     label == (when {
                         f is MessageOccurrenceSpecification -> f.message.name
-                        f is CombinedFragment -> f.interactionOperator.name
+                        f is CombinedFragment -> '' + f.interactionOperator
                         else -> ''
                     })
                     shape == (when {
                         f is CombinedFragment -> 'CombinedFragment'
                         f is MessageOccurrenceSpecification -> (when {
-                            f.message.messageSort.name == 'synchCall' -> 'SynchCall'
-                            f.message.messageSort.name == 'asynchCall' -> 'AsynchCall'
-                            f.message.messageSort.name == 'asynchSignal' -> 'AsynchSignal'
-                            f.message.messageSort.name == 'reply' -> 'Reply'
-                            f.message.messageSort.name == 'createMessage' -> 'CreateMessage'
-                            f.message.messageSort.name == 'deleteMessage' -> 'DeleteMessage'
+                            f.message.messageSort == MessageSort.synchCall -> 'SynchCall'
+                            f.message.messageSort == MessageSort.asynchCall -> 'AsynchCall'
+                            f.message.messageSort == MessageSort.asynchSignal -> 'AsynchSignal'
+                            f.message.messageSort == MessageSort.reply -> 'Reply'
+                            f.message.messageSort == MessageSort.createMessage -> 'CreateMessage'
+                            f.message.messageSort == MessageSort.deleteMessage -> 'DeleteMessage'
                             else -> 'SynchCall'
                         })
                         else -> ''
