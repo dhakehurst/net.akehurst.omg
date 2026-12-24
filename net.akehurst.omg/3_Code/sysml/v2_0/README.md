@@ -46,6 +46,18 @@ val root = SysML_ModelBuilder.Package(factory, "RootPackage") {
 println(SysML_ModelAsString.Package_asString(root))
 ```
 
+## Implied relationships
+
+Some relationships are implied by the spec but are not written in the textual notation (the OMG Pilot Implementation
+adds them as implicit relationships). `SysML_ImpliedRelationships.addTo(roots)` (`sysml-2_0-ram`, package
+`net.akehurst.omg.sysml.v2_0.ram`) adds them to the given elements and everything they own. Call it once names are
+resolved (e.g. after AGL's semantic analysis); calling it again adds nothing that is already there. So far:
+
+- `TransitionUsage` (`checkTransitionUsageSuccessionSourceSpecialization`): the first end of the transition's
+  succession (the empty source end of `transition t first a then b`) gets a `ReferenceSubsetting` to the transition's
+  `source`, so the succession relates `a` and `b` and `TransitionUsage.target` is `b`. The end must be an end Feature
+  (`isEnd`), as the parser sets it for a member of an `EndFeatureMembership`.
+
 ## AGL types
 
 `SysMLTypesDomain().types` is an AGL types domain with a namespace per metamodel package. Properties are named as in
