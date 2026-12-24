@@ -148,7 +148,7 @@ class test_ModelToDocument {
                                 Paragraph {
                                     run == List(
                                         'The library ',
-                                        TextRun(text := n) { ref := l.diagramId  style := Set('BOLD') },
+                                        TextRun(text := n) { ref := l.diagramId  style := Set(TextStyle.BOLD) },
                                         ' has these books:'
                                     )
                                 },
@@ -275,7 +275,7 @@ class test_ModelToDocument {
                     id == b.diagramId
                     title == b.name
                     sortKey == b.published
-                    block == [ Paragraph { run == List('Published ', TextRun(text := b.published) { style := Set('ITALIC') }) } ]
+                    block == [ Paragraph { run == List('Published ', TextRun(text := b.published) { style := Set(TextStyle.ITALIC) }) } ]
                 }
             }
 

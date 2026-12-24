@@ -54,7 +54,7 @@ object UmlDocumentRules {
                                 Paragraph {
                                     run == List(
                                         'This document describes the classes of package ',
-                                        TextRun(text := n) { ref := p.diagramId  style := Set('BOLD') },
+                                        TextRun(text := n) { ref := p.diagramId  style := Set(TextStyle.BOLD) },
                                         '.'
                                     )
                                 }
@@ -87,7 +87,7 @@ object UmlDocumentRules {
                         Paragraph {
                             run == List(
                                 'Class ',
-                                TextRun(text := c.name) { ref := c.diagramId  style := Set('BOLD') },
+                                TextRun(text := c.name) { ref := c.diagramId  style := Set(TextStyle.BOLD) },
                                 (when { c.isAbstract == true -> ' is abstract and'  else -> '' }),
                                 ((' has ' + c.ownedAttribute.size) + ' attributes:')
                             )
@@ -106,7 +106,7 @@ object UmlDocumentRules {
                     block == [
                         Paragraph {
                             run == List(
-                                TextRun(text := a.name) { ref := a.diagramId  style := Set('CODE') },
+                                TextRun(text := a.name) { ref := a.diagramId  style := Set(TextStyle.CODE) },
                                 (when { a.type is Type -> ' : ' + a.type.name  else -> '' })
                             )
                         }
