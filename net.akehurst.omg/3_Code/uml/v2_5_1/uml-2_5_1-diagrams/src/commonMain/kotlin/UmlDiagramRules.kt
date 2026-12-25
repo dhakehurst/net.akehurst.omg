@@ -123,16 +123,16 @@ object UmlDiagramRules {
                 domain dgm n: Node {
                     id == en
                     label == (when {
-                        e is Port -> e.name
-                        e is Property -> e.name + (when { e.type is Type -> ' : ' + e.type.name  else -> '' })
-                        e is InstanceSpecification -> e.name + ' : ' + e.classifier.map({it -> it.name}).first
-                        e is Pin -> e.name
+                        e is Port -> (when { e.name is String -> e.name  else -> '' })
+                        e is Property -> (when { e.name is String -> e.name  else -> '' }) + (when { e.type is Type -> ' : ' + (when { e.type.name is String -> e.type.name  else -> '' })  else -> '' })
+                        e is InstanceSpecification -> (when { e.name is String -> e.name  else -> '' }) + ' : ' + e.classifier.map({it -> (when { it.name is String -> it.name  else -> '' })}).first
+                        e is Pin -> (when { e.name is String -> e.name  else -> '' })
                         e is ControlNode -> ''
                         e is Constraint -> e.noteText
-                        e is CallBehaviorAction -> (when { e.behavior is Interaction -> e.behavior.name  else -> e.name })
+                        e is CallBehaviorAction -> (when { e.behavior is Interaction -> (when { e.behavior.name is String -> e.behavior.name  else -> '' })  else -> (when { e.name is String -> e.name  else -> '' }) })
                         e is FinalState -> ''
-                        e is Pseudostate -> (when { e.pseudostateShape == 'EntryPoint' -> e.name  e.pseudostateShape == 'ExitPoint' -> e.name  else -> '' })
-                        else -> e.name
+                        e is Pseudostate -> (when { e.pseudostateShape == 'EntryPoint' -> (when { e.name is String -> e.name  else -> '' })  e.pseudostateShape == 'ExitPoint' -> (when { e.name is String -> e.name  else -> '' })  else -> '' })
+                        else -> (when { e.name is String -> e.name  else -> '' })
                     })
                     shape == (when {
                         e is Actor -> 'Actor'
@@ -193,21 +193,21 @@ object UmlDiagramRules {
                     })
                     compartment == [
                         Compartment { name == 'attributes'  item == (when {
-                            e is Stereotype -> e.ownedAttribute.filter({it -> (it.association is Extension) == false}).map({it -> ((it.visibilitySymbol + it.name) + (when { it.type is Type -> ' : ' + it.type.name  else -> '' })) + it.multiplicityText})
-                            e is Class -> e.ownedAttribute.filter({it -> (it is Port) == false}).filter({it -> (it.isComposite == true) == false}).map({it -> ((it.visibilitySymbol + it.name) + (when { it.type is Type -> ' : ' + it.type.name  else -> '' })) + it.multiplicityText})
-                            e is DataType -> e.ownedAttribute.map({it -> ((it.visibilitySymbol + it.name) + (when { it.type is Type -> ' : ' + it.type.name  else -> '' })) + it.multiplicityText})
-                            e is Interface -> e.ownedAttribute.map({it -> ((it.visibilitySymbol + it.name) + (when { it.type is Type -> ' : ' + it.type.name  else -> '' })) + it.multiplicityText})
-                            e is Artifact -> e.ownedAttribute.map({it -> ((it.visibilitySymbol + it.name) + (when { it.type is Type -> ' : ' + it.type.name  else -> '' })) + it.multiplicityText})
+                            e is Stereotype -> e.ownedAttribute.filter({it -> (it.association is Extension) == false}).map({it -> ((it.visibilitySymbol + (when { it.name is String -> it.name  else -> '' })) + (when { it.type is Type -> ' : ' + (when { it.type.name is String -> it.type.name  else -> '' })  else -> '' })) + it.multiplicityText})
+                            e is Class -> e.ownedAttribute.filter({it -> (it is Port) == false}).filter({it -> (it.isComposite == true) == false}).map({it -> ((it.visibilitySymbol + (when { it.name is String -> it.name  else -> '' })) + (when { it.type is Type -> ' : ' + (when { it.type.name is String -> it.type.name  else -> '' })  else -> '' })) + it.multiplicityText})
+                            e is DataType -> e.ownedAttribute.map({it -> ((it.visibilitySymbol + (when { it.name is String -> it.name  else -> '' })) + (when { it.type is Type -> ' : ' + (when { it.type.name is String -> it.type.name  else -> '' })  else -> '' })) + it.multiplicityText})
+                            e is Interface -> e.ownedAttribute.map({it -> ((it.visibilitySymbol + (when { it.name is String -> it.name  else -> '' })) + (when { it.type is Type -> ' : ' + (when { it.type.name is String -> it.type.name  else -> '' })  else -> '' })) + it.multiplicityText})
+                            e is Artifact -> e.ownedAttribute.map({it -> ((it.visibilitySymbol + (when { it.name is String -> it.name  else -> '' })) + (when { it.type is Type -> ' : ' + (when { it.type.name is String -> it.type.name  else -> '' })  else -> '' })) + it.multiplicityText})
                             else -> List()
                         }) },
                         Compartment { name == 'operations'  item == (when {
-                            e is Class -> e.ownedOperation.map({it -> (it.visibilitySymbol + it.name) + it.signatureText})
-                            e is DataType -> e.ownedOperation.map({it -> (it.visibilitySymbol + it.name) + it.signatureText})
-                            e is Interface -> e.ownedOperation.map({it -> (it.visibilitySymbol + it.name) + it.signatureText})
+                            e is Class -> e.ownedOperation.map({it -> (it.visibilitySymbol + (when { it.name is String -> it.name  else -> '' })) + it.signatureText})
+                            e is DataType -> e.ownedOperation.map({it -> (it.visibilitySymbol + (when { it.name is String -> it.name  else -> '' })) + it.signatureText})
+                            e is Interface -> e.ownedOperation.map({it -> (it.visibilitySymbol + (when { it.name is String -> it.name  else -> '' })) + it.signatureText})
                             else -> List()
                         }) },
                         Compartment { name == 'extension points'  item == (when {
-                            e is UseCase -> e.extensionPoint.map({it -> it.name})
+                            e is UseCase -> e.extensionPoint.map({it -> (when { it.name is String -> it.name  else -> '' })})
                             else -> List()
                         }) },
                         Compartment { name == 'internal'  item == (when {
@@ -215,16 +215,16 @@ object UmlDiagramRules {
                             else -> List()
                         }) },
                         Compartment { name == 'literals'  item == (when {
-                            e is Enumeration -> e.ownedLiteral.map({it -> it.name})
+                            e is Enumeration -> e.ownedLiteral.map({it -> (when { it.name is String -> it.name  else -> '' })})
                             else -> List()
                         }) },
                         Compartment { name == 'slots'  item == (when {
-                            e is InstanceSpecification -> e.slot.map({it -> it.definingFeature.name + ' = ' + it.value.map({it -> when {
+                            e is InstanceSpecification -> e.slot.map({it -> (when { it.definingFeature.name is String -> it.definingFeature.name  else -> '' }) + ' = ' + it.value.map({it -> when {
                                 it is LiteralString -> '"' + it.value + '"'
                                 it is LiteralInteger -> it.value
                                 it is LiteralBoolean -> it.value
                                 it is LiteralReal -> it.value
-                                it is InstanceValue -> it.instance.name
+                                it is InstanceValue -> (when { it.instance.name is String -> it.instance.name  else -> '' })
                                 else -> '?'
                             }}).first})
                             else -> List()
@@ -291,7 +291,7 @@ object UmlDiagramRules {
                     label == (when {
                         r is Constraint -> ''
                         r is Transition -> r.transitionText
-                        r is NamedElement -> r.name
+                        r is NamedElement -> (when { r.name is String -> r.name  else -> '' })
                         else -> ''
                     })
                     shape == (when {
@@ -378,8 +378,8 @@ object UmlDiagramRules {
                             else -> ''
                         })
                         label == (when {
-                            r is Association -> List(r.memberEnd.map({it -> it}).first.name, r.memberEnd.map({it -> it}).first.multiplicityText)
-                        r is InstanceSpecification -> List(r.slot.map({it -> it.definingFeature.name}).first)
+                            r is Association -> List(r.memberEnd.map({it -> (when { it.name is String -> it.name  else -> '' })}).first, r.memberEnd.map({it -> it}).first.multiplicityText)
+                        r is InstanceSpecification -> List(r.slot.map({it -> (when { it.definingFeature.name is String -> it.definingFeature.name  else -> '' })}).first)
                             else -> List()
                         })
                     }
@@ -394,8 +394,8 @@ object UmlDiagramRules {
                             else -> ''
                         })
                         label == (when {
-                            r is Association -> List(r.memberEnd.map({it -> it}).last.name, r.memberEnd.map({it -> it}).last.multiplicityText)
-                        r is InstanceSpecification -> List(r.slot.map({it -> it.definingFeature.name}).last)
+                            r is Association -> List(r.memberEnd.map({it -> (when { it.name is String -> it.name  else -> '' })}).last, r.memberEnd.map({it -> it}).last.multiplicityText)
+                        r is InstanceSpecification -> List(r.slot.map({it -> (when { it.definingFeature.name is String -> it.definingFeature.name  else -> '' })}).last)
                             else -> List()
                         })
                     }

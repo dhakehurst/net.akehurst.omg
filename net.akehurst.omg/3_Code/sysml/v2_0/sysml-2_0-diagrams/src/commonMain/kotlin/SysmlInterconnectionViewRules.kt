@@ -75,8 +75,8 @@ object SysmlInterconnectionViewRules {
                 domain dgm n: Node {
                     id == en
                     label == (when {
-                        e is Feature -> e.name + e.typeText
-                        else -> e.name
+                        e is Feature -> (when { e.name is String -> e.name  else -> '' }) + e.typeText
+                        else -> (when { e.name is String -> e.name  else -> '' })
                     })
                     keyword == (when {
                         (e is Definition) or (e is Usage) -> List(e.keywordText)

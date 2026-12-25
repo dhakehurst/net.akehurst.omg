@@ -303,8 +303,9 @@ object SysmlExamples {
      *     }
      * }
      * ```
+     * The parts and ports named in [unnamed] ('ecu', 'ecu::ctrlOut', ...) have no name; their ids stay the same.
      */
-    fun interconnection(): Example {
+    fun interconnection(unnamed: Set<String> = emptySet()): Example {
         val factory = SysML_ModelFactoryRam("interconnection")
         val v = "Vehicle"
         val p = SysML_ModelBuilder.Package(factory, "Interconnection") {
@@ -326,8 +327,8 @@ object SysmlExamples {
                                     port("$v::engine", "fuelIn", "FuelPort")
                                     port("$v::engine", "ctrl", "ControlPort")
                                 }
-                                part(v, "ecu") {
-                                    port("$v::ecu", "ctrlOut", "ControlPort")
+                                part(v, "ecu", named = "ecu" !in unnamed) {
+                                    port("$v::ecu", "ctrlOut", "ControlPort", named = "ecu::ctrlOut" !in unnamed)
                                 }
                                 FeatureMembership("fm.$v.bind1") {
                                     ownedRelatedElementOrderedSet {
@@ -585,9 +586,9 @@ object SysmlExamples {
      * messages (by name), owned by Driving. With [vehicleEventsInSupertype] the vehicle's events and `then`s are owned by
      * `part def Machine` instead, which Vehicle specialises (`part def Vehicle :> Machine`), and the messages refer to
      * them through `vehicle`. The messages named in [unnamedMessages] have no name (`message from ... to ...;`); their ids
-     * are still 'Driving::<name>'.
+     * are still 'Driving::<name>'; so do the parts (lifelines) named in [unnamedParts].
      */
-    fun sequence(vehicleSuccessions: Boolean = true, messageSuccessions: List<Pair<String, String>> = emptyList(), vehicleEventsInSupertype: Boolean = false, unnamedMessages: Set<String> = emptySet()): Example {
+    fun sequence(vehicleSuccessions: Boolean = true, messageSuccessions: List<Pair<String, String>> = emptyList(), vehicleEventsInSupertype: Boolean = false, unnamedMessages: Set<String> = emptySet(), unnamedParts: Set<String> = emptySet()): Example {
         val factory = SysML_ModelFactoryRam("sequence")
         val d = "Driving"
         val p = SysML_ModelBuilder.Package(factory, "Sequence") {
@@ -620,7 +621,7 @@ object SysmlExamples {
                         PartDefinition(d) {
                             declaredName(d)
                             ownedRelationshipOrderedSet {
-                                part(d, "driver", "Driver") { event("$d::driver", "pushPedal"); event("$d::driver", "seeSpeed") }
+                                part(d, "driver", "Driver", named = "driver" !in unnamedParts) { event("$d::driver", "pushPedal"); event("$d::driver", "seeSpeed") }
                                 part(d, "vehicle", "Vehicle") { if (!vehicleEventsInSupertype) vehicleEvents(ve, vehicleSuccessions) }
                                 part(d, "engine", "Engine") { event("$d::engine", "start") }
                                 // owned out of time order: the successions put 'speed' after 'ignite'
@@ -779,11 +780,11 @@ object SysmlExamples {
     }
 
     /** a composite part usage '[owner]::[name]', its typing and its owned relationships */
-    private fun Relationship_ContentBuilder.part(owner: String, name: String, type: String? = null, owned: Relationship_ContentBuilder.() -> Unit = {}) {
+    private fun Relationship_ContentBuilder.part(owner: String, name: String, type: String? = null, named: Boolean = true, owned: Relationship_ContentBuilder.() -> Unit = {}) {
         FeatureMembership("fm.$owner.$name") {
             ownedRelatedElementOrderedSet {
                 PartUsage("$owner::$name") {
-                    declaredName(name)
+                    if (named) declaredName(name)
                     isComposite(true)
                     ownedRelationshipOrderedSet {
                         if (null != type) FeatureTyping("$owner::$name:$type") { }
@@ -795,11 +796,11 @@ object SysmlExamples {
     }
 
     /** a port usage '[owner]::[name]' typed by [type] */
-    private fun Relationship_ContentBuilder.port(owner: String, name: String, type: String) {
+    private fun Relationship_ContentBuilder.port(owner: String, name: String, type: String, named: Boolean = true) {
         FeatureMembership("fm.$owner.$name") {
             ownedRelatedElementOrderedSet {
                 PortUsage("$owner::$name") {
-                    declaredName(name)
+                    if (named) declaredName(name)
                     ownedRelationshipOrderedSet { FeatureTyping("$owner::$name:$type") { } }
                 }
             }
@@ -834,7 +835,7 @@ object SysmlExamples {
         }
     }
 
-    val examples: List<() -> Example> = listOf(::vehicles, ::interconnection, ::actionFlow, ::states, { sequence() })
+    val examples: List<() -> Example> = listOf(::vehicles, { interconnection() }, ::actionFlow, ::states, { sequence() })
 
     /** all elements owned (through relationships) by [root], and [root] */
     fun allElements(root: Element): List<Element> {

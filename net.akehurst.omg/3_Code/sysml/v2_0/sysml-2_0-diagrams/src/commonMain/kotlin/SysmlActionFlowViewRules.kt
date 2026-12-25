@@ -77,8 +77,8 @@ object SysmlActionFlowViewRules {
                     label == (when {
                         (e.startDoneKind == '') == false -> ''
                         e is ControlNode -> ''
-                        e is Feature -> e.name + e.typeText
-                        else -> e.name
+                        e is Feature -> (when { e.name is String -> e.name  else -> '' }) + e.typeText
+                        else -> (when { e.name is String -> e.name  else -> '' })
                     })
                     keyword == (when {
                         (e.startDoneKind == '') == false -> List()
@@ -114,7 +114,7 @@ object SysmlActionFlowViewRules {
                 domain sysml p: Feature { diagramId == pn }
                 domain dgm n: Node {
                     id == pn
-                    label == ((p.directionText + ' ') + p.name) + p.typeText
+                    label == ((p.directionText + ' ') + (when { p.name is String -> p.name  else -> '' })) + p.typeText
                     shape == 'Parameter'
                 }
             }

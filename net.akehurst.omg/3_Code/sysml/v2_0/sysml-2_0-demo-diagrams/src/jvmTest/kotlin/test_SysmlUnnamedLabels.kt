@@ -18,6 +18,8 @@ package net.akehurst.omg.sysml.v2_0.demo
 
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlActionFlowViewRules
+import net.akehurst.omg.sysml.v2_0.diagrams.SysmlBrowserGridRules
+import net.akehurst.omg.sysml.v2_0.diagrams.SysmlGeneralViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlInterconnectionViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlSequenceViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlToDiagram
@@ -26,13 +28,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * An unnamed connector, succession or message is drawn with an empty label, and the transform reports no error
- * (the label of an Edge or Step is not nullable, so it must not be set to the missing name).
+ * An unnamed connector, succession, message, part or port is drawn with an empty name in its label, and the transform
+ * reports no error (labels are not nullable, so they must not be set to the missing name).
  */
 class test_SysmlUnnamedLabels {
 
-    private fun transform(ex: SysmlExamples.Example, rules: String) =
-        SysmlToDiagram(ex.factory).transform(rules, listOf(ex.subject), { (it as Element)._identity.toString() })
+    private fun transform(ex: SysmlExamples.Example, rules: String, subject: Element = ex.subject) =
+        SysmlToDiagram(ex.factory).transform(rules, listOf(subject), { (it as Element)._identity.toString() })
+
+    private val unnamedParts = SysmlExamples.interconnection(unnamed = setOf("ecu", "ecu::ctrlOut"))
 
     // `bind fuelInlet = tank.fuelIn;` has no name
     @Test
@@ -60,5 +64,39 @@ class test_SysmlUnnamedLabels {
         val res = transform(SysmlExamples.sequence(unnamedMessages = setOf("ignite")), SysmlSequenceViewRules.transform)
         assertTrue(res.issues.errors.isEmpty(), res.issues.toString())
         assertEquals(listOf("accelerate", "", "speed"), res.ladders.single().step.map { it.label })
+    }
+
+    // `part { port : ControlPort; }`
+    @Test
+    fun interconnection_view_unnamed_part_and_port() {
+        val res = transform(unnamedParts, SysmlInterconnectionViewRules.transform)
+        assertTrue(res.issues.errors.isEmpty(), res.issues.toString())
+        val labels = res.diagrams.single().allNode.associate { it.id to it.label }
+        assertEquals("", labels["Vehicle::ecu"])
+        assertEquals(" : ControlPort", labels["Vehicle::ecu::ctrlOut"])
+    }
+
+    @Test
+    fun general_view_unnamed_part() {
+        val res = transform(unnamedParts, SysmlGeneralViewRules.transform, unnamedParts.root)
+        assertTrue(res.issues.errors.isEmpty(), res.issues.toString())
+        assertEquals("", res.diagrams.single().allNode.single { it.id == "Vehicle::ecu" }.label)
+    }
+
+    @Test
+    fun browser_and_grid_view_unnamed_part() {
+        val browser = transform(unnamedParts, SysmlBrowserGridRules.browserView, unnamedParts.root)
+        assertTrue(browser.issues.errors.isEmpty(), browser.issues.toString())
+        assertEquals("", browser.trees.single().allItem.single { it.id == "Vehicle::ecu" }.label)
+        val grid = transform(unnamedParts, SysmlBrowserGridRules.gridView, unnamedParts.root)
+        assertTrue(grid.issues.errors.isEmpty(), grid.issues.toString())
+    }
+
+    // `part : Driver { ... }` as a lifeline
+    @Test
+    fun sequence_view_unnamed_lifeline() {
+        val res = transform(SysmlExamples.sequence(unnamedParts = setOf("driver")), SysmlSequenceViewRules.transform)
+        assertTrue(res.issues.errors.isEmpty(), res.issues.toString())
+        assertEquals(" : Driver", res.ladders.single().rail.single { it.id == "Driving::driver" }.label)
     }
 }

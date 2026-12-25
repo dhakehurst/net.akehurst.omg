@@ -69,7 +69,7 @@ object SysmlStateTransitionViewRules {
                     id == en
                     label == (when {
                         e.subactionKind == 'entry' -> ''
-                        else -> e.name
+                        else -> (when { e.name is String -> e.name  else -> '' })
                     })
                     keyword == (when {
                         e.subactionKind == 'entry' -> List()

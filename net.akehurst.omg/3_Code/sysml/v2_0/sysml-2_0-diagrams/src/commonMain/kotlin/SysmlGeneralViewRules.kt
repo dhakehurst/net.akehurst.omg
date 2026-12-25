@@ -83,8 +83,8 @@ object SysmlGeneralViewRules {
                 domain dgm n: Node {
                     id == en
                     label == (when {
-                        e is Feature -> e.name + e.typeText
-                        else -> e.name
+                        e is Feature -> (when { e.name is String -> e.name  else -> '' }) + e.typeText
+                        else -> (when { e.name is String -> e.name  else -> '' })
                     })
                     keyword == (when {
                         (e is Definition) or (e is Usage) -> List(e.keywordText)
@@ -103,7 +103,7 @@ object SysmlGeneralViewRules {
                     })
                     compartment == [
                         Compartment { name == 'attributes'  item == (when {
-                            e is Type -> e.ownedFeature.filter({it -> it is AttributeUsage}).map({it -> it.name + it.typeText})
+                            e is Type -> e.ownedFeature.filter({it -> it is AttributeUsage}).map({it -> (when { it.name is String -> it.name  else -> '' }) + it.typeText})
                             else -> List()
                         }) }
                     ]
@@ -157,7 +157,7 @@ object SysmlGeneralViewRules {
                         else -> ''
                     })
                     label == (when {
-                        r is Dependency -> r.name
+                        r is Dependency -> (when { r.name is String -> r.name  else -> '' })
                         else -> ''
                     })
                 }
