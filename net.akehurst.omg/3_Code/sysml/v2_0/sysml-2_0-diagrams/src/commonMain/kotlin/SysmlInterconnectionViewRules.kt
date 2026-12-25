@@ -115,7 +115,7 @@ object SysmlInterconnectionViewRules {
                     })
                     sourceId == c.sourcePathId
                     targetId == c.targetPathId
-                    label == c.name
+                    label == (when { c.name is String -> c.name  else -> '' })
                 }
             }
         }

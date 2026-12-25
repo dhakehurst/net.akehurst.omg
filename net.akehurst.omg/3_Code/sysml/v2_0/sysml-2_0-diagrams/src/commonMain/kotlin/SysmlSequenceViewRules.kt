@@ -74,7 +74,7 @@ object SysmlSequenceViewRules {
                 domain dgm s: Step {
                     id == m.diagramId
                     shape == 'Message'
-                    label == m.name
+                    label == (when { m.name is String -> m.name  else -> '' })
                     sourceId == m.sourceFeature.lifelineId
                     targetId == m.targetFeature.map({it -> it.lifelineId}).first
                 }

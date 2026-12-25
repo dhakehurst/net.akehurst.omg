@@ -584,9 +584,10 @@ object SysmlExamples {
      * With [vehicleSuccessions] false the vehicle has no `then`s; [messageSuccessions] adds `first a then b;` between
      * messages (by name), owned by Driving. With [vehicleEventsInSupertype] the vehicle's events and `then`s are owned by
      * `part def Machine` instead, which Vehicle specialises (`part def Vehicle :> Machine`), and the messages refer to
-     * them through `vehicle`.
+     * them through `vehicle`. The messages named in [unnamedMessages] have no name (`message from ... to ...;`); their ids
+     * are still 'Driving::<name>'.
      */
-    fun sequence(vehicleSuccessions: Boolean = true, messageSuccessions: List<Pair<String, String>> = emptyList(), vehicleEventsInSupertype: Boolean = false): Example {
+    fun sequence(vehicleSuccessions: Boolean = true, messageSuccessions: List<Pair<String, String>> = emptyList(), vehicleEventsInSupertype: Boolean = false, unnamedMessages: Set<String> = emptySet()): Example {
         val factory = SysML_ModelFactoryRam("sequence")
         val d = "Driving"
         val p = SysML_ModelBuilder.Package(factory, "Sequence") {
@@ -632,7 +633,7 @@ object SysmlExamples {
                                     FeatureMembership("fm.$m") {
                                         ownedRelatedElementOrderedSet {
                                             FlowUsage(m) {
-                                                declaredName(name)
+                                                if (name !in unnamedMessages) declaredName(name)
                                                 ownedRelationshipOrderedSet {
                                                     fun owner(l: String) = if (l == "vehicle") ve else "$d::$l"
                                                     end(m, 1, listOf("$d::${from.first}", "${owner(from.first)}::${from.second}"))

@@ -131,7 +131,7 @@ object SysmlActionFlowViewRules {
                     })
                     sourceId == c.sourceEndId
                     targetId == c.targetEndId
-                    label == c.name
+                    label == (when { c.name is String -> c.name  else -> '' })
                 }
             }
         }
