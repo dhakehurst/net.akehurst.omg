@@ -35,14 +35,14 @@ interface examples_ModelFactory : HierarchicalFactory, HierarchicalReferenceStor
 
 }
 
-data class examples_ModelFactoryRam(
+class examples_ModelFactoryRam(
     override val identity: Any,
 ) : examples_ModelFactory, HierarchicalReferenceStore<Any> by HierarchicalReferenceStoreByHashMap(null, identity) {
 
     // --- HierarchicalFactory ---
-    override val parentFactory: HierarchicalFactory? = null
-    override val rootFactory: HierarchicalFactory = this
     override val qualifiedIdentity: List<Any> = listOf(identity)
+    override val rootFactory get() = this
+    override val parentFactory: HierarchicalFactory? = null
 
     // --- examples_ModelFactory ---
     override val common = common_PackageFactoryRam(this, "common")

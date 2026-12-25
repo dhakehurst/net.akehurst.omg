@@ -34,7 +34,7 @@ interface redefined_PackageFactory : HierarchicalReferenceStore<Any>, Hierarchic
     fun SingleRefRedefDiffNameSameTypeAttribute_construct(_identity: Any): SingleRefRedefDiffNameSameTypeAttribute
 }
 
-data class redefined_PackageFactoryRam(
+class redefined_PackageFactoryRam(
     override val parentFactory: examples_ModelFactory,
     override val identity: Any,
 ) : redefined_PackageFactory, HierarchicalReferenceStore<Any> by HierarchicalReferenceStoreByHashMap(parentFactory, identity) {
