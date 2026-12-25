@@ -450,11 +450,13 @@ class MofXmiParser(
             if (it.isNotEmpty()) isOrdered = it.toBoolean()
         }
         // a property may redefine, and subset, more than one property
+        // a reference into another XMI file is an href '<file-url>#<xmi:id>'; keep only the xmi:id,
+        // as for generalizations and redefined operations, because properties are matched by xmi:id
         val redefinedRefs = getChildrenByTagName(propertyElement, "redefinedProperty").map {
-            it.getAttribute("xmi:idref").ifBlank { it.getAttribute("href") }
+            it.getAttribute("xmi:idref").ifBlank { it.getAttribute("href").substringAfter("#") }
         }
         val subsettedRefs = getChildrenByTagName(propertyElement, "subsettedProperty").map {
-            it.getAttribute("xmi:idref").ifBlank { it.getAttribute("href") }
+            it.getAttribute("xmi:idref").ifBlank { it.getAttribute("href").substringAfter("#") }
         }
         val prop = MofProperty(
             model,

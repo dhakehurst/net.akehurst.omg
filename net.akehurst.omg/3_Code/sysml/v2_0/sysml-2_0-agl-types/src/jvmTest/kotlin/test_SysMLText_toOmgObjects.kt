@@ -153,6 +153,37 @@ class test_SysMLText_toOmgObjects {
     }
 
     /**
+     * 'port p : ~PD;': ConjugatedPortTyping.conjugatedPortDefinition redefines FeatureTyping.type (a redefinition of a KerML
+     * property, referenced from the SysML XMI by href), so type, general and conjugatedPortDefinition are one slot.
+     * Likewise PortConjugation.originalPortDefinition redefines Conjugation.originalType.
+     */
+    @Test
+    fun conjugated_port_typing() {
+        val text = """
+            package T {
+                port def PD;
+                part def X { port p : ~PD; }
+            }
+        """.trimIndent()
+        val (roots, issues) = process(text)
+        // (the warnings are about the SysML library, which is not loaded)
+        assertTrue(issues.lines().none { it.contains("kind=ERROR") }, issues)
+        val root = roots.single() as Namespace
+        fun Element.owned() = ownedRelationshipOrderedSet.flatMap { it.ownedRelatedElementOrderedSet }
+        val t = root.owned().single()
+        val pd = t.owned().first { it.declaredName == "PD" } as net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Ports.PortDefinition
+        val x = t.owned().first { it.declaredName == "X" }
+        val p = x.owned().single() as net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Ports.PortUsage
+        val typing = p.ownedRelationshipOrderedSet.filterIsInstance<net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Ports.ConjugatedPortTyping>().single()
+        kotlin.test.assertSame<Any?>(pd.conjugatedPortDefinition, typing.conjugatedPortDefinition)
+        kotlin.test.assertSame<Any?>(typing.conjugatedPortDefinition, typing.type)
+        kotlin.test.assertSame<Any?>(typing.conjugatedPortDefinition, typing.general)
+        kotlin.test.assertSame<Any?>(pd.conjugatedPortDefinition, p.typeOrderedSet.single())
+        kotlin.test.assertSame<Any?>(pd, pd.conjugatedPortDefinition!!.ownedPortConjugator.originalPortDefinition)
+        kotlin.test.assertSame<Any?>(pd, pd.conjugatedPortDefinition!!.ownedPortConjugator.originalType)
+    }
+
+    /**
      * Every valid SysML file of AGL's language repository (directory given by system property 'sysml.valid.dir', else skipped):
      * counts the files that throw, and the issues.
      */
