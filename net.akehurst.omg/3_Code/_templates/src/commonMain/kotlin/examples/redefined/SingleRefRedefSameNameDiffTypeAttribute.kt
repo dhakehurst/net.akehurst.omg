@@ -17,7 +17,7 @@
 package net.akehurst.omg.templates.examples.redefined
 
 import net.akehurst.kotlinx.utils.ManagedReference
-import net.akehurst.kotlinx.utils.Reference
+import net.akehurst.kotlinx.utils.ReferenceHolder
 import net.akehurst.omg.templates.examples.common.PropTypeB
 import net.akehurst.omg.templates.examples.simple.SingleRefAttribute
 
@@ -26,21 +26,21 @@ interface SingleRefRedefSameNameDiffTypeAttribute : SingleRefAttribute {
      * prop1: PropType [1] { redefines SingleReferenceAttribute.prop1 }
      */
     override val prop1: PropTypeB
-    override val prop1Reference: Reference<Any, PropTypeB>
+    override val prop1Reference: ReferenceHolder<Any, PropTypeB>
 
     /**
      * prop2: PropType [0..1] { redefines SingleReferenceAttribute.prop1 }
      */
     override val prop2: PropTypeB?
-    override val prop2Reference: Reference<Any, PropTypeB>
+    override val prop2Reference: ReferenceHolder<Any, PropTypeB>
 }
 
 data class SingleRefRedefSameNameDiffTypeAttributeRam(val _factory: redefined_PackageFactory, override val _identity: Any): SingleRefRedefSameNameDiffTypeAttribute {
     override val prop1: PropTypeB get() = prop1Reference.resolved ?: error("prop1 not resolved")
-    override val prop1Reference = ManagedReference<Any, PropTypeB>(null, "SingleRefRedefSameNameDiffTypeAttributeRam.prop1", PropTypeB::class)
+    override val prop1Reference: ReferenceHolder<Any, PropTypeB> = ManagedReference<Any, PropTypeB>(null, "SingleRefRedefSameNameDiffTypeAttributeRam.prop1", PropTypeB::class)
 
     override val prop2: PropTypeB? get() = prop2Reference.resolved
-    override val prop2Reference = ManagedReference<Any, PropTypeB>(null, "SingleRefRedefSameNameDiffTypeAttributeRam.prop2", PropTypeB::class)
+    override val prop2Reference: ReferenceHolder<Any, PropTypeB> = ManagedReference<Any, PropTypeB>(null, "SingleRefRedefSameNameDiffTypeAttributeRam.prop2", PropTypeB::class)
 
     override fun toString(): String = "SingleRefRedefSameNameDiffTypeAttribute '${_factory.qualifiedIdentity.joinToString(".")}.$_identity'"
 }

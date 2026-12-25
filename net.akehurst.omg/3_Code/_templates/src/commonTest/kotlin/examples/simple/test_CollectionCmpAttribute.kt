@@ -20,7 +20,7 @@ import net.akehurst.kotlinx.collections.ListExt.mutable
 import net.akehurst.kotlinx.collections.OrderedSetExt.mutable
 import net.akehurst.kotlinx.collections.orderedSetOf
 import net.akehurst.kotlinx.utils.cast
-import net.akehurst.omg.templates.examples.Example
+import net.akehurst.omg.templates.examples.Examples_ModelBuilder.Example
 import net.akehurst.omg.templates.examples.Examples_ModelAsString
 import net.akehurst.omg.templates.examples.examples_ModelFactoryRam
 import kotlin.test.Test
@@ -174,7 +174,6 @@ class test_CollectionCmpAttribute {
                     PropType 'TestModelFactory.common.p2.3'
                   ]
                   prop3 = Set []
-                  prop4 = Collection []
               ]
         """.trimIndent()
         assertEquals(expected, actual)

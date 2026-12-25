@@ -19,7 +19,7 @@ package net.akehurst.omg.templates.examples.simple
 import net.akehurst.kotlinx.utils.HierarchicalReferenceStoreExt.resolve
 import net.akehurst.kotlinx.utils.ReferenceExt.mutable
 import net.akehurst.kotlinx.utils.cast
-import net.akehurst.omg.templates.examples.Example
+import net.akehurst.omg.templates.examples.Examples_ModelBuilder.Example
 import net.akehurst.omg.templates.examples.Examples_ModelAsString
 import net.akehurst.omg.templates.examples.examples_ModelFactoryRam
 import kotlin.test.*

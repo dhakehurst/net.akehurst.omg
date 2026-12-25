@@ -16,9 +16,10 @@
 
 package net.akehurst.omg.templates.examples.simple
 
-import net.akehurst.kotlinx.collections.ManagedList
-import net.akehurst.kotlinx.utils.ManagedReference
+import net.akehurst.kotlinx.collections.ManagedReferenceList
 import net.akehurst.kotlinx.utils.Reference
+import net.akehurst.kotlinx.utils.ReferenceHolder
+import net.akehurst.kotlinx.utils.ReferenceHolderComputed
 import net.akehurst.omg.templates.examples.common.Element
 import net.akehurst.omg.templates.examples.common.PropType
 
@@ -36,19 +37,21 @@ interface DerivedUnionRefAttribute : Element {
     /**
      * derivedRef: PropType [0..1] {reference isDerivedUnion=true}
      */
-    val derivedRefReference: Reference<Any, PropType>
+    val derivedRefReference: ReferenceHolder<Any, PropType>
     val derivedRef: PropType?
 }
 
 data class DerivedUnionRefAttributeRam(val _factory: simple_PackageFactory, override val _identity: Any) : DerivedUnionRefAttribute {
-    private val _refs = ManagedList<ManagedReference<Any, PropType>>("DerivedUnionRefAttribute.refs", ManagedReference::class)
+    private val _refs = ManagedReferenceList<PropType>("DerivedUnionRefAttribute.refs", PropType::class)
     override val refsReference: List<Reference<Any, PropType>> get() = _refs
     override val refs: List<PropType> get() = _refs.map { it.resolved ?: throw IllegalStateException("unresolved reference in refs") }
 
-    // derivedRef is a computed read-only reference. For illustration we compute it from the first resolved ref if present.
-    private val _derivedRefBacking = ManagedReference<Any, PropType>(null, "DerivedUnionRefAttribute.derivedRef", PropType::class)
-    override val derivedRefReference: Reference<Any, PropType> get() = _derivedRefBacking
-    override val derivedRef: PropType? get() = _derivedRefBacking.resolved ?: refs.firstOrNull()
+    // derivedRef is a computed read-only reference (as the generator makes a derived union: a ReferenceHolderComputed,
+    // made on first read and kept). For illustration it is the first of refs.
+    private var _derivedRefReferenceComputed: ReferenceHolderComputed<Any, PropType>? = null
+    override val derivedRefReference: ReferenceHolder<Any, PropType>
+        get() = _derivedRefReferenceComputed ?: ReferenceHolderComputed<Any, PropType> { _refs.firstOrNull() }.also { _derivedRefReferenceComputed = it }
+    override val derivedRef: PropType? get() = derivedRefReference.resolved
 
     override fun toString(): String = "DerivedUnionRefAttribute '${_factory.qualifiedIdentity.joinToString(".")}.$_identity'"
 }

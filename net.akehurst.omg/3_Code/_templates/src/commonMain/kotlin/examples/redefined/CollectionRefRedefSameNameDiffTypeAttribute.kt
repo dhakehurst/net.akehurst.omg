@@ -16,11 +16,12 @@
 
 package net.akehurst.omg.templates.examples.redefined
 
-import net.akehurst.kotlinx.collections.ManagedList
 import net.akehurst.kotlinx.collections.ManagedOrderedSet
-import net.akehurst.kotlinx.collections.ManagedSet
+import net.akehurst.kotlinx.collections.ManagedReferenceCollection
+import net.akehurst.kotlinx.collections.ManagedReferenceList
+import net.akehurst.kotlinx.collections.ManagedReferenceOrderedSet
+import net.akehurst.kotlinx.collections.ManagedReferenceSet
 import net.akehurst.kotlinx.collections.OrderedSet
-import net.akehurst.kotlinx.utils.ManagedReference
 import net.akehurst.kotlinx.utils.Reference
 import net.akehurst.omg.templates.examples.common.PropTypeB
 import net.akehurst.omg.templates.examples.simple.CollectionRefAttribute
@@ -55,7 +56,7 @@ interface CollectionRefRedefSameNameDiffTypeAttribute : CollectionRefAttribute {
 
 data class CollectionRefRedefSameNameDiffTypeAttributeRam(val _factory: redefined_PackageFactory, override val _identity: Any) : CollectionRefRedefSameNameDiffTypeAttribute {
 
-    private val _prop1 = ManagedOrderedSet<ManagedReference<Any, PropTypeB>>("CollectionRefRedefSameNameDiffTypeAttribute.prop1", ManagedReference::class)
+    private val _prop1 = ManagedReferenceOrderedSet<PropTypeB>("CollectionRefRedefSameNameDiffTypeAttribute.prop1", PropTypeB::class)
     override val prop1OrderedSetReference: OrderedSet<Reference<Any, PropTypeB>> get() = _prop1
     override val prop1OrderedSet: OrderedSet<PropTypeB>
         get() = run {
@@ -67,17 +68,17 @@ data class CollectionRefRedefSameNameDiffTypeAttributeRam(val _factory: redefine
             res
         }
 
-    private val _prop2 = ManagedList<ManagedReference<Any, PropTypeB>>("CollectionRefRedefSameNameDiffTypeAttribute.prop2", ManagedReference::class)
+    private val _prop2 = ManagedReferenceList<PropTypeB>("CollectionRefRedefSameNameDiffTypeAttribute.prop2", PropTypeB::class)
     override val prop2ListReference: List<Reference<Any, PropTypeB>> get() = _prop2
     override val prop2List: List<PropTypeB>
         get() = _prop2.map { it.resolved ?: throw IllegalStateException("unresolved reference in prop2List") }
 
-    private val _prop3 = ManagedSet<ManagedReference<Any, PropTypeB>>("CollectionRefRedefSameNameDiffTypeAttribute.prop3", ManagedReference::class)
+    private val _prop3 = ManagedReferenceSet<PropTypeB>("CollectionRefRedefSameNameDiffTypeAttribute.prop3", PropTypeB::class)
     override val prop3SetReference: Set<Reference<Any, PropTypeB>> get() = _prop3
     override val prop3Set: Set<PropTypeB>
         get() = _prop3.mapTo(LinkedHashSet()) { it.resolved ?: throw IllegalStateException("unresolved reference in prop3Set") }
 
-    private val _prop4 = ManagedList<ManagedReference<Any, PropTypeB>>("CollectionRefRedefSameNameDiffTypeAttribute.prop4", ManagedReference::class)
+    private val _prop4 = ManagedReferenceCollection<PropTypeB>("CollectionRefRedefSameNameDiffTypeAttribute.prop4", PropTypeB::class)
     override val prop4CollectionReference: Collection<Reference<Any, PropTypeB>> get() = _prop4
     override val prop4Collection: Collection<PropTypeB>
         get() = _prop4.map { it.resolved ?: throw IllegalStateException("unresolved reference in prop4Collection") }

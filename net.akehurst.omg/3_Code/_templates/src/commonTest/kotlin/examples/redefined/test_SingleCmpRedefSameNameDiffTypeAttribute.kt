@@ -18,7 +18,7 @@ package net.akehurst.omg.templates.examples.redefined
 
 import net.akehurst.kotlinx.utils.ValueExt.mutable
 import net.akehurst.kotlinx.utils.cast
-import net.akehurst.omg.templates.examples.Example
+import net.akehurst.omg.templates.examples.Examples_ModelBuilder.Example
 import net.akehurst.omg.templates.examples.Examples_ModelAsString
 import net.akehurst.omg.templates.examples.examples_ModelFactoryRam
 import net.akehurst.omg.templates.examples.redefined.SingleCmpRedefSameNameDiffTypeAttribute

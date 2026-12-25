@@ -16,7 +16,7 @@
 package net.akehurst.omg.templates.examples.simple
 
 import net.akehurst.kotlinx.utils.ManagedReference
-import net.akehurst.kotlinx.utils.Reference
+import net.akehurst.kotlinx.utils.ReferenceHolder
 import net.akehurst.omg.templates.examples.common.Element
 import net.akehurst.omg.templates.examples.common.PropType
 import net.akehurst.omg.templates.examples.examples_ModelFactory
@@ -26,22 +26,22 @@ interface SingleRefAttribute: Element {
      * prop1: PropType [1] {reference}
      */
     val prop1: PropType
-    val prop1Reference: Reference<Any, PropType>
+    val prop1Reference: ReferenceHolder<Any, PropType>
 
     /**
      * prop2: PropType [0..1] {reference}
      */
     val prop2: PropType?
-    val prop2Reference: Reference<Any, PropType>
+    val prop2Reference: ReferenceHolder<Any, PropType>
 }
 
 data class SingleRefAttributeRam(val _factory: simple_PackageFactory, override val _identity: Any) : SingleRefAttribute {
 
     override val prop1: PropType get() = prop1Reference.resolved ?: error("prop1 not resolved")
-    override val prop1Reference = ManagedReference<Any, PropType>(null, "SingleRefAttributeRam.prop1", PropType::class)
+    override val prop1Reference: ReferenceHolder<Any, PropType> = ManagedReference<Any, PropType>(null, "SingleRefAttributeRam.prop1", PropType::class)
 
     override val prop2: PropType? get() = prop2Reference.resolved
-    override val prop2Reference = ManagedReference<Any, PropType>(null, "SingleRefAttributeRam.prop2", PropType::class)
+    override val prop2Reference: ReferenceHolder<Any, PropType> = ManagedReference<Any, PropType>(null, "SingleRefAttributeRam.prop2", PropType::class)
 
     override fun toString(): String = "SingleRefAttribute '${_factory.qualifiedIdentity.joinToString(".")}.$_identity' "
 }

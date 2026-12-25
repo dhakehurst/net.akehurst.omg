@@ -16,11 +16,13 @@
 
 package net.akehurst.omg.templates.examples.simple
 
-import net.akehurst.kotlinx.collections.ManagedList
 import net.akehurst.kotlinx.collections.ManagedOrderedSet
+import net.akehurst.kotlinx.collections.ManagedReferenceCollection
+import net.akehurst.kotlinx.collections.ManagedReferenceList
+import net.akehurst.kotlinx.collections.ManagedReferenceOrderedSet
+import net.akehurst.kotlinx.collections.ManagedReferenceSet
 import net.akehurst.kotlinx.collections.ManagedSet
 import net.akehurst.kotlinx.collections.OrderedSet
-import net.akehurst.kotlinx.utils.ManagedReference
 import net.akehurst.kotlinx.utils.Reference
 import net.akehurst.omg.templates.examples.common.Element
 import net.akehurst.omg.templates.examples.common.PropType
@@ -55,8 +57,8 @@ interface CollectionRefAttribute : Element {
 
 data class CollectionRefAttributeRam(val _factory: simple_PackageFactory, override val _identity: Any) : CollectionRefAttribute {
 
-    // backing stores are managed collections of ManagedReference so callbacks can be supported by RAM realisation
-    private val _prop1 = ManagedOrderedSet<ManagedReference<Any, PropType>>("CollectionRefAttribute.prop1", ManagedReference::class)
+    // backing stores are managed collections of Reference (ManagedReferenceList, -Set, ...) so callbacks can be supported by RAM realisation
+    private val _prop1 = ManagedReferenceOrderedSet<PropType>("CollectionRefAttribute.prop1", PropType::class)
     override val prop1OrderedSetReference: OrderedSet<Reference<Any, PropType>> get() = _prop1
     override val prop1OrderedSet: OrderedSet<PropType>
         get() = run {
@@ -68,12 +70,12 @@ data class CollectionRefAttributeRam(val _factory: simple_PackageFactory, overri
             res
         }
 
-    private val _prop2 = ManagedList<ManagedReference<Any, PropType>>("CollectionRefAttribute.prop2", ManagedReference::class)
+    private val _prop2 = ManagedReferenceList<PropType>("CollectionRefAttribute.prop2", PropType::class)
     override val prop2ListReference: List<Reference<Any, PropType>> get() = _prop2
     override val prop2List: List<PropType>
         get() = _prop2.map { it.resolved ?: throw IllegalStateException("unresolved reference in prop2List") }
 
-    private val _prop3 = ManagedSet<ManagedReference<Any, PropType>>("CollectionRefAttribute.prop3", ManagedReference::class)
+    private val _prop3 = ManagedReferenceSet<PropType>("CollectionRefAttribute.prop3", PropType::class)
     override val prop3SetReference: Set<Reference<Any, PropType>> get() = _prop3
     override val prop3Set: Set<PropType>
         get() = run {
@@ -85,7 +87,7 @@ data class CollectionRefAttributeRam(val _factory: simple_PackageFactory, overri
             res
         }
 
-    private val _prop4 = ManagedList<ManagedReference<Any, PropType>>("CollectionRefAttribute.prop4", ManagedReference::class)
+    private val _prop4 = ManagedReferenceCollection<PropType>("CollectionRefAttribute.prop4", PropType::class)
     override val prop4CollectionReference: Collection<Reference<Any, PropType>> get() = _prop4
     override val prop4Collection: Collection<PropType>
         get() = _prop4.map { it.resolved ?: throw IllegalStateException("unresolved reference in prop4Collection") }

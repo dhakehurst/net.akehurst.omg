@@ -17,8 +17,7 @@
 package net.akehurst.omg.templates.examples.simple
 
 import net.akehurst.kotlinx.collections.ListExt.mutable
-import net.akehurst.kotlinx.utils.ManagedReference
-import net.akehurst.kotlinx.utils.ReferenceExt.mutable
+import net.akehurst.kotlinx.utils.ReferenceImmutable
 import net.akehurst.omg.templates.examples.common.PropType
 import net.akehurst.omg.templates.examples.examples_ModelFactoryRam
 import kotlin.test.Test
@@ -38,15 +37,18 @@ class test_DerivedUnionRefAttribute {
         assertNull(obj.derivedRef)
 
         val p1 = factory.common.PropType_construct("r1")
-        val mref = ManagedReference<Any, PropType>(null, "dr.refs", PropType::class)
-        mref.mutable.set(p1._identity, p1)
+        val mref = ReferenceImmutable<Any, PropType>(p1._identity, p1)
         obj.refsReference.mutable.add(mref)
 
         assertEquals(p1, obj.derivedRef)
 
-        // override derivedRef via its backing reference
+        // derivedRef is computed (read-only): adding another ref does not change it, removing the first does
         val p2 = factory.common.PropType_construct("r2")
-        obj.derivedRefReference.mutable.set(p2._identity, p2)
+        val mref2 = ReferenceImmutable<Any, PropType>(p2._identity, p2)
+        obj.refsReference.mutable.add(mref2)
+        assertEquals(p1, obj.derivedRef)
+        obj.refsReference.mutable.remove(mref)
         assertEquals(p2, obj.derivedRef)
+        assertEquals(p2._identity, obj.derivedRefReference.reference)
     }
 }

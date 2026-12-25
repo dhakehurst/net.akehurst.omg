@@ -20,8 +20,8 @@ import net.akehurst.kotlinx.collections.ListExt.mutable
 import net.akehurst.kotlinx.collections.OrderedSetExt.mutable
 import net.akehurst.kotlinx.collections.orderedSetOf
 import net.akehurst.kotlinx.utils.HierarchicalReferenceStoreExt.resolve
-import net.akehurst.kotlinx.utils.ManagedReference
-import net.akehurst.kotlinx.utils.ReferenceExt.mutable
+import net.akehurst.kotlinx.utils.ManagedResolvableReference
+import net.akehurst.kotlinx.utils.ReferenceImmutable
 import net.akehurst.omg.templates.examples.common.PropType
 import net.akehurst.omg.templates.examples.examples_ModelFactoryRam
 import kotlin.test.Test
@@ -40,8 +40,7 @@ class test_CollectionRefAttribute {
 
         val pv = factory.common.PropType_construct("p1")
 
-        val mref = ManagedReference<Any, PropType>(null, "test.mref", PropType::class)
-        mref.mutable.set(pv._identity, pv)
+        val mref = ReferenceImmutable<Any, PropType>(pv._identity, pv)
 
         obj.prop1OrderedSetReference.mutable.add(mref)
 
@@ -54,8 +53,7 @@ class test_CollectionRefAttribute {
         val obj = factory.simple.CollectionRefAttribute_construct( "cr2")
 
         val pv = factory.common.PropType_construct("pr1")
-        val mref = ManagedReference<Any, PropType>(null, "test2.mref", PropType::class)
-        mref.mutable.reference = pv._identity
+        val mref = ManagedResolvableReference<Any, PropType>(pv._identity, "test2.mref", PropType::class)
         obj.prop2ListReference.mutable.add(mref)
 
         // unresolved until factory.resolve is called
