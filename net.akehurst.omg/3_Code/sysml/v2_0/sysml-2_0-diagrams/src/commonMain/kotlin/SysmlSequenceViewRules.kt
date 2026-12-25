@@ -64,7 +64,7 @@ object SysmlSequenceViewRules {
                 domain dgm r: Rail {
                     id == lid
                     shape == 'Lifeline'
-                    label == p.name + p.typeText
+                    label == (when { p.name is String -> p.name  else -> '' }) + p.typeText
                     keyword == List(p.keywordText)
                 }
             }

@@ -214,7 +214,7 @@ object DiagramTypesDomain {
                 supertypes("DiagramElement")
                 constructor_ { execution { TableRow() } }
                 // the values are kept as given (no value, Unit, becomes null)
-                propertyOfWithBinding<TableRow, Any?>(setOf(CMP, VAR, STR), "cell", "List", accessor = { s: TableRow -> s.cell }, mutator = { s: TableRow, v: Any? -> s.cell = (v as? Collection<*>)?.map { c -> c.takeUnless { it == Unit } } ?: emptyList() }) { typeArgument("Any") }
+                propertyOfWithBinding<TableRow, Any?>(setOf(CMP, VAR, STR), "cell", "List", accessor = { s: TableRow -> s.cell }, mutator = { s: TableRow, v: Any? -> s.cell = (v as? Collection<*>)?.map { c -> c.takeUnless { it == Unit } } ?: emptyList() }) { typeArgument("Any", nullable = true) }
             }
             // kotlinx-datetime values for DATE and DATETIME cells, e.g. LocalDate(year := 2026, month := 12, day := 9) {}
             data("LocalDate", implementation = LocalDate::class) {

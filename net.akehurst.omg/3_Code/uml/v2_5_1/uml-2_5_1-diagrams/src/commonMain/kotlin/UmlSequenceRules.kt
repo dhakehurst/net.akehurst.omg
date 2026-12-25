@@ -71,7 +71,7 @@ object UmlSequenceRules {
                 domain dgm r: Rail {
                     id == lid
                     shape == 'Lifeline'
-                    label == ll.name + (when { ll.represents.type is Type -> ' : ' + ll.represents.type.name  else -> '' })
+                    label == (when { ll.name is String -> ll.name  else -> '' }) + (when { ll.represents.type is Type -> ' : ' + (when { ll.represents.type.name is String -> ll.represents.type.name  else -> '' })  else -> '' })
                 }
             }
 
@@ -83,7 +83,7 @@ object UmlSequenceRules {
                         else -> f.diagramId
                     })
                     label == (when {
-                        f is MessageOccurrenceSpecification -> f.message.name
+                        f is MessageOccurrenceSpecification -> (when { f.message.name is String -> f.message.name  else -> '' })
                         f is CombinedFragment -> '' + f.interactionOperator
                         else -> ''
                     })

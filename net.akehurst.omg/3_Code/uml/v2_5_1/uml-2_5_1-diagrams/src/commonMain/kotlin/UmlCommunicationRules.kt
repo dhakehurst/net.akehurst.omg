@@ -56,7 +56,7 @@ object UmlCommunicationRules {
                 domain dgm n: Node {
                     id == lid
                     shape == 'Lifeline'
-                    label == ll.name + (when { ll.represents.type is Type -> ' : ' + ll.represents.type.name  else -> '' })
+                    label == (when { ll.name is String -> ll.name  else -> '' }) + (when { ll.represents.type is Type -> ' : ' + (when { ll.represents.type.name is String -> ll.represents.type.name  else -> '' })  else -> '' })
                 }
             }
 

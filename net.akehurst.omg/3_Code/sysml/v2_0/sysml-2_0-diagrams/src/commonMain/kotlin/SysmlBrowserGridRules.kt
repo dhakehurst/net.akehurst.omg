@@ -56,8 +56,8 @@ object SysmlBrowserGridRules {
                 domain dgm i: TreeItem {
                     id == e.diagramId
                     label == (when {
-                        e is Feature -> e.name + e.typeText
-                        else -> e.name
+                        e is Feature -> (when { e.name is String -> e.name  else -> '' }) + e.typeText
+                        else -> (when { e.name is String -> e.name  else -> '' })
                     })
                     shape == (when {
                         e is Package -> 'Package'

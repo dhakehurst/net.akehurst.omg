@@ -73,11 +73,11 @@ object UmlTreeTableRules {
                 domain dgm i: TreeItem {
                     id == e.diagramId
                     label == (when {
-                        e is Generalization -> e.general.name
-                        e is Dependency -> e.client.map({it -> it.name}).first + ' -> ' + e.supplier.map({it -> it.name}).first
-                        e is Property -> e.name + (when { e.type is Type -> ' : ' + e.type.name  else -> '' })
-                        e is Operation -> e.name + '()'
-                        e is NamedElement -> e.name
+                        e is Generalization -> (when { e.general.name is String -> e.general.name  else -> '' })
+                        e is Dependency -> e.client.map({it -> (when { it.name is String -> it.name  else -> '' })}).first + ' -> ' + e.supplier.map({it -> (when { it.name is String -> it.name  else -> '' })}).first
+                        e is Property -> (when { e.name is String -> e.name  else -> '' }) + (when { e.type is Type -> ' : ' + (when { e.type.name is String -> e.type.name  else -> '' })  else -> '' })
+                        e is Operation -> (when { e.name is String -> e.name  else -> '' }) + '()'
+                        e is NamedElement -> (when { e.name is String -> e.name  else -> '' })
                         else -> ''
                     })
                     shape == $metaclass
