@@ -147,8 +147,8 @@ The Sequence View draws them in layout-graph's ladder frame tabs (`LadderLayoutS
 The SysML modules are the largest; `--max-workers=1` keeps the Kotlin daemon from running out of memory.
 `test_SysMLText_toOmgObjects` (JVM, `sysml-2_0-agl-types`) parses SysML v2 text with AGL's `SysML/v2.0_2026-04`
 `agl-metamodel` grammar and asm-transform (copied into `src/jvmTest/resources/agl-metamodel`, from AGL
-4.2.4.10-inwork 4e33c0cc) into SysML objects, through `SysMLTypesDomain` and `ObjectMappingPolicy.reflection` (the
-syntax analyser's default makes AsmStructures). AGL's reference resolver, with the SysML and KerML `references.agl-ref` of that variant (also copied), sets the resolved object of the kotlinx Reference a name was given to; a stored 'ref' property is read by AGL as its kotlinx ReferenceHolder (single-valued) or its References (collection). The test uses `resolvedReferenceHandling(SKIP_RESOLVED_IN_OBJECTS)`, so references that the ram has already re-keyed to their target's identity are not looked up again. Without the model libraries, names of library elements stay unresolved.
+4.2.4.10-inwork d4384cef) into SysML objects, through `SysMLTypesDomain` and `ObjectMappingPolicy.reflection` (the
+syntax analyser's default makes AsmStructures). AGL's reference resolver, with the SysML and KerML `references.agl-ref` of that variant (also copied), sets the resolved object of the kotlinx Reference a name was given to; a stored 'ref' property is read by AGL as its kotlinx ReferenceHolder (single-valued) or its References (collection). The test uses `resolvedReferenceHandling(SKIP_RESOLVED_IN_OBJECTS)`, so references that the ram has already re-keyed to their target's identity are not looked up again (within one run AGL never looks up again a reference it resolved in that run, whatever the setting). Without the model libraries, names of library elements stay unresolved.
 With `-Psysml.valid.dir=<AGL>/language-repository/languages/SysML/v2.0_2026-04/valid` it also runs every file there
 and prints what fails.
 
