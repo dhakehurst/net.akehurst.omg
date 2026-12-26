@@ -23,7 +23,9 @@ package net.akehurst.omg.sysml.v2_0.diagrams
  * - the subject is a container node; the states it owns are nodes inside it, holding the states they own in turn;
  * - the entry action of the subject and of each state is drawn as an initial node (a filled circle);
  * - transitions are edges from their source to their target, labelled 'trigger [guard] / effect'; a succession
- *   (e.g. from the entry action, `entry; then off;`) is an unlabelled transition.
+ *   owned as a feature (e.g. from the entry action, `entry; then off;`), a SuccessionAsUsage or a KerML Succession, is
+ *   an unlabelled transition. The empty source end of such a succession refers to the previous occurrence once
+ *   SysML_ImpliedRelationships (sysml-2_0-ram) has been applied.
  * The shape names are those known by [net.akehurst.omg.sysml.v2_0.diagrams.compose.SysmlShapeRegistry].
  */
 object SysmlStateTransitionViewRules {
@@ -55,7 +57,7 @@ object SysmlStateTransitionViewRules {
                     relate all TransitionToEdge {
                         sysml := List(s)
                             .transitiveClosure({it -> it.ownedFeature.filter({it -> it is StateUsage})})
-                            .map({it -> it.ownedFeature.filter({it -> (it is TransitionUsage) or (it is SuccessionAsUsage)})})
+                            .map({it -> it.ownedFeature.filter({it -> (it is TransitionUsage) or (it is Succession)})})
                             .flatten
                         dgm := d_edges
                     }

@@ -35,6 +35,7 @@ import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Relationship
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Relationship_ContentBuilder
 import net.akehurst.omg.sysml.v2_0.api.SysML_ModelBuilder
 import net.akehurst.omg.sysml.v2_0.api.SysML_ModelFactory
+import net.akehurst.omg.sysml.v2_0.ram.SysML_ImpliedRelationships
 import net.akehurst.omg.sysml.v2_0.ram.SysML_ModelFactoryRam
 import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Views.NamespaceExpose
 import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Views.ViewUsage
@@ -562,6 +563,108 @@ object SysmlExamples {
         resolveReferences(p)
         val subject = allElements(p).first { it._identity.toString() == s }
         return Example("State Transition View", factory, p, subject)
+    }
+
+    /**
+     * An example for the State Transition View with an entry succession and a trigger with a payload. As in the textual
+     * notation:
+     * ```
+     * package S {
+     *     attribute def Go;
+     *     state def M {
+     *         entry; then a;
+     *         state a;
+     *         state b;
+     *         transition a_to_b first a accept Go then b;
+     *     }
+     * }
+     * ```
+     * built as the textual notation gives it: `then a` is a SuccessionAsUsage (TargetSuccession; a KerML Succession if
+     * [entrySuccessionAsUsage] is false) with an empty source end; the succession of the transition has an empty source
+     * end; the trigger is an AcceptActionUsage whose payload parameter (a ReferenceUsage typed by Go, owned through a
+     * ParameterMembership) has direction [payloadDirection] (ParameterMembership requires 'in',
+     * validateParameterMembershipParameterDirection). The empty source ends are filled by [SysML_ImpliedRelationships].
+     */
+    fun entryAndAccept(entrySuccessionAsUsage: Boolean = true, payloadDirection: FeatureDirectionKind? = FeatureDirectionKind.in_): Example {
+        val factory = SysML_ModelFactoryRam("entryAndAccept")
+        val m = "M"
+        val p = SysML_ModelBuilder.Package(factory, "S") {
+            declaredName("S")
+            ownedRelationshipOrderedSet {
+                OwningMembership("m.Go") { ownedRelatedElementOrderedSet { AttributeDefinition("Go") { declaredName("Go") } } }
+                OwningMembership("m.$m") {
+                    ownedRelatedElementOrderedSet {
+                        StateDefinition(m) {
+                            declaredName(m)
+                            ownedRelationshipOrderedSet {
+                                StateSubactionMembership("ssm.$m.entry") {
+                                    kind(StateSubactionKind.entry)
+                                    ownedRelatedElementOrderedSet { ActionUsage("$m::entry") { } }
+                                }
+                                val then = "$m::entry-then"
+                                FeatureMembership("fm.$then") {
+                                    ownedRelatedElementOrderedSet {
+                                        val ends: Relationship_ContentBuilder.() -> Unit = { emptyEnd(then, 1); end(then, 2, listOf("$m::a")) }
+                                        if (entrySuccessionAsUsage) SuccessionAsUsage(then) { ownedRelationshipOrderedSet { ends() } }
+                                        else Succession(then) { ownedRelationshipOrderedSet { ends() } }
+                                    }
+                                }
+                                state(m, "a") { }
+                                state(m, "b") { }
+                                val t = "$m::a_to_b"
+                                FeatureMembership("fm.$t") {
+                                    ownedRelatedElementOrderedSet {
+                                        TransitionUsage(t) {
+                                            declaredName("a_to_b")
+                                            ownedRelationshipOrderedSet {
+                                                Membership("ref-member:$t=>$m::a") { }
+                                                TransitionFeatureMembership("tfm.$t.trigger") {
+                                                    kind(TransitionFeatureKind.trigger)
+                                                    ownedRelatedElementOrderedSet {
+                                                        AcceptActionUsage("$t::trigger") {
+                                                            ownedRelationshipOrderedSet {
+                                                                ParameterMembership("pm.$t::trigger.payload") {
+                                                                    ownedRelatedElementOrderedSet {
+                                                                        ReferenceUsage("$t::trigger::payload") {
+                                                                            if (null != payloadDirection) direction(payloadDirection)
+                                                                            ownedRelationshipOrderedSet { FeatureTyping("$t::trigger::payload:Go") { } }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                OwningMembership("om.$t.succession") {
+                                                    ownedRelatedElementOrderedSet {
+                                                        Succession("$t::succession") {
+                                                            ownedRelationshipOrderedSet {
+                                                                emptyEnd("$t::succession", 1)
+                                                                end("$t::succession", 2, listOf("$m::b"))
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        resolveReferences(p)
+        SysML_ImpliedRelationships.addTo(listOf(p))
+        val subject = allElements(p).first { it._identity.toString() == m }
+        return Example("State Transition View (entry, accept)", factory, p, subject)
+    }
+
+    /** an empty connector end '[connector]::end[n]' (e.g. the source end of `then a;`) */
+    private fun Relationship_ContentBuilder.emptyEnd(connector: String, n: Int) {
+        val end = "$connector::end$n"
+        EndFeatureMembership("efm.$end") { ownedRelatedElementOrderedSet { ReferenceUsage(end) { isEnd(true) } } }
     }
 
     /**

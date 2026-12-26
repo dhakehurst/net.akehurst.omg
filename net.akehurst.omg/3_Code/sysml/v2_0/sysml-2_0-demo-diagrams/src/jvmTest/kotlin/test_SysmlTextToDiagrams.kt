@@ -36,7 +36,9 @@ import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Namespaces.Namespace
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlGeneralViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlInterconnectionViewRules
+import net.akehurst.omg.sysml.v2_0.diagrams.SysmlStateTransitionViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlToDiagram
+import net.akehurst.omg.sysml.v2_0.ram.SysML_ImpliedRelationships
 import net.akehurst.omg.sysml.v2_0.ram.SysML_ModelFactoryRam
 import java.io.File
 import kotlin.test.Test
@@ -136,5 +138,39 @@ class test_SysmlTextToDiagrams {
         val ports = d.allNode.filter { it.shape == "Port" }.map { it.id }.toSet()
         assertEquals(setOf("Vehicles::Vehicle::engine.fuelIn", "Vehicles::Vehicle::tank.fuelOut"), ports)
         assertEquals(listOf("Vehicles::Vehicle::tank.fuelOut" to "Vehicles::Vehicle::engine.fuelIn"), d.edge.map { it.sourceId to it.targetId })
+    }
+
+    /**
+     * `entry; then a;` gives a line from the entry node to a, once SysML_ImpliedRelationships has given the empty source
+     * end of the succession the entry action; the transition goes from a to b.
+     * (The label of the transition is 'Go' only if the text transform gives the payload parameter of `accept Go`
+     * direction 'in', as ParameterMembership requires; until then it is ''.)
+     */
+    @Test
+    fun states_state_transition_view() {
+        val root = parse("""
+            package S {
+                attribute def Go;
+                state def M {
+                    entry; then a;
+                    state a;
+                    state b;
+                    transition a_to_b first a accept Go then b;
+                }
+            }
+        """.trimIndent())
+        SysML_ImpliedRelationships.addTo(listOf(root))
+        val m = root.owned().single().owned().first { it.declaredName == "M" }
+        val idOf = { e: Any -> (e as Element).let { it.qualifiedName ?: it._identity.toString() } }
+        val stv = SysmlToDiagram(factory).transform(SysmlStateTransitionViewRules.transform, listOf(m), idOf)
+        println("state transition view m2m issues: ${stv.issues}")
+        stv.diagrams.forEach { println(it.dump()) }
+        assertEquals(1, stv.diagrams.size)
+        val d = stv.diagrams[0]
+        val entry = d.allNode.single { it.shape == "Initial" }.id
+        assertEquals(
+            listOf(entry to "S::M::a", "S::M::a" to "S::M::b"),
+            d.edge.map { it.sourceId to it.targetId }
+        )
     }
 }

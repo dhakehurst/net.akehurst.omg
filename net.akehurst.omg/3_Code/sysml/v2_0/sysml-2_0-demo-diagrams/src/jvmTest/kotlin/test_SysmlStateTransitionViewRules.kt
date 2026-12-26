@@ -22,6 +22,8 @@ import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlStateTransitionViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlToDiagram
 import kotlin.test.Test
+import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Types.FeatureDirectionKind
+import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.States.TransitionUsage
 import kotlin.test.assertEquals
 
 class test_SysmlStateTransitionViewRules {
@@ -32,8 +34,7 @@ class test_SysmlStateTransitionViewRules {
         edge.forEach { e -> appendLine("  edge '${e.id}' ${e.shape} ${e.sourceId}->${e.targetId} '${e.label}'") }
     }
 
-    private fun stateTransitionView(): Diagram {
-        val ex = SysmlExamples.states()
+    private fun stateTransitionView(ex: SysmlExamples.Example = SysmlExamples.states()): Diagram {
         val res = SysmlToDiagram(ex.factory).transform(SysmlStateTransitionViewRules.transform, listOf(ex.subject), { (it as Element)._identity.toString() })
         println("m2m issues: ${res.issues}")
         res.diagrams.forEach { println(it.dump()) }
@@ -63,5 +64,43 @@ class test_SysmlStateTransitionViewRules {
                 "Transition 'switchOn' off -> on",
             ), edges
         )
+    }
+
+    private fun Diagram.edgeTexts() = edge.map { e -> "${e.shape} '${e.label}' ${e.sourceId.substringAfter("::")} -> ${e.targetId.substringAfter("::")}" }.sorted()
+
+    /** `entry; then a;` gives a line from the entry node to a; `accept Go` labels the transition 'Go' */
+    @Test
+    fun entry_succession_and_accept_payload() {
+        val d = stateTransitionView(SysmlExamples.entryAndAccept())
+        assertEquals(listOf("entry", "a", "b"), d.node[0].child.map { it.id.substringAfter("::") })
+        assertEquals("Initial", d.allNode.first { it.id == "M::entry" }.shape)
+        assertEquals(listOf("Transition '' entry -> a", "Transition 'Go' a -> b"), d.edgeTexts())
+    }
+
+    /** the same with `then a` as a KerML Succession (not a SuccessionAsUsage) */
+    @Test
+    fun entry_succession_as_kerml_succession() {
+        val d = stateTransitionView(SysmlExamples.entryAndAccept(entrySuccessionAsUsage = false))
+        assertEquals(listOf("Transition '' entry -> a", "Transition 'Go' a -> b"), d.edgeTexts())
+    }
+
+    /** transitionText of `accept Go`: the type of the payload parameter */
+    @Test
+    fun transitionText_accept_payload() {
+        val ex = SysmlExamples.entryAndAccept()
+        val t = SysmlExamples.allElements(ex.root).filterIsInstance<TransitionUsage>().single()
+        assertEquals("Go", SysmlToDiagram.transitionText(t))
+    }
+
+    /**
+     * A payload with no direction is not a parameter (Step::parameter = directedFeature), so the AcceptActionUsage has
+     * no payloadParameter and the label is empty. ParameterMembership requires direction 'in'
+     * (validateParameterMembershipParameterDirection), which the model's producer (e.g. a text transform) must set.
+     */
+    @Test
+    fun transitionText_accept_payload_without_direction() {
+        val ex = SysmlExamples.entryAndAccept(payloadDirection = null)
+        val t = SysmlExamples.allElements(ex.root).filterIsInstance<TransitionUsage>().single()
+        assertEquals("", SysmlToDiagram.transitionText(t))
     }
 }

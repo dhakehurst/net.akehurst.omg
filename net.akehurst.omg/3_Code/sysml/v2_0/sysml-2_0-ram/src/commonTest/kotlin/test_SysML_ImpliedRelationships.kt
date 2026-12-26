@@ -19,7 +19,10 @@ import net.akehurst.omg.sysml.v2_0.api.KerML.Core.Features.ReferenceSubsetting
 import net.akehurst.omg.sysml.v2_0.api.KerML.Kernel.Connectors.Succession
 import net.akehurst.omg.sysml.v2_0.api.KerML.Kernel.Packages.Package
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Namespaces.Membership
+import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Actions.ActionDefinition
+import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Actions.ActionUsage
 import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.States.StateDefinition
+import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.States.StateSubactionKind
 import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.States.StateUsage
 import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.States.TransitionUsage
 import net.akehurst.omg.sysml.v2_0.api.SysML_ModelBuilder
@@ -123,5 +126,130 @@ class test_SysML_ImpliedRelationships {
         SysML_ImpliedRelationships.addTo(listOf(m.p))
         SysML_ImpliedRelationships.addTo(listOf(m.p))
         assertEquals(1, m.succession.connectorEndOrderedSet.first().ownedRelationshipOrderedSet.size)
+    }
+
+    /**
+     *   package Q { state def M { entry; then a; state a; } }
+     * as the textual notation gives it: `then a;` is a succession owned (FeatureMembership) by M, its first end empty,
+     * its second end with a ReferenceSubsetting to a.
+     */
+    private class EntryModel(val q: Package, val entry: ActionUsage, val a: StateUsage, val succession: Succession)
+
+    private fun entryModel(): EntryModel {
+        val factory = SysML_ModelFactoryRam("TestFactoryRam")
+        val q = SysML_ModelBuilder.Package(factory, "Q") {
+            declaredName("Q")
+            ownedRelationshipOrderedSet {
+                OwningMembership("mM") {
+                    ownedRelatedElementOrderedSet {
+                        StateDefinition("M") {
+                            declaredName("M")
+                            ownedRelationshipOrderedSet {
+                                StateSubactionMembership("ssmEntry") {
+                                    kind(StateSubactionKind.entry)
+                                    ownedRelatedElementOrderedSet { ActionUsage("M::entry") { } }
+                                }
+                                FeatureMembership("fmThen") {
+                                    ownedRelatedElementOrderedSet {
+                                        Succession("M::then") {
+                                            ownedRelationshipOrderedSet {
+                                                EndFeatureMembership("then.efm1") { ownedRelatedElementOrderedSet { ReferenceUsage("then.end1") { isEnd(true) } } }
+                                                EndFeatureMembership("then.efm2") {
+                                                    ownedRelatedElementOrderedSet {
+                                                        ReferenceUsage("then.end2") {
+                                                            isEnd(true)
+                                                            ownedRelationshipOrderedSet { ReferenceSubsetting("then.end2::>a") { } }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                FeatureMembership("fmA") { ownedRelatedElementOrderedSet { StateUsage("M::a") { declaredName("a") } } }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        val m = q.ownedElementOrderedSet.filterIsInstance<StateDefinition>().single()
+        val entry = m.ownedElementOrderedSet.filterIsInstance<ActionUsage>().first { it !is StateUsage }
+        val a = m.ownedElementOrderedSet.filterIsInstance<StateUsage>().single()
+        val succession = m.ownedElementOrderedSet.filterIsInstance<Succession>().single()
+        (succession.connectorEndOrderedSet.last().ownedReferenceSubsetting as ReferenceSubsetting).referencedFeatureReference.mutable.set("a", a)
+        return EntryModel(q, entry, a, succession)
+    }
+
+    @Test
+    fun entry_succession_without_implied_source() {
+        val m = entryModel()
+        assertEquals(listOf<Any>(m.a), m.succession.relatedFeatureList)
+    }
+
+    @Test
+    fun entry_succession_source_is_entry_action() {
+        val m = entryModel()
+        SysML_ImpliedRelationships.addTo(listOf(m.q))
+        val rs = m.succession.connectorEndOrderedSet.first().ownedReferenceSubsetting
+        assertNotNull(rs)
+        assertSame(m.entry, rs.referencedFeature)
+        assertEquals(listOf<Any>(m.entry, m.a), m.succession.relatedFeatureList)
+        assertSame(m.entry, m.succession.sourceFeature)
+        assertEquals(listOf<Any>(m.a), m.succession.targetFeatureOrderedSet.toList())
+        SysML_ImpliedRelationships.addTo(listOf(m.q))
+        assertEquals(1, m.succession.connectorEndOrderedSet.first().ownedRelationshipOrderedSet.size)
+    }
+
+    /**
+     *   action def A { action a1; attribute x; then a2; action a2; }
+     * the source of `then a2;` is a1: the attribute usage x is not an occurrence usage, so it is skipped.
+     */
+    @Test
+    fun succession_source_skips_non_occurrence_usages() {
+        val factory = SysML_ModelFactoryRam("TestFactoryRam")
+        val pkg = SysML_ModelBuilder.Package(factory, "R") {
+            declaredName("R")
+            ownedRelationshipOrderedSet {
+                OwningMembership("mA") {
+                    ownedRelatedElementOrderedSet {
+                        ActionDefinition("A") {
+                            declaredName("A")
+                            ownedRelationshipOrderedSet {
+                                FeatureMembership("fmA1") { ownedRelatedElementOrderedSet { ActionUsage("A::a1") { declaredName("a1") } } }
+                                FeatureMembership("fmX") { ownedRelatedElementOrderedSet { AttributeUsage("A::x") { declaredName("x") } } }
+                                FeatureMembership("fmThen") {
+                                    ownedRelatedElementOrderedSet {
+                                        SuccessionAsUsage("A::then") {
+                                            ownedRelationshipOrderedSet {
+                                                EndFeatureMembership("then.efm1") { ownedRelatedElementOrderedSet { ReferenceUsage("then.end1") { isEnd(true) } } }
+                                                EndFeatureMembership("then.efm2") {
+                                                    ownedRelatedElementOrderedSet {
+                                                        ReferenceUsage("then.end2") {
+                                                            isEnd(true)
+                                                            ownedRelationshipOrderedSet { ReferenceSubsetting("then.end2::>a2") { } }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                FeatureMembership("fmA2") { ownedRelatedElementOrderedSet { ActionUsage("A::a2") { declaredName("a2") } } }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        val ad = pkg.ownedElementOrderedSet.filterIsInstance<ActionDefinition>().single()
+        val actions = ad.ownedElementOrderedSet.filterIsInstance<ActionUsage>()
+        val a1 = actions.first { it.name == "a1" }
+        val a2 = actions.first { it.name == "a2" }
+        val succession = ad.ownedElementOrderedSet.filterIsInstance<Succession>().single()
+        (succession.connectorEndOrderedSet.last().ownedReferenceSubsetting as ReferenceSubsetting).referencedFeatureReference.mutable.set("a2", a2)
+        SysML_ImpliedRelationships.addTo(listOf(pkg))
+        assertSame(a1, succession.sourceFeature)
+        assertEquals(listOf<Any>(a2), succession.targetFeatureOrderedSet.toList())
     }
 }
