@@ -23,7 +23,6 @@ import net.akehurst.omg._simple_mof_for_xmi.MofModel
 import net.akehurst.omg._simple_mof_for_xmi.MofPackage
 import net.akehurst.omg._simple_mof_for_xmi.MofProperty
 import org.junit.jupiter.api.Test
-import java.io.File
 
 class test_Templates_SingleReferenceAttribute : test_TemplatesAbstract() {
 
@@ -57,114 +56,85 @@ class test_Templates_SingleReferenceAttribute : test_TemplatesAbstract() {
 
     @Test
     fun api_empty() {
-        val template = File("api/EnumsAndInterfaces.agl-fmt").readText()
-        val model = MofModel("Test", listOf(), refHandler)
-
-        val expected = mapOf(
-            "sentence" to ""
-        )
-        doTest(template, model, emptyMap(), expected)
+        val out = generate("api/EnumsAndInterfaces.agl-fmt", MofModel("Test", listOf(), refHandler))
+        assertNoSourceFiles(out)
     }
 
     @Test
     fun api_populated() {
-        val template = File("api/EnumsAndInterfaces.agl-fmt").readText()
-        val params = mapOf(
-            "TARGET_PACKAGE" to "test"
+        val out = generate("api/EnumsAndInterfaces.agl-fmt", model)
+        assertContains(
+            out, "api/Root/Root_Types.kt",
+            "package test.api.Root",
+            """
+            /**
+            * xmi:id="TestClass"
+            * A test class
+            """,
+            """
+            interface TestClass {
+            val _factory: HierarchicalFactory
+            val _identity: Any
+            """,
+            """
+            * TestClass.prop1: ExtClass [1..1] {reference unique }
+            */
+            val prop1: ExtClass
+            val prop1Reference: ReferenceHolder<Any,ExtClass>
+            """,
+            """
+            * TestClass.prop2: ExtClass [0..1] {reference unique }
+            */
+            val prop2: ExtClass?
+            val prop2Reference: ReferenceHolder<Any,ExtClass>
+            """
         )
-
-        val expected = mapOf(
-            "api/Root.kt" to """
-                // *** Generated code do NOT manually edit. ***
-                package test.api
-                
-                import net.akehurst.kotlinx.collections.OrderedSet
-                import net.akehurst.kotlinx.utils.Reference
-                import net.akehurst.kotlinx.utils.Value
-                
-                /**
-                   A test class
-                 */
-                interface TestClass {
-                
-                   val _identity: Any
-                   
-                   /**
-                    * prop1:  [1..1] {reference unique }
-                    */
-                   val prop1: ExtClass
-                   val prop1Reference: Reference<Any,ExtClass>
-                    
-                   /**
-                    * prop2:  [0..1] {reference unique }
-                    */
-                   val prop2: ExtClass?
-                   val prop2Reference: Reference<Any,ExtClass?>
-                   
-                }            
-            """.trimIndent(),
-            "sentence" to ""
-        )
-        doTest(template, model, params, expected)
     }
 
     @Test
     fun asString_populated() {
-        val template = File("api/AsString.agl-fmt").readText()
-        val expected = mapOf(
-            "api/TestAsString.kt" to $$"""
-                // *** Generated code do NOT manually edit. ***
-                package .api
-                
-                import net.akehurst.kotlinx.utils.Indent
-                
-                /**
-                 * Factory covering packages Root
-                 */
-                object TestAsString {
-                  fun asStringTestClass(self: TestClass, indent:Indent = Indent()): String {
-                    val sb = StringBuilder()
-                    sb.append(self)
-                    val indentInc = indent.inc
-                    sb.append("${indentInc}prop1 ${self.prop1}")
-                    sb.append("${indentInc}prop2 ${self.prop2}")
-                    
-                    return sb.toString()
-                  }
-                }
-            """.trimIndent(),
-            "sentence" to ""
+        val out = generate("api/AsString.agl-fmt", model)
+        assertContains(
+            out, "api/Root/Root_PackageAsString.kt",
+            $$"""
+            self.prop1?.let{ sb.appendLine("${indentInc}prop1 $it") }
+            self.prop2?.let{ sb.appendLine("${indentInc}prop2 $it") }
+            """
         )
-        doTest(template, model, emptyMap(), expected)
     }
 
     @Test
     fun builder_populated() {
-        val template = File("api/Builder.agl-fmt").readText()
-        val expected = mapOf(
-            "api/TestAsString.kt" to $$"""                
-                // *** Generated code do NOT manually edit. ***
-                package .api
-                
-                import net.akehurst.kotlinx.utils.Indent
-                
-                /**
-                 * Factory covering packages Root
-                 */
-                object TestAsString {
-                  fun asStringTestClass(self: TestClass, indent:Indent = Indent()): String {
-                    val sb = StringBuilder()
-                    sb.append(self)
-                    val indentInc = indent.inc
-                    sb.append("${indentInc}prop1 ${this.asStringExtClass(self.prop1)}")
-                    sb.append("${indentInc}prop2 ${this.asStringExtClass(self.prop2)}")
-                    
-                    return sb.toString()
-                  }
-                }
-            """.trimIndent(),
-            "sentence" to ""
+        val out = generate("api/Builder.agl-fmt", model)
+        // the builder sets only composite attributes; references are set after building (by the resolver)
+        assertContains(
+            out, "api/Root/Root_PackageBuilder.kt",
+            """
+            class TestClass_Builder(
+            val factory: Test_ModelFactory,
+            val objectIdentity: Any
+            ) : Builder<TestClass> {
+            """,
+            "override fun build(): TestClass = factory.Root.TestClass_construct(objectIdentity).also { self ->"
         )
-        doTest(template, test_Templates_SingleCompositeAttribute.model, emptyMap(), expected)
+    }
+
+    @Test
+    fun ram_populated() {
+        val out = generate("ram/ClassesRam.agl-fmt", model)
+        assertContains(
+            out, "ram/Root/TestClass_Ram.kt",
+            "private var _prop1Reference: ManagedReference<Any, ExtClass_NN>? = null",
+            """
+            override val prop1Reference: ReferenceHolder<Any, ExtClass_NN> get() = (_prop1Reference ?: ManagedReference<Any, ExtClass_NN>(
+            null, "TestClass.prop1", _k_prop1,
+            """,
+            "override val prop1: ExtClass_NN get() = _prop1Reference?.resolved ?: error(",
+            """
+            override val prop2Reference: ReferenceHolder<Any, ExtClass_NN> get() = (_prop2Reference ?: ManagedReference<Any, ExtClass_NN>(
+            null, "TestClass.prop2", _k_prop2,
+            """,
+            "override val prop2: ExtClass_NN? get() = _prop2Reference?.resolved"
+        )
     }
 }

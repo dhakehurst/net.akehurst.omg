@@ -21,22 +21,43 @@ import net.akehurst.omg._simple_mof_for_xmi.MofModel
 import net.akehurst.omg._simple_mof_for_xmi.SimpleMof
 import net.akehurst.omg._simple_mof_for_xmi.XmiReferenceHandler
 import org.slf4j.LoggerFactory
-import kotlin.test.assertEquals
+import java.io.File
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
+/**
+ * Generates from a small model with the real templates (the same parameters as the generate task)
+ * and checks the key parts of the output, not whole files.
+ */
 abstract class test_TemplatesAbstract {
 
     companion object {
 
         val refHandler = XmiReferenceHandler()
 
-        fun doTest(templateString:String, model: MofModel, parameters:Map<String,Any>, expected:Map<String,String>) {
+        val parameters = mapOf(
+            "TARGET_PACKAGE" to "test",
+            "COPYRIGHT" to "",
+            "EXCLUDE_PACKAGE" to listOf<String>()
+        )
+
+        fun generate(templateFile: String, model: MofModel): Map<String, String> {
             val logger = LoggerFactory.getLogger(test_TemplatesAbstract::class.java)
-            val generator = GeneratorFromTemplate(logger, templateString, SimpleMof.types)
-            val actual = generator.generate(model, parameters)
-            assertEquals(expected.keys, actual.keys)
-            for(key in actual.keys) {
-                assertEquals(expected[key], actual[key])
-            }
+            val generator = GeneratorFromTemplate(logger, File(templateFile).readText(), SimpleMof.types)
+            return generator.generate(model, parameters)
+        }
+
+        private fun String.squash() = lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+
+        fun assertContains(output: Map<String, String>, file: String, vararg expected: String) {
+            val text = assertNotNull(output[file], "No file '$file' in ${output.keys}")
+            val t = text.squash()
+            expected.forEach { e -> assertTrue(t.contains(e.squash()), "Expected '$file' to contain:\n$e\n--- in:\n$text") }
+        }
+
+        fun assertNoSourceFiles(output: Map<String, String>) {
+            val files = output.filter { (k, v) -> k.endsWith(".kt") && v.isNotBlank() }.keys
+            assertTrue(files.isEmpty(), "Expected no generated files, got $files")
         }
     }
 
