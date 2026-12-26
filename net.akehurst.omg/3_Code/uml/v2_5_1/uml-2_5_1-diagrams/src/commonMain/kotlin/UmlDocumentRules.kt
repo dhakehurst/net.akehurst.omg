@@ -87,7 +87,7 @@ object UmlDocumentRules {
                         Paragraph {
                             run == List(
                                 'Class ',
-                                TextRun(text := c.name) { ref := c.diagramId  style := Set(TextStyle.BOLD) },
+                                TextRun(text := (when { c.name is String -> c.name  else -> '' })) { ref := c.diagramId  style := Set(TextStyle.BOLD) },
                                 (when { c.isAbstract == true -> ' is abstract and'  else -> '' }),
                                 ((' has ' + c.ownedAttribute.size) + ' attributes:')
                             )
@@ -106,7 +106,7 @@ object UmlDocumentRules {
                     block == [
                         Paragraph {
                             run == List(
-                                TextRun(text := a.name) { ref := a.diagramId  style := Set(TextStyle.CODE) },
+                                TextRun(text := (when { a.name is String -> a.name  else -> '' })) { ref := a.diagramId  style := Set(TextStyle.CODE) },
                                 (when { a.type is Type -> ' : ' + a.type.name  else -> '' })
                             )
                         }
@@ -121,9 +121,9 @@ object UmlDocumentRules {
                     kind == 'Features'
                     column == List(
                         'Class',
-                        TableColumn(name := 'Attributes', kind := 'INTEGER'.toEnum<ColumnKind>()) {},
-                        TableColumn(name := 'Operations', kind := 'INTEGER'.toEnum<ColumnKind>()) {},
-                        TableColumn(name := 'Abstract', kind := 'BOOLEAN'.toEnum<ColumnKind>()) {}
+                        TableColumn(name := 'Attributes', kind := ColumnKind.INTEGER) {},
+                        TableColumn(name := 'Operations', kind := ColumnKind.INTEGER) {},
+                        TableColumn(name := 'Abstract', kind := ColumnKind.BOOLEAN) {}
                     )
                     row == t_rows
                 }

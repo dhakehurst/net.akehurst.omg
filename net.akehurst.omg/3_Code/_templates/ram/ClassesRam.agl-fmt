@@ -334,14 +334,14 @@ format PropertyGetterSglCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
         // subclass narrows by redefinition alone (see SubsetExt in FactoryRam)
         oppRemovals := when {
             hasStoredOpposite -> when {
-                opposite.isSingle -> when {
-                    opposite.isReference -> "old?.let { if (it.${opposite.validName} == this) it.${opposite.validName}Reference.mutable.clear() }"
-                    opposite.isComposite -> "old?.let { if (it.${opposite.validName} == this) it.${opposite.validName}Value.mutable.set(null) }"
+                opposite.isSingle == true -> when {
+                    opposite.isReference == true -> "old?.let { if (it.${opposite.validName} == this) it.${opposite.validName}Reference.mutable.clear() }"
+                    opposite.isComposite == true -> "old?.let { if (it.${opposite.validName} == this) it.${opposite.validName}Value.mutable.set(null) }"
                     else -> 'ERROR'
                 }
-                opposite.isCollection -> when {
-                    opposite.isReference -> "old?.let { it.${opposite.validName}Reference.removeIfStored(ReferenceImmutable(this._identity, this)) }"
-                    opposite.isComposite -> "old?.let { it.${opposite.validName}.removeIfStored(this) }"
+                opposite.isCollection == true -> when {
+                    opposite.isReference == true -> "old?.let { it.${opposite.validName}Reference.removeIfStored(ReferenceImmutable(this._identity, this)) }"
+                    opposite.isComposite == true -> "old?.let { it.${opposite.validName}.removeIfStored(this) }"
                     else -> 'ERROR'
                 }
                 else -> 'ERROR'
@@ -350,14 +350,14 @@ format PropertyGetterSglCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
         }
         oppAdditions := when {
             hasStoredOpposite -> when {
-                opposite.isSingle -> when {
-                    opposite.isReference -> "new?.let { if (it.${opposite.validName} != this) it.${opposite.validName}Reference.setOpposite(this._identity, this) }"
-                    opposite.isComposite -> "new?.let { if (it.${opposite.validName} != this) it.${opposite.validName}Value.setOpposite(this) }"
+                opposite.isSingle == true -> when {
+                    opposite.isReference == true -> "new?.let { if (it.${opposite.validName} != this) it.${opposite.validName}Reference.setOpposite(this._identity, this) }"
+                    opposite.isComposite == true -> "new?.let { if (it.${opposite.validName} != this) it.${opposite.validName}Value.setOpposite(this) }"
                     else -> 'ERROR'
                 }
-                opposite.isCollection -> when {
-                    opposite.isReference -> "new?.let { if (this !in it.${opposite.validName}) it.${opposite.validName}Reference.addIfStored(ReferenceImmutable(this._identity, this)) }"
-                    opposite.isComposite -> "new?.let { if (this !in it.${opposite.validName}) it.${opposite.validName}.addIfStored(this) }"
+                opposite.isCollection == true -> when {
+                    opposite.isReference == true -> "new?.let { if (this !in it.${opposite.validName}) it.${opposite.validName}Reference.addIfStored(ReferenceImmutable(this._identity, this)) }"
+                    opposite.isComposite == true -> "new?.let { if (this !in it.${opposite.validName}) it.${opposite.validName}.addIfStored(this) }"
                     else -> 'ERROR'
                 }
                 else -> 'ERROR'
@@ -473,14 +473,14 @@ format PropertyGetterSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
         // subclass narrows by redefinition alone (see SubsetExt in FactoryRam)
         oppRemovals := when {
             hasStoredOpposite -> when {
-                opposite.isSingle -> when {
-                    opposite.isReference -> "old?.resolved?.let { if (it.${opposite.validName} == this) it.${opposite.validName}Reference.mutable.clear() }"
-                    opposite.isComposite -> "old?.resolved?.let { if (it.${opposite.validName} == this) it.${opposite.validName}Value.mutable.set(null) }"
+                opposite.isSingle == true -> when {
+                    opposite.isReference == true -> "old?.resolved?.let { if (it.${opposite.validName} == this) it.${opposite.validName}Reference.mutable.clear() }"
+                    opposite.isComposite == true -> "old?.resolved?.let { if (it.${opposite.validName} == this) it.${opposite.validName}Value.mutable.set(null) }"
                     else -> 'ERROR'
                 }
-                opposite.isCollection -> when {
-                    opposite.isReference -> "old?.resolved?.let { it.${opposite.validName}Reference.removeIfStored(ReferenceImmutable(this._identity, this)) }"
-                    opposite.isComposite -> "old?.resolved?.let { it.${opposite.validName}.removeIfStored(this) }"
+                opposite.isCollection == true -> when {
+                    opposite.isReference == true -> "old?.resolved?.let { it.${opposite.validName}Reference.removeIfStored(ReferenceImmutable(this._identity, this)) }"
+                    opposite.isComposite == true -> "old?.resolved?.let { it.${opposite.validName}.removeIfStored(this) }"
                     else -> 'ERROR'
                 }
                 else -> 'ERROR'
@@ -489,14 +489,14 @@ format PropertyGetterSglRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
         }
         oppAdditions := when {
             hasStoredOpposite -> when {
-                opposite.isSingle -> when {
-                    opposite.isReference -> "new?.resolved?.let { if (it.${opposite.validName} != this) it.${opposite.validName}Reference.setOpposite(this._identity, this) }"
-                    opposite.isComposite -> "new?.resolved?.let { if (it.${opposite.validName} != this) it.${opposite.validName}Value.setOpposite(this) }"
+                opposite.isSingle == true -> when {
+                    opposite.isReference == true -> "new?.resolved?.let { if (it.${opposite.validName} != this) it.${opposite.validName}Reference.setOpposite(this._identity, this) }"
+                    opposite.isComposite == true -> "new?.resolved?.let { if (it.${opposite.validName} != this) it.${opposite.validName}Value.setOpposite(this) }"
                     else -> 'ERROR'
                 }
-                opposite.isCollection -> when {
-                    opposite.isReference -> "new?.resolved?.let { if (this !in it.${opposite.validName}) it.${opposite.validName}Reference.addIfStored(ReferenceImmutable(this._identity, this)) }"
-                    opposite.isComposite -> "new?.resolved?.let { if (this !in it.${opposite.validName}) it.${opposite.validName}.addIfStored(this) }"
+                opposite.isCollection == true -> when {
+                    opposite.isReference == true -> "new?.resolved?.let { if (this !in it.${opposite.validName}) it.${opposite.validName}Reference.addIfStored(ReferenceImmutable(this._identity, this)) }"
+                    opposite.isComposite == true -> "new?.resolved?.let { if (this !in it.${opposite.validName}) it.${opposite.validName}.addIfStored(this) }"
                     else -> 'ERROR'
                 }
                 else -> 'ERROR'
@@ -552,14 +552,14 @@ format PropertyGetterColCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
         oppAdditions := when {
             hasStoredOpposite -> {
                 opp := when {
-                   opposite.isSingle -> when {
-                       opposite.isReference -> "item.${opposite.validName}Reference.mutable.set(this._identity, this)"
-                       opposite.isComposite -> "item.${opposite.validName}Value.mutable.set(this)"
+                   opposite.isSingle == true -> when {
+                       opposite.isReference == true -> "item.${opposite.validName}Reference.mutable.set(this._identity, this)"
+                       opposite.isComposite == true -> "item.${opposite.validName}Value.mutable.set(this)"
                        else -> 'ERROR'
                    }
-                   opposite.isCollection -> when {
-                       opposite.isReference -> "item.${opposite.validName}Reference.addIfStored(ReferenceImmutable(this._identity, this))"
-                       opposite.isComposite -> "item.${opposite.validName}.addIfStored(this)"
+                   opposite.isCollection == true -> when {
+                       opposite.isReference == true -> "item.${opposite.validName}Reference.addIfStored(ReferenceImmutable(this._identity, this))"
+                       opposite.isComposite == true -> "item.${opposite.validName}.addIfStored(this)"
                        else -> 'ERROR'
                    }
                    else -> 'ERROR'
@@ -578,14 +578,14 @@ format PropertyGetterColCmp(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
         oppRemovals := when {
             hasStoredOpposite -> {
                 opp := when {
-                    opposite.isSingle -> when {
-                        opposite.isReference -> "item.let { if (it.${opposite.validName} == this) it.${opposite.validName}Reference.mutable.clear() }"
-                        opposite.isComposite -> "item.let { if (it.${opposite.validName} == this) it.${opposite.validName}Value.mutable.clear() }"
+                    opposite.isSingle == true -> when {
+                        opposite.isReference == true -> "item.let { if (it.${opposite.validName} == this) it.${opposite.validName}Reference.mutable.clear() }"
+                        opposite.isComposite == true -> "item.let { if (it.${opposite.validName} == this) it.${opposite.validName}Value.mutable.clear() }"
                        else -> 'ERROR'
                     }
-                    opposite.isCollection -> when {
-                        opposite.isReference -> "item.let { it.${opposite.validName}Reference.removeIfStored(ReferenceImmutable(this._identity, this)) }"
-                        opposite.isComposite -> "item.let { it.${opposite.validName}.removeIfStored(this) }"
+                    opposite.isCollection == true -> when {
+                        opposite.isReference == true -> "item.let { it.${opposite.validName}Reference.removeIfStored(ReferenceImmutable(this._identity, this)) }"
+                        opposite.isComposite == true -> "item.let { it.${opposite.validName}.removeIfStored(this) }"
                         else -> 'ERROR'
                     }
                     else -> 'ERROR'
@@ -698,16 +698,16 @@ format PropertyGetterColRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
         oppAdditions := when {
             hasStoredOpposite -> {
                 opp := when {
-                   opposite.isSingle -> when {
+                   opposite.isSingle == true -> when {
                        // only when not already set to this: the opposite may be bridged to (redefined by) the property
                        // whose change led here, setting it again (with another key) would undo that change
-                       opposite.isReference -> "item.resolved?.let { if (it.${opposite.validName}Reference.resolved != this) it.${opposite.validName}Reference.mutable.set(this._identity, this) }"
-                       opposite.isComposite -> "item.resolved?.let { it.${opposite.validName}Value.mutable.set(this) }"
+                       opposite.isReference == true -> "item.resolved?.let { if (it.${opposite.validName}Reference.resolved != this) it.${opposite.validName}Reference.mutable.set(this._identity, this) }"
+                       opposite.isComposite == true -> "item.resolved?.let { it.${opposite.validName}Value.mutable.set(this) }"
                        else -> 'ERROR'
                    }
-                   opposite.isCollection -> when {
-                       opposite.isReference -> "item.resolved?.let { it.${opposite.validName}Reference.addIfStored(ReferenceImmutable(this._identity, this)) }"
-                       opposite.isComposite -> "item.resolved?.let { it.${opposite.validName}.addIfStored(this) }"
+                   opposite.isCollection == true -> when {
+                       opposite.isReference == true -> "item.resolved?.let { it.${opposite.validName}Reference.addIfStored(ReferenceImmutable(this._identity, this)) }"
+                       opposite.isComposite == true -> "item.resolved?.let { it.${opposite.validName}.addIfStored(this) }"
                        else -> 'ERROR'
                    }
                    else -> 'ERROR'
@@ -727,10 +727,10 @@ format PropertyGetterColRef(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_P
             hasStoredOpposite -> {
                 opp := when {
                     // read the holder, the property getter throws when a required reference is (still) unset
-                    opposite.isSingle -> "item.resolved?.let { if (it.${opposite.validName}Reference.resolved == this) it.${opposite.validName}Reference.mutable.clear() }"
-                    opposite.isCollection -> when {
-                        opposite.isReference -> "item.resolved?.let { it.${opposite.validName}Reference.removeIfStored(ReferenceImmutable(this._identity, this)) }"
-                        opposite.isComposite -> "item.resolved?.let { it.${opposite.validName}.removeIfStored(this) }"
+                    opposite.isSingle == true -> "item.resolved?.let { if (it.${opposite.validName}Reference.resolved == this) it.${opposite.validName}Reference.mutable.clear() }"
+                    opposite.isCollection == true -> when {
+                        opposite.isReference == true -> "item.resolved?.let { it.${opposite.validName}Reference.removeIfStored(ReferenceImmutable(this._identity, this)) }"
+                        opposite.isComposite == true -> "item.resolved?.let { it.${opposite.validName}.removeIfStored(this) }"
                         else -> 'ERROR'
                     }
                     else -> 'ERROR'

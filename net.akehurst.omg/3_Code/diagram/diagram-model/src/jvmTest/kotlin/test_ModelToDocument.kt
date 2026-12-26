@@ -89,10 +89,10 @@ class test_ModelToDocument {
                     name == n
                     column == List(
                         'Title',
-                        TableColumn(name := 'Pages', kind := 'INTEGER'.toEnum<ColumnKind>()) {},
-                        TableColumn(name := 'Weight', kind := 'NUMBER'.toEnum<ColumnKind>(), unit := 'kg') {},
-                        TableColumn(name := 'Published', kind := 'DATE'.toEnum<ColumnKind>()) {},
-                        TableColumn(name := 'Available', kind := 'BOOLEAN'.toEnum<ColumnKind>()) {}
+                        TableColumn(name := 'Pages', kind := ColumnKind.INTEGER) {},
+                        TableColumn(name := 'Weight', kind := ColumnKind.NUMBER, unit := 'kg') {},
+                        TableColumn(name := 'Published', kind := ColumnKind.DATE) {},
+                        TableColumn(name := 'Available', kind := ColumnKind.BOOLEAN) {}
                     )
                     row == t_rows
                 }
@@ -181,7 +181,7 @@ class test_ModelToDocument {
                 domain src l: Library { book == l_books }
                 domain dgm t: Table {
                     name == l.name
-                    column == List('Title', TableColumn(name := 'Pages', kind := 'INTEGER'.toEnum<ColumnKind>()) {})
+                    column == List('Title', TableColumn(name := 'Pages', kind := ColumnKind.INTEGER) {})
                     row == t_rows
                 }
                 where {
@@ -283,7 +283,7 @@ class test_ModelToDocument {
                 domain src l: Library { book == l_books }
                 domain dgm t: Table {
                     name == l.name
-                    column == List('Title', TableColumn(name := 'Pages', kind := 'INTEGER'.toEnum<ColumnKind>()) {})
+                    column == List('Title', TableColumn(name := 'Pages', kind := ColumnKind.INTEGER) {})
                     row == t_rows
                     sortColumn == 1
                     sortDescending == true
@@ -355,9 +355,9 @@ class test_ModelToDocument {
                     name == l.name
                     column == List(
                         'Title',
-                        TableColumn(name := 'Published', kind := 'DATE'.toEnum<ColumnKind>()) {},
-                        TableColumn(name := 'Pages', kind := 'INTEGER'.toEnum<ColumnKind>()) {},
-                        TableColumn(name := 'Weight', kind := 'NUMBER'.toEnum<ColumnKind>(), unit := 'kg') {}
+                        TableColumn(name := 'Published', kind := ColumnKind.DATE) {},
+                        TableColumn(name := 'Pages', kind := ColumnKind.INTEGER) {},
+                        TableColumn(name := 'Weight', kind := ColumnKind.NUMBER, unit := 'kg') {}
                     )
                     row == t_rows
                 }

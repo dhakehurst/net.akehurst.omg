@@ -165,19 +165,19 @@ open class ModelToDiagram(
             val shownIds = nodeIds + shown.map { it.id }
             notShown.forEach { e ->
                 val missing = listOf(e.sourceId, e.targetId).filter { it !in shownIds }.joinToString { "'$it'" }
-                issues.info(null, "Diagram '${d.name}': edge '${e.id}' (${e.shape}) is not shown, its end $missing is not on the diagram")
+                issues.info(null, null, "Diagram '${d.name}': edge '${e.id}' (${e.shape}) is not shown, its end $missing is not on the diagram")
             }
             d.edge = shown
         }
         val documents = res.targets.mapNotNull { it.self as? Document }
         val allDiagrams = diagrams + documents.flatMap { d -> d.allBlock.mapNotNull { (it as? DiagramBlock)?.diagram as? Diagram } }
         allDiagrams.distinct().forEach { d ->
-            d.duplicateIds().forEach { (id, n) -> issues.error(null, "Diagram '${d.name}': $n elements have the id '$id'") }
+            d.duplicateIds().forEach { (id, n) -> issues.error(null, null, "Diagram '${d.name}': $n elements have the id '$id'") }
         }
         val tables = res.targets.mapNotNull { it.self as? Table }
         val allTables = tables + documents.flatMap { d -> d.allBlock.mapNotNull { (it as? TableBlock)?.table } }
         allTables.distinct().forEach { t ->
-            t.check().forEach { i -> issues.warn(null, "Table '${t.name}': row ${i.row} '${i.rowId}', column ${i.column}: ${i.message}") }
+            t.check().forEach { i -> issues.warn(null, null, "Table '${t.name}': row ${i.row} '${i.rowId}', column ${i.column}: ${i.message}") }
         }
         return Result(
             diagrams,
