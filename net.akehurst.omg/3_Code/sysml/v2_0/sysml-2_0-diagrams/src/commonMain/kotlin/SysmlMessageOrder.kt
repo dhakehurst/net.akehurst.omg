@@ -27,7 +27,8 @@ import net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Items.ItemUsage
  * The order of the messages of a Sequence View (SysML 2.0 Part 1, 8.2.3.15 / 7.13 occurrences): the messages (flows)
  * a subject owns, ordered by the successions between the event occurrences at their ends.
  *
- * A message is placed at the event occurrence at its source end (where it is sent). The time order comes from a graph
+ * A message is placed at the event occurrence at its source end (where it is sent; the ends of a message, whether
+ * parameters of a `message` or flow ends of a `flow`, are found by [SysmlMessageEnds]). The time order comes from a graph
  * of event occurrences:
  * - each message orders its source event before its target event (a message is sent before it is received);
  * - each succession orders its source end before its target end, e.g. `then` between the event occurrences of a
@@ -56,7 +57,7 @@ object SysmlMessageOrder {
         if (messages.size < 2) return messages
         val graph = Graph(messages)
         messages.forEach { m ->
-            m.targetFeatureOrderedSet.firstOrNull()?.let { graph.edge(graph.sendOf(m), graph.point(it, null)) }
+            SysmlMessageEnds.targetOf(m)?.let { graph.edge(graph.sendOf(m), Point(it.lifeline, it.event)) }
         }
         subject.ownedFeatureOrderedSet.filterIsInstance<Succession>().forEach { graph.succession(it, null) }
         lifelinesOf(subject).forEach { l ->
@@ -80,8 +81,8 @@ object SysmlMessageOrder {
             next.getOrPut(from) { mutableSetOf() }.add(to)
         }
 
-        /** the event at which message [m] is sent */
-        fun sendOf(m: Connector): Point = m.sourceFeature?.let { point(it, null) } ?: Point(null, m)
+        /** the event at which message [m] is sent: the event at its source end, see [SysmlMessageEnds] */
+        fun sendOf(m: Connector): Point = SysmlMessageEnds.sourceOf(m)?.let { Point(it.lifeline, it.event) } ?: Point(null, m)
 
         /**
          * the event a connector end refers to: for a message, the event it is sent at; for a feature chain

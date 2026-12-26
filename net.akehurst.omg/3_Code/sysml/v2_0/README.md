@@ -117,7 +117,10 @@ effects are shown by name (a trigger without a name by its payload types).
 
 The Sequence View (`SysmlSequenceViewRules`, given e.g. a part definition) makes a ladder: the parts it owns are
 lifelines, and the flows (messages) it owns are steps from the lifeline of the source end to that of the target end
-(the first feature of the end's chain, e.g. `driver` in `driver.pushPedal`). Messages are ordered by time
+(`SysmlMessageEnds`: the first feature of the end's chain, e.g. `driver` in `driver.pushPedal`). The ends of
+`message m from a.x to b.y` are its two parameters, which reference the chains `a.x` and `b.y`; the ends of
+`flow f from a.x to b.y` are flow ends that reference `a` and `b` and own features that redefine `x` and `y`; both are
+drawn from lifeline `a` to lifeline `b`. Messages are ordered by time
 (`SysmlMessageOrder`): a message comes after the event at its source end and before the event at its target end, and
 the successions owned by the subject, its lifelines, their types and all supertypes (`then` between event occurrences, `first a then b`
 between messages) order their ends. Messages these do not order, or that are on a cycle, keep their owned order.

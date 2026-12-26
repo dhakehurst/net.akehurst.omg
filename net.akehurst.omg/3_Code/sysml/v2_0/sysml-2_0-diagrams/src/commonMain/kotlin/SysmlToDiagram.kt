@@ -41,8 +41,9 @@ import net.akehurst.omg.sysml.v2_0.api.SysML_ModelFactory
  * - `typeNames` on Feature: the names of its types, separated by ', ', or '' if it has none;
  * - `directionText` on Feature: 'in', 'out' or 'inout', or '' if it has no direction (e.g. not a parameter);
  * - `subactionKind` on Element: 'entry', 'do' or 'exit' for the action of a state's subaction membership, else '';
- * - `lifelineId` on Feature: for a message end, the diagram id of the lifeline it is on: the first feature of a feature
- *   chain (e.g. `driver` in `driver.pushPedal`), else the type that owns the feature;
+ * - `sourceLifelineId` and `targetLifelineId` on Connector: for a message (flow) in a Sequence View, the diagram id of
+ *   the lifeline its source or (first) target end is on, e.g. `driver` for `driver.pushPedal`, see [SysmlMessageEnds];
+ *   '' if the end or its lifeline cannot be found;
  * - `transitionText` on TransitionUsage: its trigger, guard and effect as in a transition label, e.g. 'switchOn / beep';
  * - `messagesInSequence` on Type: the messages (flows) the type owns, ordered by the successions between their event
  *   occurrences, see [SysmlMessageOrder];
@@ -74,10 +75,11 @@ class SysmlToDiagram(factory: SysML_ModelFactory) : ModelToDiagram(
             ((e as Element).owningMembership as? StateSubactionMembership)?.kind?.name?.removeSuffix("_") ?: ""
         }
         addTextProperty("SysML.Systems.States", "TransitionUsage", "transitionText", "trigger [guard] / effect") { e -> transitionText(e as TransitionUsage) }
-        addTextProperty("KerML.Core.Features", "Feature", "lifelineId", "the diagram id of the lifeline a message end is on") { e ->
-            val f = e as Feature
-            val head = f.chainingFeatureList.firstOrNull() ?: f.owningType
-            if (null == head) "" else diagramIdOf(head)
+        addTextProperty("KerML.Kernel.Connectors", "Connector", "sourceLifelineId", "the diagram id of the lifeline the source end of a message is on") { e ->
+            SysmlMessageEnds.sourceOf(e as Connector)?.lifeline?.let { diagramIdOf(it) } ?: ""
+        }
+        addTextProperty("KerML.Kernel.Connectors", "Connector", "targetLifelineId", "the diagram id of the lifeline the first target end of a message is on") { e ->
+            SysmlMessageEnds.targetOf(e as Connector)?.lifeline?.let { diagramIdOf(it) } ?: ""
         }
         addListProperty("KerML.Core.Types", "Type", "messagesInSequence", "the owned messages, ordered by the successions between their events", "KerML.Kernel.Connectors" to "Connector") { e ->
             SysmlMessageOrder.inSequence(e as Type)

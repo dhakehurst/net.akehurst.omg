@@ -22,8 +22,8 @@ package net.akehurst.omg.sysml.v2_0.diagrams
  * view definition SequenceView in 9.2.20):
  * - the parts (and other items) the subject owns are rails (lifelines), in order;
  * - the flows (messages) the subject owns are steps, from the lifeline of the source end to the lifeline of the
- *   target end. An end is on the lifeline that starts its feature chain (`driver` in `driver.pushPedal`), or else on
- *   the type that owns it;
+ *   target end (see [SysmlMessageEnds]): the ends of `message m from ground.sent to computer.received` (parameters) and
+ *   of `flow f from ground.sent to computer.received` (flow ends) are on `ground` and `computer`;
  * - steps are in the order given by the successions between the event occurrences at the message ends
  *   (`messagesInSequence`, see [SysmlMessageOrder]); messages the successions do not order keep their owned order.
  * The shape names are those known by [net.akehurst.omg.sysml.v2_0.diagrams.compose.SysmlLadderShapeRegistry].
@@ -75,8 +75,8 @@ object SysmlSequenceViewRules {
                     id == m.diagramId
                     shape == 'Message'
                     label == (when { m.name is String -> m.name  else -> '' })
-                    sourceId == m.sourceFeature.lifelineId
-                    targetId == m.targetFeature.map({it -> it.lifelineId}).first
+                    sourceId == m.sourceLifelineId
+                    targetId == m.targetLifelineId
                 }
             }
         }

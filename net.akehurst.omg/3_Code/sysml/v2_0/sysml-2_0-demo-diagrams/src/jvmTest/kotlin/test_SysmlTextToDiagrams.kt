@@ -36,6 +36,7 @@ import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Elements.Element
 import net.akehurst.omg.sysml.v2_0.api.KerML.Root.Namespaces.Namespace
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlGeneralViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlInterconnectionViewRules
+import net.akehurst.omg.sysml.v2_0.diagrams.SysmlSequenceViewRules
 import net.akehurst.omg.sysml.v2_0.diagrams.SysmlToDiagram
 import net.akehurst.omg.sysml.v2_0.ram.SysML_ModelFactoryRam
 import java.io.File
@@ -44,8 +45,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * SysML v2 text, parsed into SysML objects (see sysml-2_0-agl-types test_SysMLText_toOmgObjects), shown in the General
- * and Interconnection views. AGL's reference resolver (SysML + KerML references) resolves the names of types and connection ends.
+ * SysML v2 text, parsed into SysML objects (see sysml-2_0-agl-types test_SysMLText_toOmgObjects), shown in the General,
+ * Interconnection and Sequence views. AGL's reference resolver (SysML + KerML references) resolves the names of types and connection ends.
  */
 class test_SysmlTextToDiagrams {
 
@@ -136,5 +137,47 @@ class test_SysmlTextToDiagrams {
         val ports = d.allNode.filter { it.shape == "Port" }.map { it.id }.toSet()
         assertEquals(setOf("Vehicles::Vehicle::engine.fuelIn", "Vehicles::Vehicle::tank.fuelOut"), ports)
         assertEquals(listOf("Vehicles::Vehicle::tank.fuelOut" to "Vehicles::Vehicle::engine.fuelIn"), d.edge.map { it.sourceId to it.targetId })
+    }
+
+    // messages are owned out of time order; computer's succession puts 'command' (received first) before 'reply'
+    private fun sequenceText(keyword: String) = """
+        package P {
+            part def S {
+                part ground { event occurrence sent; event occurrence ack; }
+                part computer { event occurrence received; event occurrence replied; first received then replied; }
+                $keyword reply from computer.replied to ground.ack;
+                $keyword command from ground.sent to computer.received;
+            }
+        }
+    """.trimIndent()
+
+    private fun sequenceSteps(keyword: String): List<String> {
+        val root = parse(sequenceText(keyword))
+        val p = root.owned().single()
+        val s = p.owned().single { it.declaredName == "S" }
+        val res = SysmlToDiagram(factory).transform(SysmlSequenceViewRules.transform, listOf(s), { e: Any -> (e as Element).let { it.qualifiedName ?: it._identity.toString() } })
+        println("sequence view m2m issues: ${res.issues}")
+        assertTrue(res.issues.errors.isEmpty(), "${res.issues}")
+        val l = res.ladders.single()
+        assertEquals(listOf("P::S::ground", "P::S::computer"), l.rail.map { it.id })
+        return l.step.map { "${it.label} ${it.sourceId} -> ${it.targetId}" }
+    }
+
+    // a message's ends are parameters (ParameterMemberships) that reference the feature chains 'ground.sent', ...
+    @Test
+    fun message_sequence_view() {
+        assertEquals(
+            listOf("command P::S::ground -> P::S::computer", "reply P::S::computer -> P::S::ground"),
+            sequenceSteps("message")
+        )
+    }
+
+    // a flow's ends are FlowEnds that reference the part ('ground') and own a feature that redefines the event ('sent')
+    @Test
+    fun flow_sequence_view() {
+        assertEquals(
+            listOf("command P::S::ground -> P::S::computer", "reply P::S::computer -> P::S::ground"),
+            sequenceSteps("flow")
+        )
     }
 }
