@@ -184,6 +184,49 @@ class test_SysMLText_toOmgObjects {
     }
 
     /**
+     * `entry; then a;` and `transition ... accept Go then b;` in a state definition: after
+     * SysML_ImpliedRelationships.addTo, the succession from the entry action goes from the entry action to a, and the
+     * succession of the transition from a to b. Prints the payload parameter of the trigger (its direction must be 'in',
+     * validateParameterMembershipParameterDirection; else the AcceptActionUsage has no payloadParameter).
+     */
+    @Test
+    fun state_entry_succession_and_accept() {
+        val text = """
+            package S {
+                attribute def Go;
+                state def M {
+                    entry; then a;
+                    state a;
+                    state b;
+                    transition a_to_b first a accept Go then b;
+                }
+            }
+        """.trimIndent()
+        val (roots, issues) = process(text)
+        assertTrue(issues.lines().none { it.contains("kind=ERROR") }, issues)
+        val root = roots.single() as Namespace
+        net.akehurst.omg.sysml.v2_0.ram.SysML_ImpliedRelationships.addTo(listOf(root))
+        println(root.tree())
+        fun Element.owned() = ownedRelationshipOrderedSet.flatMap { it.ownedRelatedElementOrderedSet }
+        val m = root.owned().single().owned().first { it.declaredName == "M" } as net.akehurst.omg.sysml.v2_0.api.SysML.Systems.States.StateDefinition
+        val features = m.owned()
+        val entry = features[0] as net.akehurst.omg.sysml.v2_0.api.SysML.Systems.Actions.ActionUsage
+        val then = features[1] as net.akehurst.omg.sysml.v2_0.api.KerML.Kernel.Connectors.Succession
+        val a = features.first { it.declaredName == "a" }
+        val b = features.first { it.declaredName == "b" }
+        val transition = features.filterIsInstance<net.akehurst.omg.sysml.v2_0.api.SysML.Systems.States.TransitionUsage>().single()
+        println("entry succession: ${then::class.simpleName}")
+        kotlin.test.assertSame<Any?>(entry, then.sourceFeature)
+        assertEquals<List<Any?>>(listOf(a), then.targetFeatureOrderedSet.toList())
+        kotlin.test.assertSame<Any?>(a, transition.source)
+        kotlin.test.assertSame<Any?>(b, transition.target)
+        val accept = transition.triggerActionSet.single()
+        val payload = accept.ownedRelationshipOrderedSet.filterIsInstance<net.akehurst.omg.sysml.v2_0.api.KerML.Kernel.Behaviors.ParameterMembership>().single().ownedMemberParameter
+        assertEquals(listOf<String?>("Go"), payload.typeOrderedSet.map { it.name })
+        println("payload direction: ${payload.direction}, payloadParameter: ${runCatching { accept.payloadParameter }.getOrElse { it.toString() }}")
+    }
+
+    /**
      * Every valid SysML file of AGL's language repository (directory given by system property 'sysml.valid.dir', else skipped):
      * counts the files that throw, and the issues.
      */

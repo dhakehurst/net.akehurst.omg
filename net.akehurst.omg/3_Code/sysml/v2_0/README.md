@@ -57,6 +57,11 @@ resolved (e.g. after AGL's semantic analysis); calling it again adds nothing tha
   succession (the empty source end of `transition t first a then b`) gets a `ReferenceSubsetting` to the transition's
   `source`, so the succession relates `a` and `b` and `TransitionUsage.target` is `b`. The end must be an end Feature
   (`isEnd`), as the parser sets it for a member of an `EndFeatureMembership`.
+- A succession owned as a feature (`entry; then a;`, `then a2;` in an action body): its empty first end gets a
+  `ReferenceSubsetting` to the nearest occurrence usage owned before it by the same type, skipping non-occurrence
+  usages and transitions (the textual notation's "lexically previous" source, SysML 2.0 Part 1, 7.17.4). Lexical order
+  is the owner's `ownedRelationship` order. Not done for an end that already has a `ReferenceSubsetting` or is a feature
+  chain. (This is a rule of the textual notation, not a `check` constraint.)
 
 ## AGL types
 
@@ -113,7 +118,10 @@ and `<action id>#done`. The library need not be loaded: an unresolved reference 
 The State Transition View (`SysmlStateTransitionViewRules`, given a state definition or usage) draws the subject as a
 container holding the states it owns, at any depth. Each entry action (`entry; then off;`) is an initial node (a
 filled circle). Transitions go from source to target with the label `trigger [guard] / effect`; triggers, guards and
-effects are shown by name (a trigger without a name by its payload types).
+effects are shown by name (a trigger without a name by the types of its `payloadParameter`, which is only found when the
+payload has direction `in`, as `ParameterMembership` requires). Successions owned by the subject or its states
+(`SuccessionAsUsage` or KerML `Succession`, e.g. `entry; then off;`) are unlabelled transitions; from text, call
+`SysML_ImpliedRelationships.addTo` first so that their empty source end refers to the entry action.
 
 The Sequence View (`SysmlSequenceViewRules`, given e.g. a part definition) makes a ladder: the parts it owns are
 lifelines, and the flows (messages) it owns are steps from the lifeline of the source end to that of the target end
