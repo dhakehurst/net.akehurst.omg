@@ -37,7 +37,7 @@ interface SingleCmpRedefDiffNameSameTypeAttribute : SingleCmpAttribute {
 }
 
 data class SingleCmpRedefDiffNameSameTypeAttributeRam(val _factory: redefined_PackageFactory, override val _identity: Any) : SingleCmpRedefDiffNameSameTypeAttribute {
-    override val redefinesProp1Value: Value<PropType> = ManagedValue(_factory.rootFactory.common.PropType_construct("${_identity}.redefinesProp1ValueDefaultValue"),"SingleCmpRedefDiffNameSameTypeAttributeRam.redefinesProp1", PropType::class)
+    override val redefinesProp1Value: Value<PropType> = ManagedValue((_factory.rootFactory as examples_ModelFactory).common.PropType_construct("${_identity}.redefinesProp1ValueDefaultValue"),"SingleCmpRedefDiffNameSameTypeAttributeRam.redefinesProp1", PropType::class)
     override val redefinesProp1: PropType get() = redefinesProp1Value.get()
     override val prop1Value: Value<PropType> get() = redefinesProp1Value
     override val prop1: PropType get() = prop1Value.get()

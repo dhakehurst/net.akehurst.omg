@@ -22,7 +22,10 @@ import net.akehurst.kotlinx.utils.HierarchicalReferenceStoreByHashMap
 import net.akehurst.omg.templates.examples.examples_ModelFactory
 
 interface common_PackageFactory : HierarchicalFactory, HierarchicalReferenceStore<Any> {
-    override val rootFactory: examples_ModelFactory
+    // WORKAROUND (Kotlin/JS 2.4.10, 2026-12-26): rootFactory is not redeclared here as the model factory type.
+    // Redeclaring a property of the exported kotlinx HierarchicalFactory in a non-exported interface makes Kotlin/JS
+    // leave out the JS accessor in the implementing class, so rootFactory is undefined on JS.
+    // Put `override val rootFactory: examples_ModelFactory` back when the Kotlin/JS bug is fixed.
     fun Example_construct(_identity: Any): Example
     fun PropType_construct(_identity: Any): PropType
     fun PropTypeB_construct(_identity: Any): PropTypeB
