@@ -36,7 +36,7 @@ Package `<TARGET_PACKAGE>.ram`. The in-memory realisation of the api.
 
 | Template | Generates |
 |---|---|
-| `TypesDomain.agl-fmt` | `agl/<Model>TypesDomain.kt`: the AGL types of the metamodel (supertypes, properties named as in the XMI, with accessors and mutators bound to the ram classes) and `<Model>TypesMutation`, which says how a mutator sets a value. Packages in `EXCLUDE_PACKAGE` are left out |
+| `TypesDomain.agl-fmt` | `agl/<Model>TypesDomain.kt`: the AGL types of the metamodel (supertypes, properties named as in the XMI, with accessors and mutators bound to the ram classes) and `<Model>TypesMutation`, which says how a mutator sets a value. A stored property that a type below its owner redefines as derived is `val` (`MofProperty.isRedefinedAsDerived`, AGL rule W6), the others are `var`. Packages in `EXCLUDE_PACKAGE` are left out |
 
 The agl-types modules are `uml-2_5_1-agl-types`, `sysml-2_0-agl-types` and `dd-1_1-agl-types`.
 
