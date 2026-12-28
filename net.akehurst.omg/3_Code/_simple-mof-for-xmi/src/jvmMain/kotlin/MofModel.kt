@@ -952,6 +952,16 @@ class MofProperty(
     val isComputed: Boolean get() = isDerived || isDerivedUnion
 
     /**
+     * stored, but a type below its owner has a derived property that redefines it (under this or another name):
+     * as an AGL property it is 'val', because AGL does not allow a derived ('drv') property to redefine a 'var' (W6)
+     */
+    val isRedefinedAsDerived: Boolean by lazy {
+        isComputed.not() && (parentType?.allSubTypes ?: emptySet()).any { st ->
+            st.ownedAttribute.any { d -> d.isComputed && this in d.allRedefinedProperty }
+        }
+    }
+
+    /**
      * The OCL expression that derives this property, if the XMI has one.
      * KerML/SysML: a constraint on the owning class named 'derive...' with body '<name> = <expr>'.
      * UML: a constraint on an operation, constraining this property, with body 'result = <expr>'.

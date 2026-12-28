@@ -236,6 +236,7 @@ object SimpleMof {
                 propertyOf(setOf(DER), "redefinedProperty", "List") { typeArgument("MofProperty") }
                 propertyOf(setOf(DER), "isDerivedOnly", "Boolean")
                 propertyOf(setOf(DER), "isComputed", "Boolean")
+                propertyOf(setOf(DER), "isRedefinedAsDerived", "Boolean")
                 propertyOf(setOf(DER), "isSubsetting", "Boolean")
                 propertyOf(setOf(DER), "storedSubsettedProperty", "Set") { typeArgument("MofProperty") }
                 propertyOf(setOf(DER), "isSubsettingStored", "Boolean")

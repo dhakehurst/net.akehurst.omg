@@ -39,13 +39,18 @@ format AglTypeName(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: L
 }
 
 format PropertyChr(TARGET_PACKAGE: String, COPYRIGHT: String, EXCLUDE_PACKAGE: List<String>) {
-    MofProperty -> when {
-        isComputed -> 'setOf(DER)'
-        // 'cmp' and 'ref' are only for properties whose type is a data or interface type (AGL TP4)
-        type is MofEnum -> 'setOf(VAR, STR)'
-        type.isPrimitive -> 'setOf(VAR, STR)'
-        isComposite -> 'setOf(CMP, VAR, STR)'
-        else -> 'setOf(REF, VAR, STR)'
+    MofProperty -> {
+        // a stored property that a type below redefines as derived is 'val': AGL does not allow a 'drv' property to redefine a 'var' (W6)
+        rw := isRedefinedAsDerived ? 'VAL' : 'VAR'
+        in
+        when {
+            isComputed -> 'setOf(DER)'
+            // 'cmp' and 'ref' are only for properties whose type is a data or interface type (AGL TP4)
+            type is MofEnum -> "setOf($rw, STR)"
+            type.isPrimitive -> "setOf($rw, STR)"
+            isComposite -> "setOf(CMP, $rw, STR)"
+            else -> "setOf(REF, $rw, STR)"
+        }
     }
 }
 
